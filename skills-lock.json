@@ -126,11 +126,39 @@
       "source": "firebase/agent-skills",
       "sourceType": "github"
     },
+    "gcloud": {
+      "commit": "7ed844c6ea4113a9a845657bf83078254a5de22f",
+      "computedHash": "cc1b0f8fa627260076efbb31a830df8796bab3921cb24734d8960782aa3e7ead",
+      "skillPath": "skills/cloud/gcloud/SKILL.md",
+      "source": "google/skills",
+      "sourceType": "github"
+    },
+    "gemini-api": {
+      "commit": "7ed844c6ea4113a9a845657bf83078254a5de22f",
+      "computedHash": "7253b79732ee1a3fc5f4ab3105598d6b183b4840c7e3f12ed570cbbc3245faca",
+      "skillPath": "skills/cloud/gemini-api/SKILL.md",
+      "source": "google/skills",
+      "sourceType": "github"
+    },
     "glance-canonical-layouts": {
       "commit": "34c494c3338b336e14c8b7af7f64da7c119a7884",
       "computedHash": "31a368af42eee0214ddff2f191c5e14f68bdb8eb7eccf8e7c6f57212ff68f7ae",
       "skillPath": "system/glance-canonical-layouts/SKILL.md",
       "source": "android/skills",
+      "sourceType": "github"
+    },
+    "google-cloud-recipe-auth": {
+      "commit": "7ed844c6ea4113a9a845657bf83078254a5de22f",
+      "computedHash": "48939534f6df202162974e3325d3add030d2628cca8f48296541b457935b9a40",
+      "skillPath": "skills/cloud/google-cloud-recipe-auth/SKILL.md",
+      "source": "google/skills",
+      "sourceType": "github"
+    },
+    "google-cloud-recipe-onboarding": {
+      "commit": "7ed844c6ea4113a9a845657bf83078254a5de22f",
+      "computedHash": "bb4918d6f4e8eff6487f60d0c47c279a44b0620a18d50d05cbc751205affb87d",
+      "skillPath": "skills/cloud/google-cloud-recipe-onboarding/SKILL.md",
+      "source": "google/skills",
       "sourceType": "github"
     },
     "jetpack-compose-performance": {
