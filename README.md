@@ -1,3 +1,5 @@
+<img src="docs/branding/dermascan-mark.svg" alt="DermaScan app logo" width="112" align="right">
+
 # DermaScan: On-Device MobileNetV3 + Grad-CAM for Early Skin Cancer Detection
 
 [![Python 3.12–3.14](https://img.shields.io/badge/python-3.12%E2%80%933.14-blue.svg)](https://www.python.org/)
@@ -26,6 +28,10 @@ Because the binary head uses `GlobalAveragePooling2D -> Linear(C, 1)`, computing
 ---
 
 ## Mobile App UI (Offline Kotlin + Jetpack Compose)
+
+<img src="docs/branding/dermascan-gecko.png" alt="DermaScan’s friendly gecko mascot" width="140" align="right">
+
+The DermaScan logo and gecko mascot bring a friendly identity to the app’s onboarding and analysis experience.
 
 The Android app runs 100% offline via **ONNX Runtime Mobile** with a friendly, non-technical screening flow, interactive Grad-CAM heatmaps, and a dedicated Research Lab for model comparison and on-device benchmarking:
 
@@ -56,6 +62,7 @@ Trained on **NVIDIA GeForce RTX 4050 Laptop GPU** (2-stage transfer learning wit
 ```text
 dermascan-mobilenetv3-xai/
 ├── docs/
+│   ├── branding/                  # App logo and gecko mascot
 │   └── images/                    # UI & architecture design references
 ├── shared/
 │   ├── samples/                   # 4 held-out HAM10000 dermoscopic samples

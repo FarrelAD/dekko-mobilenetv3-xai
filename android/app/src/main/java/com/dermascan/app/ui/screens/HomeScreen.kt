@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dermascan.app.ml.BUNDLED_SAMPLES
+import com.dermascan.app.ui.components.DermaWordmark
 import com.dermascan.app.ui.components.HeroQuickAction
 import com.dermascan.app.ui.components.ResearchDisclaimerPill
 import com.dermascan.app.ui.components.SampleThumbnailCard
@@ -88,12 +89,8 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = "DermaScan",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = DermaTextPrimary,
-                    )
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    DermaWordmark()
                     Text(
                         text = "On-Device Skin Screening AI",
                         style = MaterialTheme.typography.bodySmall,
