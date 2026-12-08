@@ -41,6 +41,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.dermascan.app.ui.components.DermaMascot
+import com.dermascan.app.ui.components.DermaWordmark
 import com.dermascan.app.ui.theme.DermaBlue
 import com.dermascan.app.ui.theme.DermaBlueDeep
 import com.dermascan.app.ui.theme.DermaBlueLight
@@ -152,17 +154,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Surface(
-                    color = Color.White.copy(alpha = 0.18f),
-                    shape = RoundedCornerShape(50),
-                ) {
-                    Text(
-                        text = "DermaScan XAI",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                    )
-                }
+                DermaWordmark(onBlue = true)
 
                 TextButton(onClick = onFinished) {
                     Text(
@@ -234,12 +226,16 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                                         modifier = Modifier.size(48.dp),
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                imageVector = slide.icon,
-                                                contentDescription = null,
-                                                tint = slide.accentFg,
-                                                modifier = Modifier.size(26.dp),
-                                            )
+                                            if (page == 0) {
+                                                DermaMascot(modifier = Modifier.size(46.dp))
+                                            } else {
+                                                Icon(
+                                                    imageVector = slide.icon,
+                                                    contentDescription = null,
+                                                    tint = slide.accentFg,
+                                                    modifier = Modifier.size(26.dp),
+                                                )
+                                            }
                                         }
                                     }
                                     Column {
