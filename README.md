@@ -94,7 +94,14 @@ uv run dermascan predict assets/samples/malignant_1.jpg --arch mobilenet_v3_larg
 uv run streamlit run app.py
 ```
 
-See [exports/android/README.md](exports/android/README.md) for the exact Android ONNX Runtime Mobile tensor contract and Kotlin/Flutter integration guide.
+See [exports/android/README.md](exports/android/README.md) for the exact Android ONNX Runtime Mobile tensor contract, and [android/](android/) for the offline Kotlin + Jetpack Compose benchmark & Grad-CAM XAI app:
+
+```powershell
+# Build & install the offline Android app via USB debugging (adb)
+cd android
+.\gradlew.bat assembleDebug
+adb install -r app\build\outputs\apk\debug\app-debug.apk
+```
 
 ---
 

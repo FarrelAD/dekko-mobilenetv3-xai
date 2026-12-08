@@ -18,6 +18,13 @@ artifacts/
 exports/android/*.onnx
 exports/android/*.onnx.data
 
+# Android build artifacts & copied ONNX models
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/models/*.onnx
+
 # OS & editor files
 .DS_Store
 Thumbs.db
