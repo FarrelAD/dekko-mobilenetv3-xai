@@ -2,12 +2,39 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, development]
   pull_request:
+    branches: [main, development]
+
+permissions:
+  contents: read
 
 jobs:
+  changes:
+    name: Detect Changed Areas
+    runs-on: ubuntu-latest
+    outputs:
+      ml: ${{ steps.filter.outputs.ml }}
+      android: ${{ steps.filter.outputs.android }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            ml:
+              - 'ml/**'
+              - 'shared/**'
+              - '.github/workflows/ci.yml'
+            android:
+              - 'android/**'
+              - 'shared/**'
+              - '.github/workflows/ci.yml'
+
   ml-test:
     name: ML pytest (Python ${{ matrix.python-version }})
+    needs: changes
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' || needs.changes.outputs.ml == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -35,6 +62,8 @@ jobs:
 
   android-test:
     name: Android Unit Tests
+    needs: changes
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' || needs.changes.outputs.android == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -44,7 +73,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
@@ -54,3 +83,24 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew testDebugUnitTest
+
+  ci-gate:
+    name: CI Gate
+    needs: [changes, ml-test, android-test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify required job outcomes
+        run: |
+          echo "changes=${{ needs.changes.result }}"
+          echo "ml-test=${{ needs.ml-test.result }}"
+          echo "android-test=${{ needs.android-test.result }}"
+          if [[ "${{ needs.changes.result }}" != "success" ]]; then
+            exit 1
+          fi
+          if [[ "${{ needs.ml-test.result }}" != "success" && "${{ needs.ml-test.result }}" != "skipped" ]]; then
+            exit 1
+          fi
+          if [[ "${{ needs.android-test.result }}" != "success" && "${{ needs.android-test.result }}" != "skipped" ]]; then
+            exit 1
+          fi

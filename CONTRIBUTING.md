@@ -1,0 +1,66 @@
+# Contributing to DermaScan
+
+Thank you for your interest in contributing to **DermaScan**!
+
+> **Medical Disclaimer:** DermaScan is an academic research and educational proof-of-concept project. It is **not** a certified medical device.
+
+---
+
+## Repository Layout
+
+- `ml/` — Python research, training, XAI (`Grad-CAM`), ONNX export, Streamlit studio, and `pytest` suite.
+- `shared/` — Single source of truth for exported ONNX models (`shared/models/`) and sample dermoscopic images (`shared/samples/`).
+- `android/` — Offline Kotlin + Jetpack Compose + ONNX Runtime Mobile app.
+- `docs/` — Architecture notes and design references.
+
+---
+
+## Branching & Pull Request Workflow
+
+1. **`main`** is the stable, protected branch. Do not commit directly to `main`.
+2. **`development`** is the primary integration branch for ongoing work.
+3. Push updates to `development` (or fork/branch off `development`), then open a **Pull Request** targeting `main`.
+4. Pull requests trigger [.github/workflows/ci.yml](.github/workflows/ci.yml), which automatically detects changed paths:
+   - Changes under `ml/` or `shared/` run **ML pytest** (Python 3.12–3.14).
+   - Changes under `android/` or `shared/` run **Android Unit Tests** (`./gradlew testDebugUnitTest`).
+   - Docs-only changes skip heavy test suites while still reporting `CI Gate`.
+
+---
+
+## Local Development Setup
+
+### Python / ML (`ml/`)
+Requires [`uv`](https://docs.astral.sh/uv/) and Python 3.12–3.14:
+
+```powershell
+cd ml
+uv sync --extra dev
+uv run pytest -v
+```
+
+To export dual-output ONNX models and sync them into `android/app/src/main/assets/`:
+
+```powershell
+cd ml
+uv run dermascan export-android --arch all --sync-android
+```
+
+### Android (`android/`)
+Requires JDK 17 and Android SDK (compileSdk 35):
+
+```powershell
+cd android
+.\gradlew.bat testDebugUnitTest
+.\gradlew.bat assembleDebug
+```
+
+Gradle automatically syncs `shared/models/` and `shared/samples/` into `android/app/src/main/assets/` during `preBuild`.
+
+---
+
+## Pull Request Checklist
+
+- Run `uv run pytest -v` (if `ml/` or `shared/` changed).
+- Run `.\gradlew.bat testDebugUnitTest` (if `android/` or `shared/` changed).
+- If you modify the ONNX input/output tensor contract, update `shared/models/README.md` and `android/app/src/main/java/com/dermascan/app/ml/`.
+- Use clear, descriptive commit messages (e.g., `feat(ml): ...`, `fix(android): ...`, `docs: ...`).
