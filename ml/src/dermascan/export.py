@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import time
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
@@ -14,16 +15,23 @@ import onnx
 import torch
 from PIL import Image
 
+from dermascan.config import (
+    ANDROID_ASSETS_DIR,
+    CHECKPOINTS_DIR,
+    DEFAULT_DATASET_DIR,
+    SHARED_MODELS_DIR,
+    SHARED_SAMPLES_DIR,
+)
 from dermascan.data import IMAGENET_MEAN, IMAGENET_STD
-from dermascan.evaluate import create_onnx_session, evaluate_checkpoint, predict_onnx_xai
-from dermascan.models import (
+from dermascan.modeling.evaluate import create_onnx_session, evaluate_checkpoint, predict_onnx_xai
+from dermascan.modeling.models import (
     ARCH_DISPLAY_NAMES,
     SUPPORTED_ARCHS,
     DualOutputCAMWrapper,
     ModelArch,
     load_checkpoint,
 )
-from dermascan.xai import compare_cam_maps, compute_pytorch_gradcam, evaluate_xai_dataset
+from dermascan.xai.gradcam import compare_cam_maps, compute_pytorch_gradcam, evaluate_xai_dataset
 
 
 @dataclass(frozen=True)
@@ -104,7 +112,7 @@ def _measure_pytorch_cpu_latency(model: torch.nn.Module, warmup: int = 5, runs: 
 
 def export_android_onnx(
     checkpoint_path: str | Path,
-    export_dir: str | Path = "exports/android",
+    export_dir: str | Path = SHARED_MODELS_DIR,
     opset_version: int = 17,
     benchmark_runs: int = 20,
 ) -> AndroidOnnxExport:
@@ -168,13 +176,45 @@ def export_android_onnx(
     )
 
 
+def sync_android_assets(
+    models_dir: str | Path = SHARED_MODELS_DIR,
+    samples_dir: str | Path = SHARED_SAMPLES_DIR,
+    android_assets_dir: str | Path = ANDROID_ASSETS_DIR,
+) -> tuple[int, int]:
+    """Copy exported ONNX models, manifest, and sample images into Android `assets/`."""
+    src_models = Path(models_dir)
+    src_samples = Path(samples_dir)
+    dst_root = Path(android_assets_dir)
+    dst_models = dst_root / "models"
+    dst_samples = dst_root / "samples"
+    dst_models.mkdir(parents=True, exist_ok=True)
+    dst_samples.mkdir(parents=True, exist_ok=True)
+
+    model_count = 0
+    for pattern in ("*.onnx", "model_manifest.json"):
+        for src in src_models.glob(pattern):
+            shutil.copy2(src, dst_models / src.name)
+            model_count += 1
+
+    sample_count = 0
+    if src_samples.exists():
+        for src in src_samples.iterdir():
+            if src.is_file() and src.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
+                shutil.copy2(src, dst_samples / src.name)
+                sample_count += 1
+
+    return model_count, sample_count
+
+
 def export_android_bundle(
     archs: Sequence[ModelArch] = SUPPORTED_ARCHS,
-    checkpoints_dir: str | Path = "artifacts/checkpoints",
-    export_dir: str | Path = "exports/android",
+    checkpoints_dir: str | Path = CHECKPOINTS_DIR,
+    export_dir: str | Path = SHARED_MODELS_DIR,
     benchmark_runs: int = 20,
+    sync_android: bool = False,
+    android_assets_dir: str | Path = ANDROID_ASSETS_DIR,
 ) -> list[AndroidOnnxExport]:
-    """Export all available trained models and write `exports/android/model_manifest.json`."""
+    """Export all available trained models and write `model_manifest.json`."""
     ckpt_root = Path(checkpoints_dir)
     out_dir = Path(export_dir)
     exports: list[AndroidOnnxExport] = []
@@ -222,14 +262,16 @@ def export_android_bundle(
 
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "model_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    if sync_android:
+        sync_android_assets(models_dir=out_dir, android_assets_dir=android_assets_dir)
     return exports
 
 
 def run_unified_benchmark(
     archs: Sequence[ModelArch] = SUPPORTED_ARCHS,
-    data_dir: str | Path = "data/ham10000_binary",
-    checkpoints_dir: str | Path = "artifacts/checkpoints",
-    export_dir: str | Path = "exports/android",
+    data_dir: str | Path = DEFAULT_DATASET_DIR,
+    checkpoints_dir: str | Path = CHECKPOINTS_DIR,
+    export_dir: str | Path = SHARED_MODELS_DIR,
     threshold: float = 0.5,
     runs: int = 20,
     xai_samples: int = 40,

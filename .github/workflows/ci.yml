@@ -6,9 +6,12 @@ on:
   pull_request:
 
 jobs:
-  test:
-    name: pytest (Python ${{ matrix.python-version }})
+  ml-test:
+    name: ML pytest (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml
     strategy:
       fail-fast: false
       matrix:
@@ -21,6 +24,7 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
+          cache-dependency-glob: ml/uv.lock
           python-version: ${{ matrix.python-version }}
 
       - name: Install dependencies
@@ -28,3 +32,23 @@ jobs:
 
       - name: Run pytest
         run: uv run --no-sync pytest -v
+
+  android-test:
+    name: Android Unit Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest

@@ -14,8 +14,9 @@ import torch
 from PIL import Image
 from sklearn.metrics import log_loss, roc_auc_score
 
+from dermascan.config import CHECKPOINTS_DIR, DEFAULT_DATASET_DIR
 from dermascan.data import create_dataloaders, get_eval_transforms, load_rgb_image
-from dermascan.models import ARCH_DISPLAY_NAMES, ModelArch, load_checkpoint
+from dermascan.modeling.models import ARCH_DISPLAY_NAMES, ModelArch, load_checkpoint
 
 
 @dataclass(frozen=True)
@@ -175,10 +176,10 @@ def compute_threshold_sweep(
 
 def evaluate_checkpoint(
     checkpoint_path: str | Path,
-    data_dir: str | Path = "data/ham10000_binary",
+    data_dir: str | Path = DEFAULT_DATASET_DIR,
     threshold: float = 0.5,
     batch_size: int = 32,
-    output_dir: str | Path = "artifacts/checkpoints",
+    output_dir: str | Path = CHECKPOINTS_DIR,
     save_json: bool = True,
 ) -> EvaluationReport:
     """Evaluate a trained checkpoint on the held-out independent test split."""

@@ -1,11 +1,12 @@
-# Android On-Device ONNX Bundle (`exports/android/`)
+# Android On-Device ONNX Bundle (`shared/models/`)
 
 This directory holds the exported **dual-output FP32 ONNX models** (`<arch>_xai.onnx`) and `model_manifest.json` designed for **offline, on-device Android inference** using **ONNX Runtime Mobile** (e.g., on mid-range devices such as Realme 8 / MediaTek Helio G95).
 
 ## Generate the Bundle
 
 ```powershell
-uv run dermascan export-android --arch all
+cd ml
+uv run dermascan export-android --arch all --sync-android
 ```
 
 This generates (locally, `.gitignore`d due to binary size):

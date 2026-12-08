@@ -23,10 +23,11 @@ import onnxruntime as ort
 import torch
 from PIL import Image
 
+from dermascan.config import CHECKPOINTS_DIR, DEFAULT_DATASET_DIR
 from dermascan.data import get_eval_transforms, load_rgb_image
-from dermascan.evaluate import create_onnx_session, predict_onnx_xai
-from dermascan.models import ARCH_DISPLAY_NAMES, MelanomaClassifier, ModelArch, load_checkpoint
-from dermascan.visualize import run_visualization_pipeline, to_rgb_array
+from dermascan.modeling.evaluate import create_onnx_session, predict_onnx_xai
+from dermascan.modeling.models import ARCH_DISPLAY_NAMES, MelanomaClassifier, ModelArch, load_checkpoint
+from dermascan.xai.visualize import run_visualization_pipeline, to_rgb_array
 
 
 @dataclass(frozen=True)
@@ -207,8 +208,8 @@ def evaluate_xai_sample(
 def evaluate_xai_dataset(
     checkpoint_path: str | Path,
     onnx_xai_path: str | Path | None = None,
-    data_dir: str | Path = "data/ham10000_binary",
-    output_dir: str | Path = "artifacts/checkpoints",
+    data_dir: str | Path = DEFAULT_DATASET_DIR,
+    output_dir: str | Path = CHECKPOINTS_DIR,
     max_samples: int = 60,
     save_json: bool = True,
 ) -> XAIDatasetReport:

@@ -14,8 +14,9 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 
+from dermascan.config import CHECKPOINTS_DIR, DEFAULT_DATASET_DIR
 from dermascan.data import create_dataloaders
-from dermascan.models import ARCH_DISPLAY_NAMES, ModelArch, build_model
+from dermascan.modeling.models import ARCH_DISPLAY_NAMES, ModelArch, build_model
 
 
 @dataclass(frozen=True)
@@ -126,8 +127,8 @@ def _run_epoch(
 
 def train_two_stage(
     arch: ModelArch = "mobilenet_v3_large",
-    data_dir: str | Path = "data/ham10000_binary",
-    output_dir: str | Path = "artifacts/checkpoints",
+    data_dir: str | Path = DEFAULT_DATASET_DIR,
+    output_dir: str | Path = CHECKPOINTS_DIR,
     stage1_epochs: int = 8,
     stage2_epochs: int = 12,
     batch_size: int = 32,

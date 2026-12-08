@@ -20,6 +20,8 @@ from torch.utils.data import DataLoader
 from torchvision import datasets as tv_datasets
 from torchvision import transforms
 
+from dermascan.config import DEFAULT_DATASET_DIR, SHARED_SAMPLES_DIR
+
 IMAGENET_MEAN: tuple[float, float, float] = (0.485, 0.456, 0.406)
 IMAGENET_STD: tuple[float, float, float] = (0.229, 0.224, 0.225)
 CLASS_NAMES: tuple[str, str] = ("benign", "malignant")
@@ -105,8 +107,8 @@ def _download_hf_image(hf_dataset: str, repo_file: str, dest: Path, image_size: 
 
 
 def prepare_ham10000_binary(
-    data_dir: str | Path = "data/ham10000_binary",
-    samples_dir: str | Path = "assets/samples",
+    data_dir: str | Path = DEFAULT_DATASET_DIR,
+    samples_dir: str | Path = SHARED_SAMPLES_DIR,
     hf_dataset: str = DEFAULT_HF_DATASET,
     image_size: int = 224,
     balance_train: bool = True,
@@ -231,7 +233,7 @@ def prepare_ham10000_binary(
 
 
 def create_dataloaders(
-    data_dir: str | Path = "data/ham10000_binary",
+    data_dir: str | Path = DEFAULT_DATASET_DIR,
     batch_size: int = 32,
     image_size: int = 224,
     num_workers: int = 0,

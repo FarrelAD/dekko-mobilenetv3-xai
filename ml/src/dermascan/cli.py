@@ -7,7 +7,8 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from dermascan.models import SUPPORTED_ARCHS, ModelArch
+from dermascan.config import CHECKPOINTS_DIR, DEFAULT_DATASET_DIR, SHARED_MODELS_DIR
+from dermascan.modeling.models import SUPPORTED_ARCHS, ModelArch
 
 
 def _resolve_archs(value: str) -> list[ModelArch]:
@@ -32,7 +33,7 @@ def _cmd_prepare(args: argparse.Namespace) -> int:
 
 
 def _cmd_train(args: argparse.Namespace) -> int:
-    from dermascan.train import train_two_stage
+    from dermascan.modeling.train import train_two_stage
 
     for arch in _resolve_archs(args.arch):
         summary = train_two_stage(
@@ -56,7 +57,7 @@ def _cmd_train(args: argparse.Namespace) -> int:
 
 
 def _cmd_eval(args: argparse.Namespace) -> int:
-    from dermascan.evaluate import evaluate_checkpoint
+    from dermascan.modeling.evaluate import evaluate_checkpoint
 
     for arch in _resolve_archs(args.arch):
         ckpt = Path(args.checkpoints_dir) / f"{arch}_best.pt"
@@ -88,6 +89,7 @@ def _cmd_export_android(args: argparse.Namespace) -> int:
         checkpoints_dir=args.checkpoints_dir,
         export_dir=args.export_dir,
         benchmark_runs=args.runs,
+        sync_android=args.sync_android,
     )
     print(f"\nExported Android Dual-Output ONNX (`logit + cam_map`) Bundle -> {args.export_dir}\n")
     for e in exports:
@@ -95,12 +97,15 @@ def _cmd_export_android(args: argparse.Namespace) -> int:
             f"  {e.display_name:<24} | {e.onnx_size_mb:5.2f} MB | {e.onnx_cpu_ms:6.2f} ms ({e.onnx_cpu_fps:5.1f} FPS) | "
             f"prob_diff={e.max_prob_diff:.2e} | CAM_cos={e.cam_cosine_similarity:.6f}"
         )
-    print(f"\nWrote manifest: {Path(args.export_dir) / 'model_manifest.json'}\n")
+    print(f"\nWrote manifest: {Path(args.export_dir) / 'model_manifest.json'}")
+    if args.sync_android:
+        print("Synced ONNX models & sample images into android/app/src/main/assets/")
+    print()
     return 0
 
 
 def _cmd_xai_eval(args: argparse.Namespace) -> int:
-    from dermascan.xai import evaluate_xai_dataset
+    from dermascan.xai.gradcam import evaluate_xai_dataset
 
     for arch in _resolve_archs(args.arch):
         ckpt = Path(args.checkpoints_dir) / f"{arch}_best.pt"
@@ -129,16 +134,16 @@ def _cmd_xai_eval(args: argparse.Namespace) -> int:
 def _cmd_predict(args: argparse.Namespace) -> int:
     import matplotlib.pyplot as plt
 
-    from dermascan.evaluate import predict_onnx_xai
+    from dermascan.modeling.evaluate import predict_onnx_xai
     from dermascan.export import export_android_onnx
-    from dermascan.models import load_checkpoint
-    from dermascan.visualize import run_visualization_pipeline, to_rgb_array
-    from dermascan.xai import (
+    from dermascan.modeling.models import load_checkpoint
+    from dermascan.xai.gradcam import (
         compare_cam_maps,
         compute_pytorch_gradcam,
         overlay_gradcam,
         render_xai_comparison_panel,
     )
+    from dermascan.xai.visualize import run_visualization_pipeline, to_rgb_array
 
     ckpt_path = Path(args.checkpoints_dir) / f"{args.arch}_best.pt"
     onnx_path = Path(args.export_dir) / f"{args.arch}_xai.onnx"
@@ -205,7 +210,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_prep = sub.add_parser("prepare", help="Prepare stratified 224x224 HAM10000 binary splits.")
-    p_prep.add_argument("--data-dir", type=Path, default=Path("data/ham10000_binary"))
+    p_prep.add_argument("--data-dir", type=Path, default=DEFAULT_DATASET_DIR)
     p_prep.add_argument("--balance-train", action=argparse.BooleanOptionalAction, default=True)
     p_prep.add_argument("--melanoma-only", action="store_true")
     p_prep.add_argument("--max-train-per-class", type=int, default=1200)
@@ -214,8 +219,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_tr = sub.add_parser("train", help="2-stage transfer learning & fine-tuning.")
     p_tr.add_argument("--arch", choices=[*SUPPORTED_ARCHS, "all"], default="all")
-    p_tr.add_argument("--data-dir", type=Path, default=Path("data/ham10000_binary"))
-    p_tr.add_argument("--checkpoints-dir", type=Path, default=Path("artifacts/checkpoints"))
+    p_tr.add_argument("--data-dir", type=Path, default=DEFAULT_DATASET_DIR)
+    p_tr.add_argument("--checkpoints-dir", type=Path, default=CHECKPOINTS_DIR)
     p_tr.add_argument("--stage1-epochs", type=int, default=8)
     p_tr.add_argument("--stage2-epochs", type=int, default=12)
     p_tr.add_argument("--batch-size", type=int, default=32)
@@ -227,23 +232,24 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_ev = sub.add_parser("eval", help="Evaluate trained checkpoint on held-out test set.")
     p_ev.add_argument("--arch", choices=[*SUPPORTED_ARCHS, "all"], default="all")
-    p_ev.add_argument("--data-dir", type=Path, default=Path("data/ham10000_binary"))
-    p_ev.add_argument("--checkpoints-dir", type=Path, default=Path("artifacts/checkpoints"))
+    p_ev.add_argument("--data-dir", type=Path, default=DEFAULT_DATASET_DIR)
+    p_ev.add_argument("--checkpoints-dir", type=Path, default=CHECKPOINTS_DIR)
     p_ev.add_argument("--threshold", type=float, default=0.5)
     p_ev.set_defaults(func=_cmd_eval)
 
     p_ex = sub.add_parser("export-android", help="Export dual-output ONNX (`logit + cam_map`) Android bundle.")
     p_ex.add_argument("--arch", choices=[*SUPPORTED_ARCHS, "all"], default="all")
-    p_ex.add_argument("--checkpoints-dir", type=Path, default=Path("artifacts/checkpoints"))
-    p_ex.add_argument("--export-dir", type=Path, default=Path("exports/android"))
+    p_ex.add_argument("--checkpoints-dir", type=Path, default=CHECKPOINTS_DIR)
+    p_ex.add_argument("--export-dir", type=Path, default=SHARED_MODELS_DIR)
     p_ex.add_argument("--runs", type=int, default=20)
+    p_ex.add_argument("--sync-android", action="store_true", help="Copy exported ONNX models & samples into android/app/src/main/assets.")
     p_ex.set_defaults(func=_cmd_export_android)
 
     p_xai = sub.add_parser("xai-eval", help="Evaluate Grad-CAM stability, lesion focus, and deletion faithfulness.")
     p_xai.add_argument("--arch", choices=[*SUPPORTED_ARCHS, "all"], default="all")
-    p_xai.add_argument("--data-dir", type=Path, default=Path("data/ham10000_binary"))
-    p_xai.add_argument("--checkpoints-dir", type=Path, default=Path("artifacts/checkpoints"))
-    p_xai.add_argument("--export-dir", type=Path, default=Path("exports/android"))
+    p_xai.add_argument("--data-dir", type=Path, default=DEFAULT_DATASET_DIR)
+    p_xai.add_argument("--checkpoints-dir", type=Path, default=CHECKPOINTS_DIR)
+    p_xai.add_argument("--export-dir", type=Path, default=SHARED_MODELS_DIR)
     p_xai.add_argument("--max-samples", type=int, default=40)
     p_xai.set_defaults(func=_cmd_xai_eval)
 
@@ -251,16 +257,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_pr.add_argument("image", type=Path)
     p_pr.add_argument("--arch", choices=list(SUPPORTED_ARCHS), default="mobilenet_v3_large")
     p_pr.add_argument("--threshold", type=float, default=0.5)
-    p_pr.add_argument("--checkpoints-dir", type=Path, default=Path("artifacts/checkpoints"))
-    p_pr.add_argument("--export-dir", type=Path, default=Path("exports/android"))
+    p_pr.add_argument("--checkpoints-dir", type=Path, default=CHECKPOINTS_DIR)
+    p_pr.add_argument("--export-dir", type=Path, default=SHARED_MODELS_DIR)
     p_pr.add_argument("--save-viz", type=Path, default=None)
     p_pr.set_defaults(func=_cmd_predict)
 
     p_bm = sub.add_parser("benchmark", help="Run unified clinical, XAI faithfulness, and ONNX CPU benchmark.")
     p_bm.add_argument("--arch", choices=[*SUPPORTED_ARCHS, "all"], default="all")
-    p_bm.add_argument("--data-dir", type=Path, default=Path("data/ham10000_binary"))
-    p_bm.add_argument("--checkpoints-dir", type=Path, default=Path("artifacts/checkpoints"))
-    p_bm.add_argument("--export-dir", type=Path, default=Path("exports/android"))
+    p_bm.add_argument("--data-dir", type=Path, default=DEFAULT_DATASET_DIR)
+    p_bm.add_argument("--checkpoints-dir", type=Path, default=CHECKPOINTS_DIR)
+    p_bm.add_argument("--export-dir", type=Path, default=SHARED_MODELS_DIR)
     p_bm.add_argument("--threshold", type=float, default=0.5)
     p_bm.add_argument("--runs", type=int, default=20)
     p_bm.add_argument("--xai-samples", type=int, default=40)

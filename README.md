@@ -45,30 +45,40 @@ Trained on **NVIDIA GeForce RTX 4050 Laptop GPU** (2-stage transfer learning wit
 
 ```text
 dermascan-mobilenetv3-xai/
-├── pyproject.toml                 # uv package config (CPU PyTorch default; CUDA 12.6 documented)
-├── app.py                         # 4-tab Streamlit Research Studio
-├── assets/samples/                # 4 held-out HAM10000 dermoscopic samples
-├── exports/android/               # Dual-output ONNX models (`logit + cam_map`) & model_manifest.json
-├── src/dermascan/
-│   ├── data.py                    # Stratified 7-class HAM10000 preparation & lazy DataLoaders
-│   ├── models.py                  # MobileNetV2 / V3-Small / V3-Large + DualOutputCAMWrapper
-│   ├── train.py                   # 2-stage transfer learning (BN-locked Stage 2, CUDA AMP + CPU)
-│   ├── evaluate.py                # Clinical metrics, ROC-AUC, threshold sweep, PyTorch/ONNX inference
-│   ├── visualize.py               # 5-stage OpenCV dermoscopic visual aid
-│   ├── xai.py                     # True Grad-CAM + quantitative XAI stability & faithfulness metrics
-│   ├── export.py                  # Android dual-output ONNX export & unified benchmark runner
-│   └── cli.py                     # `dermascan` CLI
-└── tests/                         # 10 automated pytest tests
+├── docs/
+│   └── images/                    # UI & architecture design references
+├── shared/
+│   ├── samples/                   # 4 held-out HAM10000 dermoscopic samples
+│   └── models/                    # Dual-output ONNX models (`logit + cam_map`) & model_manifest.json
+├── ml/                            # Python research, training, XAI & ONNX export workspace
+│   ├── pyproject.toml             # uv package config (CPU PyTorch default; CUDA 12.6 documented)
+│   ├── apps/streamlit_studio.py   # 4-tab Streamlit Research Studio
+│   ├── src/dermascan/
+│   │   ├── config.py              # Centralized repo/data/artifact/shared paths
+│   │   ├── data.py                # Stratified 7-class HAM10000 preparation & lazy DataLoaders
+│   │   ├── modeling/
+│   │   │   ├── models.py          # MobileNetV2 / V3-Small / V3-Large + DualOutputCAMWrapper
+│   │   │   ├── train.py           # 2-stage transfer learning (BN-locked Stage 2, CUDA AMP + CPU)
+│   │   │   └── evaluate.py        # Clinical metrics, ROC-AUC, threshold sweep, PyTorch/ONNX inference
+│   │   ├── xai/
+│   │   │   ├── gradcam.py         # True Grad-CAM + quantitative XAI stability & faithfulness metrics
+│   │   │   └── visualize.py       # 5-stage OpenCV dermoscopic visual aid
+│   │   ├── export.py              # Android dual-output ONNX export, asset sync & unified benchmark
+│   │   └── cli.py                 # `dermascan` CLI
+│   └── tests/                     # Automated pytest suite
+└── android/                       # Offline Kotlin + Jetpack Compose ONNX Runtime Mobile app
 ```
 
 ---
 
 ## Quickstart
 
-Requires [`uv`](https://docs.astral.sh/uv/) (Python 3.12–3.14 supported; 3.14 pinned via `.python-version`).
+Requires [`uv`](https://docs.astral.sh/uv/) (Python 3.12–3.14 supported; 3.14 pinned via `ml/.python-version`).
 
 ```powershell
-# 1. Install dependencies (CPU PyTorch default; edit pyproject.toml to cu126 for GPU retraining)
+cd ml
+
+# 1. Install dependencies (CPU PyTorch default; edit ml/pyproject.toml to cu126 for GPU retraining)
 uv sync --extra dev
 
 # 2. Run automated tests (verifies Grad-CAM vs On-Device ONNX CAM parity > 0.999)
@@ -87,14 +97,17 @@ uv run dermascan train --arch all
 # 5. Export Android dual-output ONNX bundle + run clinical, XAI, and CPU latency benchmarks
 uv run dermascan benchmark --runs 20 --xai-samples 40
 
-# 6. Predict a dermoscopic image with Grad-CAM & On-Device CAM visualization
-uv run dermascan predict assets/samples/malignant_1.jpg --arch mobilenet_v3_large --save-viz artifacts/sample_xai.png
+# 6. Export & sync ONNX models + sample images directly into android/app/src/main/assets/
+uv run dermascan export-android --arch all --sync-android
 
-# 7. Launch the 4-tab Streamlit Research Studio
-uv run streamlit run app.py
+# 7. Predict a dermoscopic image with Grad-CAM & On-Device CAM visualization
+uv run dermascan predict ../shared/samples/malignant_1.jpg --arch mobilenet_v3_large --save-viz artifacts/sample_xai.png
+
+# 8. Launch the 4-tab Streamlit Research Studio
+uv run streamlit run apps/streamlit_studio.py
 ```
 
-See [exports/android/README.md](exports/android/README.md) for the exact Android ONNX Runtime Mobile tensor contract, and [android/](android/) for the offline Kotlin + Jetpack Compose benchmark & Grad-CAM XAI app:
+See [shared/models/README.md](shared/models/README.md) for the exact Android ONNX Runtime Mobile tensor contract, and [android/](android/) for the offline Kotlin + Jetpack Compose benchmark & Grad-CAM XAI app:
 
 ```powershell
 # Build & install the offline Android app via USB debugging (adb)

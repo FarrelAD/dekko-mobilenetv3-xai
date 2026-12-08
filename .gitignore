@@ -9,16 +9,18 @@ dist/
 build/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
 
 # Local datasets & generated training/evaluation artifacts
-data/
-artifacts/
+ml/data/
+ml/artifacts/
+.agents/**/data/
 
 # Large exported ONNX binaries (tracked docs/manifests remain in git)
-exports/android/*.onnx
-exports/android/*.onnx.data
+shared/models/*.onnx
+shared/models/*.onnx.data
 
-# Android build artifacts & copied ONNX models
+# Android build artifacts & synced ONNX models
 android/.gradle/
 android/build/
 android/app/build/

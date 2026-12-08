@@ -11,7 +11,7 @@ from dermascan.data import (
     load_rgb_image,
     prepare_ham10000_binary,
 )
-from dermascan.evaluate import (
+from dermascan.modeling.evaluate import (
     ClinicalMetrics,
     EvaluationReport,
     PredictionResult,
@@ -30,7 +30,7 @@ from dermascan.export import (
     format_unified_table,
     run_unified_benchmark,
 )
-from dermascan.models import (
+from dermascan.modeling.models import (
     ARCH_DISPLAY_NAMES,
     SUPPORTED_ARCHS,
     DualOutputCAMWrapper,
@@ -40,13 +40,13 @@ from dermascan.models import (
     build_model,
     load_checkpoint,
 )
-from dermascan.train import EpochMetrics, TrainingSummary, train_two_stage
-from dermascan.visualize import (
+from dermascan.modeling.train import EpochMetrics, TrainingSummary, train_two_stage
+from dermascan.xai.visualize import (
     VisualizationSteps,
     render_visualization_strip,
     run_visualization_pipeline,
 )
-from dermascan.xai import (
+from dermascan.xai.gradcam import (
     GradCAMResult,
     XAIDatasetReport,
     XAISampleMetrics,

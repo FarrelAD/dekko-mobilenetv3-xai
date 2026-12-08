@@ -10,19 +10,19 @@ import numpy as np
 import streamlit as st
 from PIL import Image
 
-from dermascan.evaluate import create_onnx_session, predict_onnx_xai
-from dermascan.models import ARCH_DISPLAY_NAMES, SUPPORTED_ARCHS, ModelArch, load_checkpoint
-from dermascan.visualize import render_visualization_strip, run_visualization_pipeline, to_rgb_array
-from dermascan.xai import (
+from dermascan.config import CHECKPOINTS_DIR, SHARED_MODELS_DIR, SHARED_SAMPLES_DIR
+from dermascan.modeling.evaluate import create_onnx_session, predict_onnx_xai
+from dermascan.modeling.models import ARCH_DISPLAY_NAMES, SUPPORTED_ARCHS, ModelArch, load_checkpoint
+from dermascan.xai.gradcam import (
     compare_cam_maps,
     compute_pytorch_gradcam,
     overlay_gradcam,
     render_xai_comparison_panel,
 )
+from dermascan.xai.visualize import render_visualization_strip, run_visualization_pipeline, to_rgb_array
 
-CHECKPOINTS_DIR = Path("artifacts/checkpoints")
-ANDROID_EXPORT_DIR = Path("exports/android")
-SAMPLES_DIR = Path("assets/samples")
+ANDROID_EXPORT_DIR = SHARED_MODELS_DIR
+SAMPLES_DIR = SHARED_SAMPLES_DIR
 
 
 @st.cache_resource(show_spinner="Loading PyTorch checkpoint...")
@@ -218,7 +218,7 @@ def main() -> None:
     # --- Tab 1: Dual-Pathway Analysis + Grad-CAM ---
     with tab_xai:
         if not archs:
-            st.info("No checkpoints found in `artifacts/checkpoints/`. Run `uv run dermascan train --arch all`.")
+            st.info(f"No checkpoints found in `{CHECKPOINTS_DIR}`. Run `uv run dermascan train --arch all`.")
         else:
             c_left, c_right = st.columns([1, 1.45], gap="large")
             with c_left:

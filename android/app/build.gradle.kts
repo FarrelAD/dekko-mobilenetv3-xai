@@ -66,3 +66,24 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
+
+val sharedModelsDir = rootProject.layout.projectDirectory.dir("../shared/models")
+val sharedSamplesDir = rootProject.layout.projectDirectory.dir("../shared/samples")
+
+val syncSharedModels by tasks.registering(Copy::class) {
+    from(sharedModelsDir) {
+        include("*.onnx", "model_manifest.json")
+    }
+    into(layout.projectDirectory.dir("src/main/assets/models"))
+}
+
+val syncSharedSamples by tasks.registering(Copy::class) {
+    from(sharedSamplesDir) {
+        include("*.jpg", "*.jpeg", "*.png", "*.webp")
+    }
+    into(layout.projectDirectory.dir("src/main/assets/samples"))
+}
+
+tasks.named("preBuild") {
+    dependsOn(syncSharedModels, syncSharedSamples)
+}

@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image, ImageDraw
 
-from dermascan.visualize import run_visualization_pipeline
+from dermascan.xai.visualize import run_visualization_pipeline
 
 
 def _synthetic_lesion() -> Image.Image:

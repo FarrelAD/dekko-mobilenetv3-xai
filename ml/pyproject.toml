@@ -2,8 +2,7 @@
 name = "dermascan-mobilenetv3-xai"
 version = "0.1.0"
 description = "On-device skin cancer (melanoma) early detection using MobileNetV3, Grad-CAM XAI, and dual-output ONNX export for Android"
-readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
 authors = [{ name = "Farrel Augusta Dinata" }]
 requires-python = ">=3.12,<3.15"
 dependencies = [

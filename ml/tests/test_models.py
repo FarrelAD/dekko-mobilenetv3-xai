@@ -6,7 +6,7 @@ import pytest
 import torch
 from torch import nn
 
-from dermascan.models import SUPPORTED_ARCHS, DualOutputCAMWrapper, build_model
+from dermascan.modeling.models import SUPPORTED_ARCHS, DualOutputCAMWrapper, build_model
 
 
 @pytest.mark.parametrize("arch", SUPPORTED_ARCHS)
