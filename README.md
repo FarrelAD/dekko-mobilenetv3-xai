@@ -119,11 +119,39 @@ uv run streamlit run apps/streamlit_studio.py
 
 See [shared/models/README.md](shared/models/README.md) for the exact Android ONNX Runtime Mobile tensor contract, and [android/](android/) for the offline Kotlin + Jetpack Compose benchmark & Grad-CAM XAI app:
 
+### Try the Android Demo (APK)
+
+No Android Studio or build setup required—download the pre-built APK directly on your Android phone (Android 8.0+):
+
+1. Open [**GitHub Releases (Latest)**](https://github.com/FarrelAD/dermascan-mobilenetv3-xai/releases/latest) and download `DermaScan-v*-release.apk`.
+2. Tap the downloaded `.apk` file and allow **"Install unknown apps"** from your browser if prompted.
+3. Open **DermaScan** and test immediately offline using the built-in **Quick Demo Cases** (`benign_1`, `benign_2`, `malignant_1`, `malignant_2`) or your own dermoscopic image.
+
+### Building & Publishing a Release APK (Maintainers)
+
 ```powershell
-# Build & install the offline Android app via USB debugging (adb)
+# 1. One-time setup: generate a release keystore & configure android/keystore.properties
+cd android
+keytool -genkeypair -v -keystore release.jks -alias dermascan -keyalg RSA -keysize 2048 -validity 10000
+Copy-Item keystore.properties.example keystore.properties  # fill in your passwords
+
+# 2. Build the signed release APK (bundles shared/models/*.onnx & shared/samples/*)
+.\gradlew.bat assembleRelease
+
+# 3. Publish to GitHub Releases (using GitHub CLI)
+gh release create v1.0.0 app\build\outputs\apk\release\DermaScan-v1.0.0-release.apk `
+  --title "DermaScan v1.0.0 (Demo APK)" `
+  --notes "Offline Android demo APK with MobileNetV2, MobileNetV3-Small, and MobileNetV3-Large ONNX models + Grad-CAM XAI."
+```
+
+Or use the automated [GitHub Actions release workflow](.github/workflows/release.yml) by uploading your exported `shared/models/*.onnx` files once to a `models-v1` GitHub Release, adding `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in **Settings → Secrets and variables → Actions**, and pushing a `v*` tag (e.g., `git tag v1.0.0 && git push --tags`).
+
+For local USB debugging (`adb`):
+
+```powershell
 cd android
 .\gradlew.bat assembleDebug
-adb install -r app\build\outputs\apk\debug\app-debug.apk
+adb install -r app\build\outputs\apk\debug\DermaScan-v1.0.0-debug.apk
 ```
 
 ---
