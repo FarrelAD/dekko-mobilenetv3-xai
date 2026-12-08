@@ -35,6 +35,13 @@
       "source": "android/skills",
       "sourceType": "github"
     },
+    "design-md": {
+      "commit": "7a82e1be1659aa5c1f3d99fdb5b4b34f4664e71a",
+      "computedHash": "5e11b08219e28e444b3990366a568306a634f450bafb79aa4cb5cdf8fc1a661d",
+      "skillPath": "plugins/stitch-utilities/skills/design-md/SKILL.md",
+      "source": "google-labs-code/stitch-skills",
+      "sourceType": "github"
+    },
     "display-glasses-with-jetpack-compose-glimmer": {
       "commit": "34c494c3338b336e14c8b7af7f64da7c119a7884",
       "computedHash": "57d542d2fcee4bc6a59cc2c483166cc9724ad128b44820d36027e5da68c90dfb",
