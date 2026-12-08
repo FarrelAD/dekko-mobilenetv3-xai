@@ -1,0 +1,110 @@
+# DermaScan: On-Device MobileNetV3 + Grad-CAM for Early Skin Cancer Detection
+
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.8-ee4c2c.svg)](https://pytorch.org/)
+[![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-Mobile_Ready-005ced.svg)](https://onnxruntime.ai/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+An open-source research implementation of **lightweight deep learning (MobileNetV3)** integrated with **Explainable AI (Grad-CAM)** and **zero-backprop dual-output ONNX export** for offline, on-device dermoscopic skin cancer (melanoma) screening on Android smartphones.
+
+> **Research & Educational Disclaimer:** This project is developed strictly for academic research and educational proof-of-concept purposes. It is **not** a certified medical device and must not be used as a substitute for professional dermatological diagnosis.
+
+---
+
+## Architecture & On-Device XAI Design
+
+```mermaid
+flowchart LR
+    Img["Dermoscopic ROI (224x224)"] --> Backbone["MobileNetV3 / V2 Backbone (features[-1]: 7x7xC)"]
+    Backbone --> GAP["GlobalAvgPool -> Dropout -> Linear(1)"] --> Prob["Sigmoid P(Malignant)"]
+    Backbone -->|"Single-Pass Conv1x1(W_linear) + ReLU"| CAM["Exact Grad-CAM Map (7x7 -> 224x224)"]
+    Img --> Viz["OpenCV Visual Aid (Hair Removal -> CLAHE -> Otsu -> Soft Seg)"]
+```
+
+Because the binary head uses `GlobalAveragePooling2D -> Linear(C, 1)`, computing `ReLU(Conv1x1(A, W_linear))` over the last convolutional feature map `A` inside the ONNX graph is **mathematically equivalent to backward Grad-CAM** (`cosine similarity = 1.0000`)—allowing Android devices (e.g., Realme 8 / MediaTek Helio G95) to render real-time XAI heatmaps in a **single forward pass without backpropagation**.
+
+---
+
+## Measured Results (Held-Out HAM10000 Test Set, N = 1,170)
+
+Trained on **NVIDIA GeForce RTX 4050 Laptop GPU** (2-stage transfer learning with BatchNorm locked in Stage 2; 2,400 balanced 7-class stratified train / 2,340 val / 1,170 test) and benchmarked with **dual-output ONNX Runtime CPU (`logit + cam_map`, Batch = 1)**:
+
+| Architecture | Test Acc (%) | Malignant Sens (%) | Benign Spec (%) | ROC-AUC | On-Device CAM Sim | XAI Lesion Focus (%) | Deletion Drop | ONNX Size (MB) | CPU Latency (ms) | CPU FPS |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **MobileNetV2 (Baseline)** | **76.58%** | 80.85% | **73.71%** | 0.859 | `1.0000` | 30.2% | +0.090 | 8.47 | 2.37 | 422.8 |
+| **MobileNetV3-Small** | 73.85% | 81.06% | 69.00% | 0.835 | `1.0000` | 29.2% | +0.165 | **3.55** | **1.40** | **712.5** |
+| **MobileNetV3-Large** | 76.41% | **84.68%** | 70.86% | **0.866** | `1.0000` | **35.0%** | **+0.218** | 11.33 | 3.05 | 328.2 |
+
+**Key Research Findings:**
+- **MobileNetV3-Large** achieves the highest **Malignant Sensitivity (`84.68%`, +3.83 pp over MobileNetV2)**, **ROC-AUC (`0.866`)**, **Lesion Focus (`35.0%`)**, and **2.4× stronger Deletion Faithfulness (`+0.218` vs `+0.090`)** while running logit + CAM in `3.05 ms` on CPU.
+- **MobileNetV3-Small** runs **both classification and Grad-CAM in `1.40 ms` (`712.5 FPS`)** at only **`3.55 MB` ONNX** (`2.4×` smaller than MobileNetV2) with higher malignant sensitivity and stronger XAI faithfulness than MobileNetV2.
+
+---
+
+## Project Structure
+
+```text
+dermascan-mobilenetv3-xai/
+├── pyproject.toml                 # uv package config (CPU PyTorch default; CUDA 12.6 documented)
+├── app.py                         # 4-tab Streamlit Research Studio
+├── assets/samples/                # 4 held-out HAM10000 dermoscopic samples
+├── exports/android/               # Dual-output ONNX models (`logit + cam_map`) & model_manifest.json
+├── src/dermascan/
+│   ├── data.py                    # Stratified 7-class HAM10000 preparation & lazy DataLoaders
+│   ├── models.py                  # MobileNetV2 / V3-Small / V3-Large + DualOutputCAMWrapper
+│   ├── train.py                   # 2-stage transfer learning (BN-locked Stage 2, CUDA AMP + CPU)
+│   ├── evaluate.py                # Clinical metrics, ROC-AUC, threshold sweep, PyTorch/ONNX inference
+│   ├── visualize.py               # 5-stage OpenCV dermoscopic visual aid
+│   ├── xai.py                     # True Grad-CAM + quantitative XAI stability & faithfulness metrics
+│   ├── export.py                  # Android dual-output ONNX export & unified benchmark runner
+│   └── cli.py                     # `dermascan` CLI
+└── tests/                         # 10 automated pytest tests
+```
+
+---
+
+## Quickstart
+
+Requires [`uv`](https://docs.astral.sh/uv/) (Python 3.12 pinned via `.python-version`).
+
+```powershell
+# 1. Install dependencies (CPU PyTorch default; edit pyproject.toml to cu126 for GPU retraining)
+uv sync --extra dev
+
+# 2. Run automated tests (verifies Grad-CAM vs On-Device ONNX CAM parity > 0.999)
+uv run pytest -v
+
+# 3. Prepare stratified 224x224 HAM10000 binary dataset (~45 MB on disk)
+uv run dermascan prepare
+
+# 4. Train MobileNetV2, MobileNetV3-Small, and MobileNetV3-Large
+uv run dermascan train --arch all
+
+# 5. Export Android dual-output ONNX bundle + run clinical, XAI, and CPU latency benchmarks
+uv run dermascan benchmark --runs 20 --xai-samples 40
+
+# 6. Predict a dermoscopic image with Grad-CAM & On-Device CAM visualization
+uv run dermascan predict assets/samples/malignant_1.jpg --arch mobilenet_v3_large --save-viz artifacts/sample_xai.png
+
+# 7. Launch the 4-tab Streamlit Research Studio
+uv run streamlit run app.py
+```
+
+See [exports/android/README.md](exports/android/README.md) for the exact Android ONNX Runtime Mobile tensor contract and Kotlin/Flutter integration guide.
+
+---
+
+## Citation & License
+
+If you build on this repository for academic research, please cite:
+
+```bibtex
+@misc{dinata2026dermascan,
+  author = {Farrel Augusta Dinata},
+  title  = {DermaScan: Implementation and Optimization of MobileNetV3 with Grad-CAM for On-Device Skin Cancer Early Detection},
+  year   = {2026},
+  school = {Politeknik Negeri Malang}
+}
+```
+
+Licensed under the [MIT License](LICENSE).
