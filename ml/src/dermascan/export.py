@@ -7,7 +7,7 @@ import shutil
 import time
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -152,7 +152,9 @@ def export_android_onnx(
 
     # Verify both probability parity and exact Grad-CAM vs On-Device ONNX CAM equivalence
     rng = np.random.default_rng(42)
-    test_img = Image.fromarray(rng.integers(40, 220, size=(224, 224, 3), dtype=np.uint8), mode="RGB")
+    test_img = Image.fromarray(
+        rng.integers(40, 220, size=(224, 224, 3), dtype=np.uint8), mode="RGB"
+    )
 
     pt_gcam = compute_pytorch_gradcam(model, test_img)
     ox_res = predict_onnx_xai(test_img, onnx_path, arch=arch)
@@ -233,7 +235,7 @@ def export_android_bundle(
 
     manifest = {
         "schema_version": "1.0",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "runtime_target": "ONNX Runtime Mobile (Android CPU / XNNPACK / NNAPI)",
         "disclaimer": "Research & educational proof-of-concept only. Not for clinical diagnosis.",
         "preprocessing": {
@@ -355,9 +357,9 @@ def format_unified_table(rows: Sequence[UnifiedBenchmarkRow]) -> str:
     lines = [header, divider]
     for r in rows:
         lines.append(
-            f"{r.display_name:<23} {r.test_accuracy*100:>6.2f} {r.malignant_sensitivity*100:>6.2f} "
-            f"{r.benign_specificity*100:>6.2f} {r.roc_auc:>6.3f} {r.xai_cam_cosine_sim:>7.4f} "
-            f"{r.xai_lesion_energy_ratio*100:>7.1f} {r.xai_deletion_drop:>7.3f} "
+            f"{r.display_name:<23} {r.test_accuracy * 100:>6.2f} {r.malignant_sensitivity * 100:>6.2f} "
+            f"{r.benign_specificity * 100:>6.2f} {r.roc_auc:>6.3f} {r.xai_cam_cosine_sim:>7.4f} "
+            f"{r.xai_lesion_energy_ratio * 100:>7.1f} {r.xai_deletion_drop:>7.3f} "
             f"{r.onnx_size_mb:>6.2f} {r.onnx_cpu_ms:>7.2f} {r.onnx_cpu_fps:>6.1f}"
         )
     return "\n".join(lines)

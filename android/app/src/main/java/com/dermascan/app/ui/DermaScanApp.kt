@@ -56,9 +56,7 @@ import com.dermascan.app.ui.theme.DermaTextSecondary
 import java.io.File
 
 @Composable
-fun DermaScanApp(
-    viewModel: DermaScanViewModel = viewModel(),
-) {
+fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -75,44 +73,48 @@ fun DermaScanApp(
         }
     }
 
-    val galleryLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent(),
-    ) { uri: Uri? ->
-        if (uri != null) {
-            viewModel.analyzeUri(uri, "Gallery Photo")
+    val galleryLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.GetContent(),
+        ) { uri: Uri? ->
+            if (uri != null) {
+                viewModel.analyzeUri(uri, "Gallery Photo")
+            }
         }
-    }
 
-    val cameraLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.TakePicture(),
-    ) { success: Boolean ->
-        val uri = pendingCameraUri
-        if (success && uri != null) {
-            viewModel.analyzeUri(uri, "Camera Capture")
+    val cameraLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.TakePicture(),
+        ) { success: Boolean ->
+            val uri = pendingCameraUri
+            if (success && uri != null) {
+                viewModel.analyzeUri(uri, "Camera Capture")
+            }
         }
-    }
 
-    val cameraPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted: Boolean ->
-        if (granted) {
-            val uri = createTempCameraUri(context)
-            pendingCameraUri = uri
-            cameraLauncher.launch(uri)
-        } else {
-            Toast.makeText(
-                context,
-                "Camera permission is needed to capture skin photos.",
-                Toast.LENGTH_SHORT,
-            ).show()
+    val cameraPermissionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestPermission(),
+        ) { granted: Boolean ->
+            if (granted) {
+                val uri = createTempCameraUri(context)
+                pendingCameraUri = uri
+                cameraLauncher.launch(uri)
+            } else {
+                Toast.makeText(
+                    context,
+                    "Camera permission is needed to capture skin photos.",
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
         }
-    }
 
     fun launchCamera() {
-        val granted = ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.CAMERA,
-        ) == PackageManager.PERMISSION_GRANTED
+        val granted =
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.CAMERA,
+            ) == PackageManager.PERMISSION_GRANTED
         if (granted) {
             val uri = createTempCameraUri(context)
             pendingCameraUri = uri
@@ -138,23 +140,25 @@ fun DermaScanApp(
             ) {
                 DermaTab.entries.forEach { tab ->
                     val selected = state.activeTab == tab
-                    val icon = when (tab) {
-                        DermaTab.HOME -> if (selected) Icons.Filled.Home else Icons.Outlined.Home
-                        DermaTab.ANALYSIS -> if (selected) Icons.Filled.Analytics else Icons.Outlined.Analytics
-                        DermaTab.LAB -> if (selected) Icons.Filled.Science else Icons.Outlined.Science
-                    }
+                    val icon =
+                        when (tab) {
+                            DermaTab.HOME -> if (selected) Icons.Filled.Home else Icons.Outlined.Home
+                            DermaTab.ANALYSIS -> if (selected) Icons.Filled.Analytics else Icons.Outlined.Analytics
+                            DermaTab.LAB -> if (selected) Icons.Filled.Science else Icons.Outlined.Science
+                        }
                     NavigationBarItem(
                         selected = selected,
                         onClick = { viewModel.selectTab(tab) },
                         icon = { Icon(imageVector = icon, contentDescription = tab.label) },
                         label = { Text(tab.label, style = MaterialTheme.typography.labelSmall) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = DermaBlue,
-                            selectedTextColor = DermaBlue,
-                            indicatorColor = DermaBlueSoft,
-                            unselectedIconColor = DermaTextSecondary,
-                            unselectedTextColor = DermaTextSecondary,
-                        ),
+                        colors =
+                            NavigationBarItemDefaults.colors(
+                                selectedIconColor = DermaBlue,
+                                selectedTextColor = DermaBlue,
+                                indicatorColor = DermaBlueSoft,
+                                unselectedIconColor = DermaTextSecondary,
+                                unselectedTextColor = DermaTextSecondary,
+                            ),
                     )
                 }
             }

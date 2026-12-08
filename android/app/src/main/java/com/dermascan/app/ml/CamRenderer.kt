@@ -1,9 +1,7 @@
 package com.dermascan.app.ml
 
 import android.graphics.Bitmap
-import android.graphics.Color
 import kotlin.math.exp
-import kotlin.math.max
 import kotlin.math.min
 
 /**
@@ -31,7 +29,7 @@ object CamRenderer {
     ): FloatArray {
         val planeSize = width * height
         require(pixels.size == planeSize) {
-            "Expected ${planeSize} pixels, got ${pixels.size}"
+            "Expected $planeSize pixels, got ${pixels.size}"
         }
         val output = FloatArray(3 * planeSize)
         val meanR = IMAGENET_MEAN[0]

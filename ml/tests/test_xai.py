@@ -30,7 +30,9 @@ def test_gradcam_and_ondevice_onnx_cam_exact_parity(tmp_path: Path) -> None:
     model.eval()
 
     ckpt_path = tmp_path / "mobilenet_v3_small_best.pt"
-    torch.save({"arch": "mobilenet_v3_small", "dropout": 0.2, "state_dict": model.state_dict()}, ckpt_path)
+    torch.save(
+        {"arch": "mobilenet_v3_small", "dropout": 0.2, "state_dict": model.state_dict()}, ckpt_path
+    )
 
     exp = export_android_onnx(ckpt_path, export_dir=tmp_path / "android", benchmark_runs=2)
     assert Path(exp.onnx_path).exists()

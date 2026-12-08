@@ -60,9 +60,10 @@ fun GradCamViewer(
     onAlphaChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val dynamicOverlay = remember(result, overlayAlpha) {
-        CamRenderer.createOverlayBitmap(result.roiBitmap, result.cam7x7, overlayAlpha)
-    }
+    val dynamicOverlay =
+        remember(result, overlayAlpha) {
+            CamRenderer.createOverlayBitmap(result.roiBitmap, result.cam7x7, overlayAlpha)
+        }
 
     DermaCard(modifier = modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -100,24 +101,26 @@ fun GradCamViewer(
 
             // Pastel pill tabs (inspired by design-example-2)
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(DermaSurfaceSoft)
-                    .padding(4.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(DermaSurfaceSoft)
+                        .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 CamViewMode.entries.forEach { mode ->
                     val isSelected = mode == viewMode
                     Box(
                         contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) DermaIndigoSoft else Color.Transparent)
-                            .clickable(role = Role.Tab) { onViewModeChange(mode) }
-                            .semantics { selected = isSelected }
-                            .padding(vertical = 10.dp),
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (isSelected) DermaIndigoSoft else Color.Transparent)
+                                .clickable(role = Role.Tab) { onViewModeChange(mode) }
+                                .semantics { selected = isSelected }
+                                .padding(vertical = 10.dp),
                     ) {
                         Text(
                             text = mode.label,
@@ -141,10 +144,11 @@ fun GradCamViewer(
                             bitmap = dynamicOverlay.asImageBitmap(),
                             contentDescription = "Skin spot with AI Grad-CAM focus heatmap overlay",
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .aspectRatio(1.08f)
-                                .clip(RoundedCornerShape(20.dp)),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(1.08f)
+                                    .clip(RoundedCornerShape(20.dp)),
                         )
                     }
 
@@ -153,10 +157,11 @@ fun GradCamViewer(
                             bitmap = result.roiBitmap.asImageBitmap(),
                             contentDescription = "Original cropped skin spot photo",
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .aspectRatio(1.08f)
-                                .clip(RoundedCornerShape(20.dp)),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(1.08f)
+                                    .clip(RoundedCornerShape(20.dp)),
                         )
                     }
 
@@ -174,10 +179,11 @@ fun GradCamViewer(
                                     bitmap = result.roiBitmap.asImageBitmap(),
                                     contentDescription = "Original photo",
                                     contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .aspectRatio(1f)
-                                        .clip(RoundedCornerShape(16.dp)),
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .aspectRatio(1f)
+                                            .clip(RoundedCornerShape(16.dp)),
                                 )
                                 Text(
                                     text = "Original",
@@ -194,10 +200,11 @@ fun GradCamViewer(
                                     bitmap = dynamicOverlay.asImageBitmap(),
                                     contentDescription = "AI Focus Heatmap",
                                     contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .aspectRatio(1f)
-                                        .clip(RoundedCornerShape(16.dp)),
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .aspectRatio(1f)
+                                            .clip(RoundedCornerShape(16.dp)),
                                 )
                                 Text(
                                     text = "AI Focus",
@@ -213,21 +220,23 @@ fun GradCamViewer(
             // Plain-language Heat Scale Legend
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(10.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(
-                            Brush.horizontalGradient(
-                                colors = listOf(
-                                    Color(0xFF1D4ED8),
-                                    Color(0xFF06B6D4),
-                                    Color(0xFF84CC16),
-                                    Color(0xFFFACC15),
-                                    Color(0xFFEF4444),
-                                )
-                            )
-                        ),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(10.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(
+                                Brush.horizontalGradient(
+                                    colors =
+                                        listOf(
+                                            Color(0xFF1D4ED8),
+                                            Color(0xFF06B6D4),
+                                            Color(0xFF84CC16),
+                                            Color(0xFFFACC15),
+                                            Color(0xFFEF4444),
+                                        ),
+                                ),
+                            ),
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -268,11 +277,12 @@ fun GradCamViewer(
                         value = overlayAlpha,
                         onValueChange = onAlphaChange,
                         valueRange = 0f..0.9f,
-                        colors = SliderDefaults.colors(
-                            thumbColor = DermaBlue,
-                            activeTrackColor = DermaBlue,
-                            inactiveTrackColor = DermaSurfaceSoft,
-                        ),
+                        colors =
+                            SliderDefaults.colors(
+                                thumbColor = DermaBlue,
+                                activeTrackColor = DermaBlue,
+                                inactiveTrackColor = DermaSurfaceSoft,
+                            ),
                         modifier = Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(8.dp))

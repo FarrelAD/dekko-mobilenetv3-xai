@@ -71,11 +71,12 @@ fun ConfidenceRing(
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(188.dp)
-                .semantics {
-                    contentDescription = "AI confidence $pctText, ${if (isMalignant) "Elevated Concern" else "Likely Benign"}"
-                },
+            modifier =
+                Modifier
+                    .size(188.dp)
+                    .semantics {
+                        contentDescription = "AI confidence $pctText, ${if (isMalignant) "Elevated Concern" else "Likely Benign"}"
+                    },
         ) {
             Canvas(modifier = Modifier.size(172.dp)) {
                 val strokeWidth = 18.dp.toPx()
@@ -183,10 +184,11 @@ private fun ProbabilityPill(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(dotColor),
+                modifier =
+                    Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(dotColor),
             )
             Spacer(Modifier.width(6.dp))
             Text(

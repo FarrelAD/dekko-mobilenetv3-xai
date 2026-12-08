@@ -65,82 +65,85 @@ private data class OnboardingSlide(
     val description: String,
 )
 
-private val ONBOARDING_SLIDES = listOf(
-    OnboardingSlide(
-        icon = Icons.Outlined.CenterFocusStrong,
-        badgeText = "100% Offline AI",
-        cardTitle = "Instant Skin Check",
-        cardMetric = "MobileNetV3",
-        cardSubtext = "Runs privately on your phone in milliseconds — no internet required.",
-        accentBg = Color(0xFFD1FAE5),
-        accentFg = DermaGreen,
-        headline = "Screen skin spots\nin seconds",
-        description = "Take a photo, pick from your gallery, or test bundled dermatology cases with a single tap.",
-    ),
-    OnboardingSlide(
-        icon = Icons.Outlined.Visibility,
-        badgeText = "Explainable AI",
-        cardTitle = "Grad-CAM Focus Map",
-        cardMetric = "See Why",
-        cardSubtext = "Warm colors highlight the exact borders and patterns behind every AI result.",
-        accentBg = DermaIndigoSoft,
-        accentFg = DermaIndigo,
-        headline = "Understand what\nthe AI sees",
-        description = "No black-box guesses. Every result includes an interactive heatmap showing where the model focused.",
-    ),
-    OnboardingSlide(
-        icon = Icons.Outlined.HealthAndSafety,
-        badgeText = "Research Prototype",
-        cardTitle = "Educational Aid",
-        cardMetric = "HAM10000",
-        cardSubtext = "Built for dermatology AI research & awareness. Not a substitute for clinical diagnosis.",
-        accentBg = DermaGreenSoft,
-        accentFg = DermaGreen,
-        headline = "Designed for clarity\nand awareness",
-        description = "Switch between MobileNet models, inspect speed benchmarks, and consult a dermatologist for medical care.",
-    ),
-)
+private val ONBOARDING_SLIDES =
+    listOf(
+        OnboardingSlide(
+            icon = Icons.Outlined.CenterFocusStrong,
+            badgeText = "100% Offline AI",
+            cardTitle = "Instant Skin Check",
+            cardMetric = "MobileNetV3",
+            cardSubtext = "Runs privately on your phone in milliseconds — no internet required.",
+            accentBg = Color(0xFFD1FAE5),
+            accentFg = DermaGreen,
+            headline = "Screen skin spots\nin seconds",
+            description = "Take a photo, pick from your gallery, or test bundled dermatology cases with a single tap.",
+        ),
+        OnboardingSlide(
+            icon = Icons.Outlined.Visibility,
+            badgeText = "Explainable AI",
+            cardTitle = "Grad-CAM Focus Map",
+            cardMetric = "See Why",
+            cardSubtext = "Warm colors highlight the exact borders and patterns behind every AI result.",
+            accentBg = DermaIndigoSoft,
+            accentFg = DermaIndigo,
+            headline = "Understand what\nthe AI sees",
+            description = "No black-box guesses. Every result includes an interactive heatmap showing where the model focused.",
+        ),
+        OnboardingSlide(
+            icon = Icons.Outlined.HealthAndSafety,
+            badgeText = "Research Prototype",
+            cardTitle = "Educational Aid",
+            cardMetric = "HAM10000",
+            cardSubtext = "Built for dermatology AI research & awareness. Not a substitute for clinical diagnosis.",
+            accentBg = DermaGreenSoft,
+            accentFg = DermaGreen,
+            headline = "Designed for clarity\nand awareness",
+            description = "Switch between MobileNet models, inspect speed benchmarks, and consult a dermatologist for medical care.",
+        ),
+    )
 
 @Composable
-fun OnboardingScreen(
-    onFinished: () -> Unit,
-) {
+fun OnboardingScreen(onFinished: () -> Unit) {
     val pagerState = rememberPagerState(pageCount = { ONBOARDING_SLIDES.size })
     val scope = rememberCoroutineScope()
     val isLastPage = pagerState.currentPage == ONBOARDING_SLIDES.lastIndex
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(DermaBlueLight, DermaBlue, DermaBlueDeep),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(DermaBlueLight, DermaBlue, DermaBlueDeep),
+                    ),
                 )
-            )
-            .safeDrawingPadding(),
+                .safeDrawingPadding(),
     ) {
         // Subtle decorative circles echoing design-example-1
         Box(
-            modifier = Modifier
-                .size(160.dp)
-                .align(Alignment.TopEnd)
-                .padding(top = 24.dp, end = 12.dp)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.08f)),
+            modifier =
+                Modifier
+                    .size(160.dp)
+                    .align(Alignment.TopEnd)
+                    .padding(top = 24.dp, end = 12.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.08f)),
         )
         Box(
-            modifier = Modifier
-                .size(44.dp)
-                .align(Alignment.TopStart)
-                .padding(start = 18.dp, top = 56.dp)
-                .clip(CircleShape)
-                .background(DermaMint.copy(alpha = 0.45f)),
+            modifier =
+                Modifier
+                    .size(44.dp)
+                    .align(Alignment.TopStart)
+                    .padding(start = 18.dp, top = 56.dp)
+                    .clip(CircleShape)
+                    .background(DermaMint.copy(alpha = 0.45f)),
         )
 
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             // Top bar with Skip
@@ -173,9 +176,10 @@ fun OnboardingScreen(
             // Pager slides
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
             ) { page ->
                 val slide = ONBOARDING_SLIDES[page]
                 Column(
@@ -187,10 +191,11 @@ fun OnboardingScreen(
                         Surface(
                             color = slide.accentBg.copy(alpha = 0.9f),
                             shape = RoundedCornerShape(26.dp),
-                            modifier = Modifier
-                                .fillMaxWidth(0.86f)
-                                .height(100.dp)
-                                .align(Alignment.TopEnd),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth(0.86f)
+                                    .height(100.dp)
+                                    .align(Alignment.TopEnd),
                         ) {
                             Row(
                                 modifier = Modifier.padding(18.dp),
@@ -210,9 +215,10 @@ fun OnboardingScreen(
                             color = Color.White,
                             shape = RoundedCornerShape(28.dp),
                             shadowElevation = 10.dp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 48.dp),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 48.dp),
                         ) {
                             Column(
                                 modifier = Modifier.padding(22.dp),
@@ -277,9 +283,10 @@ fun OnboardingScreen(
 
             // Bottom indicator dots + white rounded Next/Start button (design-example-1 style)
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -295,11 +302,12 @@ fun OnboardingScreen(
                             label = "dotColor",
                         )
                         Box(
-                            modifier = Modifier
-                                .height(8.dp)
-                                .width(width)
-                                .clip(CircleShape)
-                                .background(color),
+                            modifier =
+                                Modifier
+                                    .height(8.dp)
+                                    .width(width)
+                                    .clip(CircleShape)
+                                    .background(color),
                         )
                     }
                 }

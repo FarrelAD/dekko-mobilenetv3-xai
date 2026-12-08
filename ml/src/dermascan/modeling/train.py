@@ -87,7 +87,7 @@ def _run_epoch(
             images = images.to(device, non_blocking=True)
             targets = labels.float().unsqueeze(1).to(device, non_blocking=True)
 
-            if is_train:
+            if optimizer is not None:
                 optimizer.zero_grad(set_to_none=True)
 
             with torch.amp.autocast(device_type=device.type, enabled=use_amp):
@@ -198,10 +198,22 @@ def train_two_stage(
         for epoch in range(1, num_epochs + 1):
             t0 = time.perf_counter()
             tr_loss, tr_acc, _, _ = _run_epoch(
-                model, loaders["train"], criterion, device, optimizer=optimizer, scaler=scaler, use_amp=use_amp
+                model,
+                loaders["train"],
+                criterion,
+                device,
+                optimizer=optimizer,
+                scaler=scaler,
+                use_amp=use_amp,
             )
             va_loss, va_acc, va_sens, va_spec = _run_epoch(
-                model, loaders["val"], criterion, device, optimizer=None, scaler=None, use_amp=use_amp
+                model,
+                loaders["val"],
+                criterion,
+                device,
+                optimizer=None,
+                scaler=None,
+                use_amp=use_amp,
             )
             elapsed = time.perf_counter() - t0
 
@@ -239,15 +251,17 @@ def train_two_stage(
             if verbose:
                 print(
                     f"  S{stage_num} E{epoch:02d}/{num_epochs:02d} | "
-                    f"train loss={tr_loss:.4f} acc={tr_acc*100:.1f}% | "
-                    f"val loss={va_loss:.4f} acc={va_acc*100:.1f}% "
-                    f"sens={va_sens*100:.1f}% spec={va_spec*100:.1f}% ({elapsed:.1f}s){marker}",
+                    f"train loss={tr_loss:.4f} acc={tr_acc * 100:.1f}% | "
+                    f"val loss={va_loss:.4f} acc={va_acc * 100:.1f}% "
+                    f"sens={va_sens * 100:.1f}% spec={va_spec * 100:.1f}% ({elapsed:.1f}s){marker}",
                     flush=True,
                 )
 
             if no_improve >= patience:
                 if verbose:
-                    print(f"  Early stopping Stage {stage_num} after {patience} epochs.", flush=True)
+                    print(
+                        f"  Early stopping Stage {stage_num} after {patience} epochs.", flush=True
+                    )
                 break
 
     total_time = time.perf_counter() - overall_start

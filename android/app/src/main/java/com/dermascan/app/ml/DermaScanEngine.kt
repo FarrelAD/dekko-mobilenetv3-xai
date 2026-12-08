@@ -53,7 +53,7 @@ data class BenchmarkSummary(
               "p95_inference_ms": ${(p95Ms * 100.0).roundToInt() / 100.0},
               "fps": ${(fps * 10.0).roundToInt() / 10.0}
             }
-        """.trimIndent()
+            """.trimIndent()
     }
 }
 
@@ -73,10 +73,11 @@ class DermaScanEngine(private val context: Context) : AutoCloseable {
 
         val t0 = System.nanoTime()
         val modelBytes = context.assets.open(model.assetPath).use { it.readBytes() }
-        val opts = OrtSession.SessionOptions().apply {
-            setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
-            setIntraOpNumThreads(minOf(4, Runtime.getRuntime().availableProcessors()))
-        }
+        val opts =
+            OrtSession.SessionOptions().apply {
+                setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+                setIntraOpNumThreads(minOf(4, Runtime.getRuntime().availableProcessors()))
+            }
         session = env.createSession(modelBytes, opts)
         currentModel = model
         lastLoadMs = (System.nanoTime() - t0) / 1_000_000.0
@@ -110,24 +111,8 @@ class DermaScanEngine(private val context: Context) : AutoCloseable {
         val inputTensor = OnnxTensor.createTensor(env, FloatBuffer.wrap(nchw), shape)
         val preprocessMs = (System.nanoTime() - prepStart) / 1_000_000.0
 
-        var logit = 0f
-        var cam7x7 = FloatArray(CamRenderer.CAM_SIZE * CamRenderer.CAM_SIZE)
         val infStart = System.nanoTime()
-        inputTensor.use { tensor ->
-            activeSession.run(mapOf("input" to tensor)).use { outputs ->
-                val logitArr = outputs[0].value as Array<FloatArray>
-                logit = logitArr[0][0]
-
-                @Suppress("UNCHECKED_CAST")
-                val camTensor = outputs[1].value as Array<Array<Array<FloatArray>>>
-                val cam2d = camTensor[0][0]
-                for (r in 0 until CamRenderer.CAM_SIZE) {
-                    for (c in 0 until CamRenderer.CAM_SIZE) {
-                        cam7x7[r * CamRenderer.CAM_SIZE + c] = cam2d[r][c]
-                    }
-                }
-            }
-        }
+        val (logit, cam7x7) = runInferenceSession(activeSession, inputTensor)
         val inferenceMs = (System.nanoTime() - infStart) / 1_000_000.0
 
         val camStart = System.nanoTime()
@@ -152,6 +137,28 @@ class DermaScanEngine(private val context: Context) : AutoCloseable {
             camRenderMs = camRenderMs,
             totalMs = totalMs,
         )
+    }
+
+    private fun runInferenceSession(
+        activeSession: OrtSession,
+        inputTensor: OnnxTensor,
+    ): Pair<Float, FloatArray> {
+        val cam7x7 = FloatArray(CamRenderer.CAM_SIZE * CamRenderer.CAM_SIZE)
+        inputTensor.use { tensor ->
+            activeSession.run(mapOf("input" to tensor)).use { outputs ->
+                @Suppress("UNCHECKED_CAST")
+                val logitArr = outputs[0].value as Array<FloatArray>
+                val logit = logitArr[0][0]
+
+                @Suppress("UNCHECKED_CAST")
+                val camTensor = outputs[1].value as Array<Array<Array<FloatArray>>>
+                val cam2d = camTensor[0][0]
+                for (r in 0 until CamRenderer.CAM_SIZE) {
+                    cam2d[r].copyInto(cam7x7, destinationOffset = r * CamRenderer.CAM_SIZE)
+                }
+                return logit to cam7x7
+            }
+        }
     }
 
     @Synchronized

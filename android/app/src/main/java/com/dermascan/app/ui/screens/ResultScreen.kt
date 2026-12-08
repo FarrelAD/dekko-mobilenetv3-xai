@@ -44,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -84,15 +83,17 @@ fun ResultScreen(
     var showTechDetails by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(DermaBackground),
-        contentPadding = PaddingValues(
-            start = 18.dp,
-            end = 18.dp,
-            top = contentPadding.calculateTopPadding() + 14.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp,
-        ),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(DermaBackground),
+        contentPadding =
+            PaddingValues(
+                start = 18.dp,
+                end = 18.dp,
+                top = contentPadding.calculateTopPadding() + 14.dp,
+                bottom = contentPadding.calculateBottomPadding() + 24.dp,
+            ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // Screen Title
@@ -145,10 +146,11 @@ fun ResultScreen(
                             color = DermaTextPrimary,
                         )
                         LinearProgressIndicator(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(50)),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(50)),
                             color = DermaBlue,
                             trackColor = DermaSurfaceSoft,
                         )
@@ -163,9 +165,10 @@ fun ResultScreen(
             item {
                 DermaCard(modifier = Modifier.fillMaxWidth()) {
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 18.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 18.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
@@ -190,7 +193,9 @@ fun ResultScreen(
                             textAlign = TextAlign.Center,
                         )
                         Text(
-                            text = "Take a photo, upload from your gallery, or tap a bundled sample to see the AI screening result and Grad-CAM focus map.",
+                            text =
+                                "Take a photo, upload from your gallery, or tap a bundled sample to see the " +
+                                    "AI screening result and Grad-CAM focus map.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = DermaTextSecondary,
                             textAlign = TextAlign.Center,
@@ -204,9 +209,10 @@ fun ResultScreen(
                                 onClick = onTakePhoto,
                                 shape = RoundedCornerShape(16.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = DermaBlue),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp),
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .height(48.dp),
                             ) {
                                 Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
@@ -215,9 +221,10 @@ fun ResultScreen(
                             OutlinedButton(
                                 onClick = onPickGallery,
                                 shape = RoundedCornerShape(16.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp),
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .height(48.dp),
                             ) {
                                 Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
@@ -228,9 +235,10 @@ fun ResultScreen(
                         OutlinedButton(
                             onClick = onTryFirstSample,
                             shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp),
                         ) {
                             Text("Try a Demo Sample")
                         }
@@ -243,11 +251,14 @@ fun ResultScreen(
             val statusFg = if (isMalignant) DermaCoralDark else DermaGreenDark
             val statusIcon = if (isMalignant) Icons.Outlined.WarningAmber else Icons.Outlined.CheckCircle
             val statusHeadline = if (isMalignant) "Needs Specialist Review" else "Likely Benign"
-            val guidanceText = if (isMalignant) {
-                "The AI noticed visual patterns often associated with higher-risk lesions. Because this is a research screening tool, please have a qualified dermatologist examine the spot."
-            } else {
-                "The AI found low signs of malignancy in this image. Continue monitoring for any ABCDE changes over time, and consult a doctor if anything looks unusual."
-            }
+            val guidanceText =
+                if (isMalignant) {
+                    "The AI noticed visual patterns often associated with higher-risk lesions. Because this is a " +
+                        "research screening tool, please have a qualified dermatologist examine the spot."
+                } else {
+                    "The AI found low signs of malignancy in this image. Continue monitoring for any ABCDE " +
+                        "changes over time, and consult a doctor if anything looks unusual."
+                }
 
             // 1. Screening Summary Card with Confidence Ring
             item {
@@ -323,9 +334,10 @@ fun ResultScreen(
                         onClick = onTakePhoto,
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = DermaBlue),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(50.dp),
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .height(50.dp),
                     ) {
                         Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
@@ -334,9 +346,10 @@ fun ResultScreen(
                     OutlinedButton(
                         onClick = onOpenLab,
                         shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(50.dp),
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .height(50.dp),
                     ) {
                         Icon(Icons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
@@ -349,9 +362,10 @@ fun ResultScreen(
             item {
                 DermaCard(modifier = Modifier.fillMaxWidth()) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { showTechDetails = !showTechDetails },
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { showTechDetails = !showTechDetails },
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -408,7 +422,10 @@ fun ResultScreen(
                             }
                             TechMetricRow("ONNX Inference", String.format(Locale.US, "%.2f ms", res.inferenceMs))
                             TechMetricRow("Grad-CAM Render", String.format(Locale.US, "%.2f ms", res.camRenderMs))
-                            TechMetricRow("Preprocess + Total", String.format(Locale.US, "%.2f ms / %.2f ms", res.preprocessMs, res.totalMs))
+                            TechMetricRow(
+                                "Preprocess + Total",
+                                String.format(Locale.US, "%.2f ms / %.2f ms", res.preprocessMs, res.totalMs),
+                            )
                         }
                     }
                 }
@@ -423,7 +440,10 @@ fun ResultScreen(
 }
 
 @Composable
-private fun TechMetricRow(label: String, value: String) {
+private fun TechMetricRow(
+    label: String,
+    value: String,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,

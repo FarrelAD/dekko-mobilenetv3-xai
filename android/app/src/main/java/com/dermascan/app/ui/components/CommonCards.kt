@@ -141,27 +141,30 @@ fun PastelComparisonBar(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(
-            modifier = Modifier
-                .weight(1f)
-                .height(34.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(DermaSurfaceSoft),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .height(34.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(DermaSurfaceSoft),
         ) {
             Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(animatedFraction)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(barColor),
+                modifier =
+                    Modifier
+                        .fillMaxHeight()
+                        .fillMaxWidth(animatedFraction)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(barColor),
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
                 color = DermaTextPrimary,
                 fontWeight = if (isHighlighted) FontWeight.Bold else FontWeight.Medium,
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(horizontal = 12.dp),
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(horizontal = 12.dp),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -191,24 +194,27 @@ fun SampleThumbnailCard(
     val badgeFg = if (isMalignant) DermaCoralDark else DermaGreenDark
 
     Surface(
-        modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
-            .clickable(role = Role.Button, onClick = onClick),
+        modifier =
+            modifier
+                .clip(RoundedCornerShape(20.dp))
+                .clickable(role = Role.Button, onClick = onClick),
         shape = RoundedCornerShape(20.dp),
         color = DermaSurface,
-        border = BorderStroke(
-            width = if (isSelected) 2.dp else 1.dp,
-            color = if (isSelected) DermaBlue else DermaBorder,
-        ),
+        border =
+            BorderStroke(
+                width = if (isSelected) 2.dp else 1.dp,
+                color = if (isSelected) DermaBlue else DermaBorder,
+            ),
         shadowElevation = 1.dp,
     ) {
         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1.15f)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(DermaSurfaceSoft),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(1.15f)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(DermaSurfaceSoft),
                 contentAlignment = Alignment.Center,
             ) {
                 if (bitmap != null) {
@@ -292,10 +298,11 @@ fun ResearchDisclaimerSheet(onDismiss: () -> Unit) {
         containerColor = DermaSurface,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 8.dp)
-                .padding(bottom = 28.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 8.dp)
+                    .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(
@@ -323,12 +330,17 @@ fun ResearchDisclaimerSheet(onDismiss: () -> Unit) {
             }
 
             Text(
-                text = "DermaScan is an on-device Explainable AI (MobileNetV3 + Grad-CAM) research prototype trained on the HAM10000 dermatology dataset.",
+                text =
+                    "DermaScan is an on-device Explainable AI (MobileNetV3 + Grad-CAM) research prototype " +
+                        "trained on the HAM10000 dermatology dataset.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = DermaTextPrimary,
             )
             Text(
-                text = "• It is designed for educational demonstrations and computer-vision research.\n• It is NOT a certified medical device and cannot replace a licensed dermatologist.\n• All images stay 100% offline on your phone — nothing is uploaded to the cloud.",
+                text =
+                    "• It is designed for educational demonstrations and computer-vision research.\n" +
+                        "• It is NOT a certified medical device and cannot replace a licensed dermatologist.\n" +
+                        "• All images stay 100% offline on your phone — nothing is uploaded to the cloud.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = DermaTextSecondary,
             )
@@ -338,9 +350,10 @@ fun ResearchDisclaimerSheet(onDismiss: () -> Unit) {
                 onClick = onDismiss,
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = DermaBlue),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
             ) {
                 Text("Got It")
             }
@@ -351,23 +364,25 @@ fun ResearchDisclaimerSheet(onDismiss: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AbcdeGuideSheet(onDismiss: () -> Unit) {
-    val items = listOf(
-        Triple("A", "Asymmetry", "One half of the spot does not match the other half."),
-        Triple("B", "Border", "Edges are irregular, ragged, notched, or blurred."),
-        Triple("C", "Color", "Uneven shades of brown, black, tan, red, white, or blue."),
-        Triple("D", "Diameter", "Spot is larger than 6 mm across (about the size of a pencil eraser)."),
-        Triple("E", "Evolving", "The spot is changing in size, shape, color, or begins to itch or bleed."),
-    )
+    val items =
+        listOf(
+            Triple("A", "Asymmetry", "One half of the spot does not match the other half."),
+            Triple("B", "Border", "Edges are irregular, ragged, notched, or blurred."),
+            Triple("C", "Color", "Uneven shades of brown, black, tan, red, white, or blue."),
+            Triple("D", "Diameter", "Spot is larger than 6 mm across (about the size of a pencil eraser)."),
+            Triple("E", "Evolving", "The spot is changing in size, shape, color, or begins to itch or bleed."),
+        )
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = DermaSurface,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 8.dp)
-                .padding(bottom = 28.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 8.dp)
+                    .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
@@ -421,9 +436,10 @@ fun AbcdeGuideSheet(onDismiss: () -> Unit) {
                 onClick = onDismiss,
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = DermaBlue),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
             ) {
                 Text("Close Guide")
             }

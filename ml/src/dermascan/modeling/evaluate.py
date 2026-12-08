@@ -212,7 +212,9 @@ def evaluate_checkpoint(
     if save_json:
         out_dir = Path(output_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
-        (out_dir / f"{arch}_eval.json").write_text(json.dumps(asdict(report), indent=2), encoding="utf-8")
+        (out_dir / f"{arch}_eval.json").write_text(
+            json.dumps(asdict(report), indent=2), encoding="utf-8"
+        )
 
     return report
 
@@ -260,7 +262,11 @@ def predict_onnx_xai(
     image = load_rgb_image(image_source)
     input_np = get_eval_transforms(224)(image).unsqueeze(0).numpy().astype(np.float32)
 
-    session = onnx_model if isinstance(onnx_model, ort.InferenceSession) else create_onnx_session(onnx_model)
+    session = (
+        onnx_model
+        if isinstance(onnx_model, ort.InferenceSession)
+        else create_onnx_session(onnx_model)
+    )
     input_name = session.get_inputs()[0].name
 
     t0 = time.perf_counter()

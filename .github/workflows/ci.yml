@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: 
+    branches:
       - main
 
 permissions:
@@ -58,6 +58,14 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen --extra dev
 
+      - name: Run Ruff lint and format check
+        run: |
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+
+      - name: Run Mypy type check
+        run: uv run --no-sync mypy
+
       - name: Run pytest
         run: uv run --no-sync pytest -v
 
@@ -80,10 +88,10 @@ jobs:
           java-version: "17"
           cache: gradle
 
-      - name: Run unit tests
+      - name: Run lint, static analysis, and unit tests
         run: |
           chmod +x ./gradlew
-          ./gradlew testDebugUnitTest
+          ./gradlew ktlintCheck detekt lintDebug testDebugUnitTest
 
   ci-gate:
     name: CI Gate

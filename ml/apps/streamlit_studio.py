@@ -12,14 +12,23 @@ from PIL import Image
 
 from dermascan.config import CHECKPOINTS_DIR, SHARED_MODELS_DIR, SHARED_SAMPLES_DIR
 from dermascan.modeling.evaluate import create_onnx_session, predict_onnx_xai
-from dermascan.modeling.models import ARCH_DISPLAY_NAMES, SUPPORTED_ARCHS, ModelArch, load_checkpoint
+from dermascan.modeling.models import (
+    ARCH_DISPLAY_NAMES,
+    SUPPORTED_ARCHS,
+    ModelArch,
+    load_checkpoint,
+)
 from dermascan.xai.gradcam import (
     compare_cam_maps,
     compute_pytorch_gradcam,
     overlay_gradcam,
     render_xai_comparison_panel,
 )
-from dermascan.xai.visualize import render_visualization_strip, run_visualization_pipeline, to_rgb_array
+from dermascan.xai.visualize import (
+    render_visualization_strip,
+    run_visualization_pipeline,
+    to_rgb_array,
+)
 
 ANDROID_EXPORT_DIR = SHARED_MODELS_DIR
 SAMPLES_DIR = SHARED_SAMPLES_DIR
@@ -68,14 +77,26 @@ def render_prob_chart(benign_prob: float, malignant_prob: float, threshold: floa
     colors = ["#DC2626" if malignant_prob >= threshold else "#F97316", "#10B981"]
 
     bars = ax.barh(labels, values, color=colors, height=0.55)
-    ax.axvline(threshold * 100.0, color="#1E293B", linestyle="--", linewidth=1.2, label=f"Threshold ({threshold*100:.0f}%)")
+    ax.axvline(
+        threshold * 100.0,
+        color="#1E293B",
+        linestyle="--",
+        linewidth=1.2,
+        label=f"Threshold ({threshold * 100:.0f}%)",
+    )
     ax.set_xlim(0, 108)
     ax.set_xlabel("Probability (%)")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.legend(loc="lower right", fontsize=8)
-    for bar, val in zip(bars, values):
-        ax.text(min(val + 1.8, 100), bar.get_y() + bar.get_height() / 2, f"{val:.1f}%", va="center", fontsize=9)
+    for bar, val in zip(bars, values, strict=False):
+        ax.text(
+            min(val + 1.8, 100),
+            bar.get_y() + bar.get_height() / 2,
+            f"{val:.1f}%",
+            va="center",
+            fontsize=9,
+        )
     fig.tight_layout()
     return fig
 
@@ -95,7 +116,16 @@ def render_confusion_matrix(tn: int, fp: int, fn: int, tp: int, title: str) -> p
         for j in range(2):
             color = "white" if cm[i, j] > thresh else "#0F172A"
             tag = ["TN", "FP", "FN", "TP"][i * 2 + j]
-            ax.text(j, i, f"{cm[i, j]}\n({tag})", ha="center", va="center", color=color, fontsize=10, fontweight="bold")
+            ax.text(
+                j,
+                i,
+                f"{cm[i, j]}\n({tag})",
+                ha="center",
+                va="center",
+                color=color,
+                fontsize=10,
+                fontweight="bold",
+            )
     fig.tight_layout()
     return fig
 
@@ -143,7 +173,9 @@ def render_learning_curves(history: list[dict], title: str) -> plt.Figure:
 
     for ax in (ax1, ax2):
         if s2 is not None:
-            ax.axvline(s2 - 0.5, color="#64748B", linestyle="--", linewidth=1, label="Stage 2 Fine-Tune")
+            ax.axvline(
+                s2 - 0.5, color="#64748B", linestyle="--", linewidth=1, label="Stage 2 Fine-Tune"
+            )
         ax.legend(fontsize=8)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
@@ -218,15 +250,25 @@ def main() -> None:
     # --- Tab 1: Dual-Pathway Analysis + Grad-CAM ---
     with tab_xai:
         if not archs:
-            st.info(f"No checkpoints found in `{CHECKPOINTS_DIR}`. Run `uv run dermascan train --arch all`.")
+            st.info(
+                f"No checkpoints found in `{CHECKPOINTS_DIR}`. Run `uv run dermascan train --arch all`."
+            )
         else:
             c_left, c_right = st.columns([1, 1.45], gap="large")
             with c_left:
-                arch = st.selectbox("Model Architecture", options=archs, format_func=lambda a: ARCH_DISPLAY_NAMES[a])
-                threshold = st.slider("Malignancy Threshold (lower = fewer False Negatives)", 0.20, 0.80, 0.50, 0.05)
+                arch = st.selectbox(
+                    "Model Architecture", options=archs, format_func=lambda a: ARCH_DISPLAY_NAMES[a]
+                )
+                threshold = st.slider(
+                    "Malignancy Threshold (lower = fewer False Negatives)", 0.20, 0.80, 0.50, 0.05
+                )
 
                 samples = list_sample_images()
-                src_opts = ["Held-Out Sample", "Upload Image", "Webcam Capture (ROI)"] if samples else ["Upload Image", "Webcam Capture (ROI)"]
+                src_opts = (
+                    ["Held-Out Sample", "Upload Image", "Webcam Capture (ROI)"]
+                    if samples
+                    else ["Upload Image", "Webcam Capture (ROI)"]
+                )
                 src = st.radio("Input Source", options=src_opts, horizontal=True)
 
                 raw_img: Image.Image | None = None
@@ -234,7 +276,9 @@ def main() -> None:
                     pick = st.selectbox("Sample Dermoscopic Lesion", list(samples.keys()))
                     raw_img = Image.open(samples[pick]).convert("RGB")
                 elif src == "Upload Image":
-                    up = st.file_uploader("Upload JPG/PNG skin lesion", type=["jpg", "jpeg", "png", "webp"])
+                    up = st.file_uploader(
+                        "Upload JPG/PNG skin lesion", type=["jpg", "jpeg", "png", "webp"]
+                    )
                     if up is not None:
                         raw_img = Image.open(up).convert("RGB")
                 else:
@@ -250,7 +294,9 @@ def main() -> None:
 
             with c_right:
                 if roi_img is None:
-                    st.info("Select a held-out sample, upload an image, or capture an ROI to run Grad-CAM XAI.")
+                    st.info(
+                        "Select a held-out sample, upload an image, or capture an ROI to run Grad-CAM XAI."
+                    )
                 else:
                     ckpt_path = CHECKPOINTS_DIR / f"{arch}_best.pt"
                     onnx_path = ANDROID_EXPORT_DIR / f"{arch}_xai.onnx"
@@ -259,7 +305,12 @@ def main() -> None:
                     pt_gcam = compute_pytorch_gradcam(model, roi_img)
 
                     if onnx_path.exists():
-                        ox_res = predict_onnx_xai(roi_img, cached_onnx_session(str(onnx_path)), arch=arch, threshold=threshold)
+                        ox_res = predict_onnx_xai(
+                            roi_img,
+                            cached_onnx_session(str(onnx_path)),
+                            arch=arch,
+                            threshold=threshold,
+                        )
                         assert ox_res.cam_map is not None
                         cos_sim, _ = compare_cam_maps(pt_gcam.cam_map, ox_res.cam_map)
                         onnx_overlay = overlay_gradcam(rgb_224, ox_res.cam_map)
@@ -279,7 +330,7 @@ def main() -> None:
 
                     m1, m2, m3, m4 = st.columns(4)
                     m1.metric("Prediction", pred_lbl)
-                    m2.metric("P(Malignant)", f"{mal_prob*100:.2f}%")
+                    m2.metric("P(Malignant)", f"{mal_prob * 100:.2f}%")
                     m3.metric("ONNX CPU Latency", f"{lat_ms:.2f} ms" if lat_ms > 0 else "PyTorch")
                     m4.metric("On-Device CAM Parity", f"{cos_sim:.4f}")
 
@@ -299,31 +350,48 @@ def main() -> None:
                     st.pyplot(fig_xai)
                     plt.close(fig_xai)
 
-                    with st.expander("View 5-Stage OpenCV Visual Aid Pipeline (Hair Removal -> Soft Segmentation)"):
+                    with st.expander(
+                        "View 5-Stage OpenCV Visual Aid Pipeline (Hair Removal -> Soft Segmentation)"
+                    ):
                         fig_v = render_visualization_strip(viz)
                         st.pyplot(fig_v)
                         plt.close(fig_v)
 
     # --- Tab 2: Clinical Evaluation ---
     with tab_eval:
-        eval_files = {a: CHECKPOINTS_DIR / f"{a}_eval.json" for a in SUPPORTED_ARCHS if (CHECKPOINTS_DIR / f"{a}_eval.json").exists()}
+        eval_files = {
+            a: CHECKPOINTS_DIR / f"{a}_eval.json"
+            for a in SUPPORTED_ARCHS
+            if (CHECKPOINTS_DIR / f"{a}_eval.json").exists()
+        }
         if not eval_files:
             st.info("Run `uv run dermascan benchmark` to generate evaluation reports.")
         else:
-            ev_arch = st.selectbox("Evaluated Architecture", list(eval_files.keys()), format_func=lambda a: ARCH_DISPLAY_NAMES[a], key="ev_sel")
+            ev_arch = st.selectbox(
+                "Evaluated Architecture",
+                list(eval_files.keys()),
+                format_func=lambda a: ARCH_DISPLAY_NAMES[a],
+                key="ev_sel",
+            )
             rep = json.loads(eval_files[ev_arch].read_text(encoding="utf-8"))
             m = rep["metrics"]
 
             k1, k2, k3, k4, k5 = st.columns(5)
-            k1.metric("Test Accuracy", f"{m['accuracy']*100:.2f}%")
-            k2.metric("Malignant Sensitivity", f"{m['malignant_sensitivity']*100:.2f}%")
-            k3.metric("Benign Specificity", f"{m['benign_specificity']*100:.2f}%")
+            k1.metric("Test Accuracy", f"{m['accuracy'] * 100:.2f}%")
+            k2.metric("Malignant Sensitivity", f"{m['malignant_sensitivity'] * 100:.2f}%")
+            k3.metric("Benign Specificity", f"{m['benign_specificity'] * 100:.2f}%")
             k4.metric("ROC-AUC", f"{m['roc_auc']:.4f}")
             k5.metric("Error Rate", f"{m['error_rate_pct']:.2f}%")
 
             c1, c2 = st.columns(2, gap="large")
             with c1:
-                fig_cm = render_confusion_matrix(m["tn"], m["fp"], m["fn"], m["tp"], f"Confusion Matrix — {ARCH_DISPLAY_NAMES[ev_arch]}")
+                fig_cm = render_confusion_matrix(
+                    m["tn"],
+                    m["fp"],
+                    m["fn"],
+                    m["tp"],
+                    f"Confusion Matrix — {ARCH_DISPLAY_NAMES[ev_arch]}",
+                )
                 st.pyplot(fig_cm)
                 plt.close(fig_cm)
             with c2:
@@ -333,7 +401,9 @@ def main() -> None:
 
             hist_p = CHECKPOINTS_DIR / f"{ev_arch}_history.json"
             if hist_p.exists():
-                fig_lc = render_learning_curves(json.loads(hist_p.read_text(encoding="utf-8")), ARCH_DISPLAY_NAMES[ev_arch])
+                fig_lc = render_learning_curves(
+                    json.loads(hist_p.read_text(encoding="utf-8")), ARCH_DISPLAY_NAMES[ev_arch]
+                )
                 st.pyplot(fig_lc)
                 plt.close(fig_lc)
 
@@ -341,10 +411,14 @@ def main() -> None:
     with tab_bench:
         comp_p = CHECKPOINTS_DIR / "comparison_report.json"
         if not comp_p.exists():
-            st.info("Run `uv run dermascan benchmark` to populate the clinical + XAI + latency comparison.")
+            st.info(
+                "Run `uv run dermascan benchmark` to populate the clinical + XAI + latency comparison."
+            )
         else:
             rows = json.loads(comp_p.read_text(encoding="utf-8"))
-            st.subheader("MobileNetV2 vs. MobileNetV3: Clinical, XAI Faithfulness & On-Device Efficiency")
+            st.subheader(
+                "MobileNetV2 vs. MobileNetV3: Clinical, XAI Faithfulness & On-Device Efficiency"
+            )
             st.dataframe(
                 [
                     {
@@ -381,7 +455,9 @@ def main() -> None:
         if manifest_p.exists():
             st.json(json.loads(manifest_p.read_text(encoding="utf-8")))
         else:
-            st.info("Run `uv run dermascan export-android --arch all` to generate the Android bundle manifest.")
+            st.info(
+                "Run `uv run dermascan export-android --arch all` to generate the Android bundle manifest."
+            )
 
 
 if __name__ == "__main__":
