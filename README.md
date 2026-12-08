@@ -25,6 +25,16 @@ Because the binary head uses `GlobalAveragePooling2D -> Linear(C, 1)`, computing
 
 ---
 
+## Mobile App UI (Offline Kotlin + Jetpack Compose)
+
+The Android app runs 100% offline via **ONNX Runtime Mobile** with a friendly, non-technical screening flow, interactive Grad-CAM heatmaps, and a dedicated Research Lab for model comparison and on-device benchmarking:
+
+| Welcome Walkthrough | Home & Quick Demo Cases | Screening Analysis & Grad-CAM | AI Research Lab |
+| :---: | :---: | :---: | :---: |
+| ![Onboarding](docs/images/ui-onboarding.png) | ![Home](docs/images/ui-home.png) | ![Analysis](docs/images/ui-analysis.png) | ![Research Lab](docs/images/ui-lab.png) |
+
+---
+
 ## Measured Results (Held-Out HAM10000 Test Set, N = 1,170)
 
 Trained on **NVIDIA GeForce RTX 4050 Laptop GPU** (2-stage transfer learning with BatchNorm locked in Stage 2; 2,400 balanced 7-class stratified train / 2,340 val / 1,170 test) and benchmarked with **dual-output ONNX Runtime CPU (`logit + cam_map`, Batch = 1)**:

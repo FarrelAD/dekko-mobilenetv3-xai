@@ -98,6 +98,13 @@
       "source": "android/skills",
       "sourceType": "github"
     },
+    "roborazzi": {
+      "commit": "5b3bd8dda690d4e340a4945c37d1762a7e819a36",
+      "computedHash": "39132d7e4c9e43b8d70036181cc4f700b53c9a76bc95397875f173919a76f7bb",
+      "skillPath": "skills/roborazzi/SKILL.md",
+      "source": "takahirom/roborazzi",
+      "sourceType": "github"
+    },
     "testing-setup": {
       "commit": "34c494c3338b336e14c8b7af7f64da7c119a7884",
       "computedHash": "f60401e3bdc4d03315fa44f0f15325892b6dbbaba9128a755fd706324b381fde",
