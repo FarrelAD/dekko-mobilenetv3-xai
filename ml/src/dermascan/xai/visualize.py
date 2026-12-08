@@ -15,18 +15,20 @@ from PIL import Image
 class VisualizationSteps:
     """Intermediate and final images from the 5-stage visual aid pipeline."""
 
-    original: np.ndarray        # RGB uint8
-    hair_removed: np.ndarray    # RGB uint8
-    clahe: np.ndarray           # RGB uint8
-    blurred: np.ndarray         # RGB uint8
-    otsu_mask: np.ndarray       # Grayscale uint8 (0 or 255)
+    original: np.ndarray  # RGB uint8
+    hair_removed: np.ndarray  # RGB uint8
+    clahe: np.ndarray  # RGB uint8
+    blurred: np.ndarray  # RGB uint8
+    otsu_mask: np.ndarray  # Grayscale uint8 (0 or 255)
     soft_segmented: np.ndarray  # RGB uint8
     lesion_area_pct: float
 
 
-def to_rgb_array(image: Image.Image | np.ndarray | str | Path, resize_to: int | None = None) -> np.ndarray:
+def to_rgb_array(
+    image: Image.Image | np.ndarray | str | Path, resize_to: int | None = None
+) -> np.ndarray:
     """Convert PIL Image, numpy array, or file path into RGB uint8 numpy array."""
-    if isinstance(image, (str, Path)):
+    if isinstance(image, str | Path):
         with Image.open(image) as img:
             rgb = img.convert("RGB")
             if resize_to is not None:
@@ -140,7 +142,7 @@ def render_visualization_strip(steps: VisualizationSteps) -> plt.Figure:
         ("5. Soft Segmentation", steps.soft_segmented, None),
     ]
     fig, axes = plt.subplots(1, 6, figsize=(15, 2.7))
-    for ax, (title, img, cmap) in zip(axes, panels):
+    for ax, (title, img, cmap) in zip(axes, panels, strict=False):
         ax.imshow(img, cmap=cmap)
         ax.set_title(title, fontsize=9)
         ax.axis("off")

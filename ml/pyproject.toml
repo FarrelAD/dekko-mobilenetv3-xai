@@ -22,6 +22,8 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
+    "ruff>=0.8",
+    "mypy>=1.13",
 ]
 
 [project.scripts]
@@ -36,6 +38,22 @@ packages = ["src/dermascan"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests", "apps", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+files = ["src/dermascan"]
 
 # Default lightweight CPU-only PyTorch index (~0.8 GB).
 # For NVIDIA GPU retraining (e.g., RTX 4050 CUDA 12.6), replace the URL below with:

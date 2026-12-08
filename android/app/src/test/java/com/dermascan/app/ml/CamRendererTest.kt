@@ -5,7 +5,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CamRendererTest {
-
     @Test
     fun sigmoid_midpointAndBounds() {
         assertEquals(0.5f, CamRenderer.sigmoid(0f), 1e-5f)
@@ -33,9 +32,10 @@ class CamRendererTest {
     fun renderCamOverlayPixels_producesValidArgbPixels() {
         val size = CamRenderer.INPUT_SIZE
         val base = IntArray(size * size) { 0xFF808080.toInt() }
-        val cam = FloatArray(CamRenderer.CAM_SIZE * CamRenderer.CAM_SIZE) { idx ->
-            if (idx == 24) 10.0f else 0.0f // Center peak
-        }
+        val cam =
+            FloatArray(CamRenderer.CAM_SIZE * CamRenderer.CAM_SIZE) { idx ->
+                if (idx == 24) 10.0f else 0.0f // Center peak
+            }
 
         val out = CamRenderer.renderCamOverlayPixels(base, cam, size, size, alpha = 0.5f)
         assertEquals(size * size, out.size)

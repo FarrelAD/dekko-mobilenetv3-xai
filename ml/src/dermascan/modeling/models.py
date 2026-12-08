@@ -108,7 +108,8 @@ class MelanomaClassifier(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = self.features(x)
         x = self.avgpool(x)
-        return self.head(x)
+        out: torch.Tensor = self.head(x)
+        return out
 
     def train(self, mode: bool = True) -> MelanomaClassifier:
         """Keep backbone BatchNorm layers in eval mode when `freeze_backbone_bn` is True."""
@@ -181,6 +182,7 @@ class DualOutputCAMWrapper(nn.Module):
         feat_maps = self.features(x)
         pooled = self.avgpool(feat_maps)
         logit = self.head(pooled)
+        assert isinstance(self.cam_weight, torch.Tensor)
         cam_map = torch.relu(nn.functional.conv2d(feat_maps, self.cam_weight))
         return logit, cam_map
 

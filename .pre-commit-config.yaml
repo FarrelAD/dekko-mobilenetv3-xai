@@ -1,0 +1,35 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.6
+    hooks:
+      - id: ruff
+        args: [--fix]
+        files: ^ml/
+      - id: ruff-format
+        files: ^ml/
+
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy (ml)
+        entry: uv run --directory ml --no-sync mypy
+        language: system
+        types: [python]
+        files: ^ml/src/dermascan/
+        pass_filenames: false
+
+      - id: android-ktlint-detekt
+        name: ktlintCheck & detekt (android)
+        entry: python -c "import os, subprocess, sys; sys.exit(subprocess.call([os.path.abspath('android/gradlew.bat' if os.name == 'nt' else 'android/gradlew'), '-p', 'android', 'ktlintCheck', 'detekt']))"
+        language: python
+        files: ^android/.*\.(kt|kts)$
+        pass_filenames: false

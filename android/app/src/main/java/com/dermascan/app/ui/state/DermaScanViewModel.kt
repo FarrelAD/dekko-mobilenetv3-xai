@@ -56,11 +56,12 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
     private val engine = DermaScanEngine(application.applicationContext)
     private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    private val _uiState = MutableStateFlow(
-        DermaScanUiState(
-            showOnboarding = !prefs.getBoolean(KEY_ONBOARDING_DONE, false),
+    private val _uiState =
+        MutableStateFlow(
+            DermaScanUiState(
+                showOnboarding = !prefs.getBoolean(KEY_ONBOARDING_DONE, false),
+            ),
         )
-    )
     val uiState: StateFlow<DermaScanUiState> = _uiState.asStateFlow()
 
     init {
@@ -70,13 +71,14 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
     private fun loadSampleThumbnails() {
         viewModelScope.launch {
             val appContext = getApplication<Application>().applicationContext
-            val thumbs = withContext(Dispatchers.IO) {
-                BUNDLED_SAMPLES.map { sample ->
-                    runCatching {
-                        appContext.assets.open(sample.assetPath).use { BitmapFactory.decodeStream(it) }
-                    }.getOrNull()
+            val thumbs =
+                withContext(Dispatchers.IO) {
+                    BUNDLED_SAMPLES.map { sample ->
+                        runCatching {
+                            appContext.assets.open(sample.assetPath).use { BitmapFactory.decodeStream(it) }
+                        }.getOrNull()
+                    }
                 }
-            }
             _uiState.update { it.copy(sampleThumbnails = thumbs) }
         }
     }
@@ -118,13 +120,14 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
         val sample = BUNDLED_SAMPLES.getOrNull(index) ?: return
         val cachedBmp = _uiState.value.sampleThumbnails.getOrNull(index)
         viewModelScope.launch {
-            val bmp = cachedBmp ?: withContext(Dispatchers.IO) {
-                runCatching {
-                    getApplication<Application>().assets.open(sample.assetPath).use {
-                        BitmapFactory.decodeStream(it)
-                    }
-                }.getOrNull()
-            }
+            val bmp =
+                cachedBmp ?: withContext(Dispatchers.IO) {
+                    runCatching {
+                        getApplication<Application>().assets.open(sample.assetPath).use {
+                            BitmapFactory.decodeStream(it)
+                        }
+                    }.getOrNull()
+                }
             if (bmp == null) {
                 _uiState.update { it.copy(errorMessage = "Could not load sample image.") }
                 return@launch
@@ -143,7 +146,10 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun analyzeUri(uri: Uri, sourceLabel: String) {
+    fun analyzeUri(
+        uri: Uri,
+        sourceLabel: String,
+    ) {
         viewModelScope.launch {
             val context = getApplication<Application>().applicationContext
             val bmp = withContext(Dispatchers.IO) { decodeUriBitmap(context, uri) }
@@ -165,7 +171,11 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    private fun runAnalysis(bitmap: Bitmap, model: DermaModel, switchToAnalysis: Boolean) {
+    private fun runAnalysis(
+        bitmap: Bitmap,
+        model: DermaModel,
+        switchToAnalysis: Boolean,
+    ) {
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
@@ -176,11 +186,16 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
             }
             try {
                 val alpha = _uiState.value.overlayAlpha
-                val res = withContext(Dispatchers.Default) {
-                    engine.analyze(bitmap, model, alpha)
-                }
+                val res =
+                    withContext(Dispatchers.Default) {
+                        engine.analyze(bitmap, model, alpha)
+                    }
                 _uiState.update { it.copy(result = res, isAnalyzing = false) }
-            } catch (e: Exception) {
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
                 _uiState.update {
                     it.copy(
                         isAnalyzing = false,
@@ -194,15 +209,16 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
     fun runBenchmark(runs: Int = 20) {
         if (_uiState.value.isBenchmarking || _uiState.value.isAnalyzing) return
         viewModelScope.launch {
-            val bmp = _uiState.value.currentBitmap
-                ?: _uiState.value.sampleThumbnails.firstOrNull { it != null }
-                ?: withContext(Dispatchers.IO) {
-                    runCatching {
-                        getApplication<Application>().assets.open(BUNDLED_SAMPLES[0].assetPath).use {
-                            BitmapFactory.decodeStream(it)
-                        }
-                    }.getOrNull()
-                }
+            val bmp =
+                _uiState.value.currentBitmap
+                    ?: _uiState.value.sampleThumbnails.firstOrNull { it != null }
+                    ?: withContext(Dispatchers.IO) {
+                        runCatching {
+                            getApplication<Application>().assets.open(BUNDLED_SAMPLES[0].assetPath).use {
+                                BitmapFactory.decodeStream(it)
+                            }
+                        }.getOrNull()
+                    }
 
             if (bmp == null) {
                 _uiState.update { it.copy(errorMessage = "No image available to run benchmark.") }
@@ -212,11 +228,16 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
             _uiState.update { it.copy(isBenchmarking = true, errorMessage = null) }
             try {
                 val model = _uiState.value.selectedModel
-                val summary = withContext(Dispatchers.Default) {
-                    engine.runBenchmark(bmp, model, runs = runs)
-                }
+                val summary =
+                    withContext(Dispatchers.Default) {
+                        engine.runBenchmark(bmp, model, runs = runs)
+                    }
                 _uiState.update { it.copy(benchmark = summary, isBenchmarking = false) }
-            } catch (e: Exception) {
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
                 _uiState.update {
                     it.copy(
                         isBenchmarking = false,
@@ -232,7 +253,10 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
         super.onCleared()
     }
 
-    private fun decodeUriBitmap(context: Context, uri: Uri): Bitmap? {
+    private fun decodeUriBitmap(
+        context: Context,
+        uri: Uri,
+    ): Bitmap? {
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 val source = ImageDecoder.createSource(context.contentResolver, uri)

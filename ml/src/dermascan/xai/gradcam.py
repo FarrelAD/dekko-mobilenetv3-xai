@@ -26,7 +26,12 @@ from PIL import Image
 from dermascan.config import CHECKPOINTS_DIR, DEFAULT_DATASET_DIR
 from dermascan.data import get_eval_transforms, load_rgb_image
 from dermascan.modeling.evaluate import create_onnx_session, predict_onnx_xai
-from dermascan.modeling.models import ARCH_DISPLAY_NAMES, MelanomaClassifier, ModelArch, load_checkpoint
+from dermascan.modeling.models import (
+    ARCH_DISPLAY_NAMES,
+    MelanomaClassifier,
+    ModelArch,
+    load_checkpoint,
+)
 from dermascan.xai.visualize import run_visualization_pipeline, to_rgb_array
 
 
@@ -34,8 +39,8 @@ from dermascan.xai.visualize import run_visualization_pipeline, to_rgb_array
 class GradCAMResult:
     """Single-image Grad-CAM output and heatmap overlay."""
 
-    cam_map: np.ndarray        # float32 (224, 224) in [0, 1]
-    overlay_rgb: np.ndarray    # uint8 (224, 224, 3)
+    cam_map: np.ndarray  # float32 (224, 224) in [0, 1]
+    overlay_rgb: np.ndarray  # uint8 (224, 224, 3)
     malignant_prob: float
 
 
@@ -99,16 +104,13 @@ def compute_pytorch_gradcam(
         h_fwd.remove()
         h_bwd.remove()
 
-    act = activations[0].squeeze(0)       # (C, H, W)
-    grad = gradients[0].squeeze(0)        # (C, H, W)
-    weights = grad.mean(dim=(1, 2))       # alpha_k: (C,)
+    act = activations[0].squeeze(0)  # (C, H, W)
+    grad = gradients[0].squeeze(0)  # (C, H, W)
+    weights = grad.mean(dim=(1, 2))  # alpha_k: (C,)
 
     cam = torch.relu(torch.sum(weights[:, None, None] * act, dim=0)).cpu().numpy()
     cam_max = float(np.max(cam))
-    if cam_max > 1e-6:
-        cam = cam / cam_max
-    else:
-        cam = np.zeros_like(cam, dtype=np.float32)
+    cam = cam / cam_max if cam_max > 1e-06 else np.zeros_like(cam, dtype=np.float32)
 
     cam_224 = cv2.resize(cam.astype(np.float32), (224, 224), interpolation=cv2.INTER_LINEAR)
     cam_224 = np.clip(cam_224, 0.0, 1.0)
@@ -126,11 +128,12 @@ def overlay_gradcam(
     """Blend a normalized [0, 1] Grad-CAM heatmap onto an RGB image using JET colormap."""
     h, w = rgb_image.shape[:2]
     cam_resized = cv2.resize(cam_map.astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
-    heatmap_u8 = np.uint8(np.clip(cam_resized * 255.0, 0, 255))
+    heatmap_u8 = np.clip(cam_resized * 255.0, 0, 255).astype(np.uint8)
     heatmap_bgr = cv2.applyColorMap(heatmap_u8, cv2.COLORMAP_JET)
     heatmap_rgb = cv2.cvtColor(heatmap_bgr, cv2.COLOR_BGR2RGB)
     blended = (1.0 - alpha) * rgb_image.astype(np.float32) + alpha * heatmap_rgb.astype(np.float32)
-    return np.clip(blended, 0, 255).astype(np.uint8)
+    result: np.ndarray = np.clip(blended, 0, 255).astype(np.uint8)
+    return result
 
 
 def compare_cam_maps(cam_a: np.ndarray, cam_b: np.ndarray) -> tuple[float, float]:
@@ -216,7 +219,11 @@ def evaluate_xai_dataset(
     """Aggregate quantitative XAI metrics across held-out malignant & benign test images."""
     model, ckpt = load_checkpoint(checkpoint_path, device="cpu")
     arch: ModelArch = ckpt["arch"]
-    session = create_onnx_session(onnx_xai_path) if (onnx_xai_path and Path(onnx_xai_path).exists()) else None
+    session = (
+        create_onnx_session(onnx_xai_path)
+        if (onnx_xai_path and Path(onnx_xai_path).exists())
+        else None
+    )
 
     test_root = Path(data_dir) / "test"
     mal_files = sorted((test_root / "malignant").glob("*.jpg"))
@@ -240,7 +247,9 @@ def evaluate_xai_dataset(
     if save_json:
         out_dir = Path(output_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
-        (out_dir / f"{arch}_xai_eval.json").write_text(json.dumps(asdict(report), indent=2), encoding="utf-8")
+        (out_dir / f"{arch}_xai_eval.json").write_text(
+            json.dumps(asdict(report), indent=2), encoding="utf-8"
+        )
 
     return report
 
@@ -260,7 +269,7 @@ def render_xai_comparison_panel(
         ("OpenCV Soft Segmentation", soft_seg_rgb),
     ]
     fig, axes = plt.subplots(1, 4, figsize=(13, 3.2))
-    for ax, (label, img) in zip(axes, panels):
+    for ax, (label, img) in zip(axes, panels, strict=False):
         ax.imshow(img)
         ax.set_title(label, fontsize=9)
         ax.axis("off")

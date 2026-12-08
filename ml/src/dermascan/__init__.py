@@ -11,6 +11,14 @@ from dermascan.data import (
     load_rgb_image,
     prepare_ham10000_binary,
 )
+from dermascan.export import (
+    AndroidOnnxExport,
+    UnifiedBenchmarkRow,
+    export_android_bundle,
+    export_android_onnx,
+    format_unified_table,
+    run_unified_benchmark,
+)
 from dermascan.modeling.evaluate import (
     ClinicalMetrics,
     EvaluationReport,
@@ -21,14 +29,6 @@ from dermascan.modeling.evaluate import (
     evaluate_checkpoint,
     predict_onnx_xai,
     predict_pytorch,
-)
-from dermascan.export import (
-    AndroidOnnxExport,
-    UnifiedBenchmarkRow,
-    export_android_bundle,
-    export_android_onnx,
-    format_unified_table,
-    run_unified_benchmark,
 )
 from dermascan.modeling.models import (
     ARCH_DISPLAY_NAMES,
@@ -41,11 +41,6 @@ from dermascan.modeling.models import (
     load_checkpoint,
 )
 from dermascan.modeling.train import EpochMetrics, TrainingSummary, train_two_stage
-from dermascan.xai.visualize import (
-    VisualizationSteps,
-    render_visualization_strip,
-    run_visualization_pipeline,
-)
 from dermascan.xai.gradcam import (
     GradCAMResult,
     XAIDatasetReport,
@@ -56,6 +51,11 @@ from dermascan.xai.gradcam import (
     evaluate_xai_sample,
     overlay_gradcam,
     render_xai_comparison_panel,
+)
+from dermascan.xai.visualize import (
+    VisualizationSteps,
+    render_visualization_strip,
+    run_visualization_pipeline,
 )
 
 __all__ = [

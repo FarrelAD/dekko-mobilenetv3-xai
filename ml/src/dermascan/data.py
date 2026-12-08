@@ -10,7 +10,7 @@ import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
 
@@ -151,8 +151,14 @@ def prepare_ham10000_binary(
     counts: dict[str, dict[str, int]] = {}
     for local_split in ("train", "val", "test"):
         split_dir = root / local_split
-        existing_ben = list((split_dir / "benign").glob("*.jpg")) if (split_dir / "benign").exists() else []
-        existing_mal = list((split_dir / "malignant").glob("*.jpg")) if (split_dir / "malignant").exists() else []
+        existing_ben = (
+            list((split_dir / "benign").glob("*.jpg")) if (split_dir / "benign").exists() else []
+        )
+        existing_mal = (
+            list((split_dir / "malignant").glob("*.jpg"))
+            if (split_dir / "malignant").exists()
+            else []
+        )
         if local_split in ("val", "test") and existing_ben and existing_mal:
             counts[local_split] = {
                 "benign": len(existing_ben),
@@ -186,9 +192,13 @@ def prepare_ham10000_binary(
                 for rel in sorted(files):
                     selected.append((cls_name, dx, rel))
 
-        def _fetch_one(item: tuple[int, str, str, str]) -> str:
+        def _fetch_one(
+            item: tuple[int, str, str, str],
+            target_dir: Path = split_dir,
+            split_name: str = local_split,
+        ) -> str:
             idx, cls_name, dx, rel = item
-            out_path = split_dir / cls_name / f"{local_split}_{dx}_{idx:05d}.jpg"
+            out_path = target_dir / cls_name / f"{split_name}_{dx}_{idx:05d}.jpg"
             _download_hf_image(hf_dataset, rel, out_path, image_size=image_size)
             return cls_name
 
@@ -226,7 +236,7 @@ def prepare_ham10000_binary(
         benign_codes=sorted(BENIGN_LABELS),
         train_balanced=balance_train,
         counts=counts,
-        created_at=datetime.now(timezone.utc).isoformat(),
+        created_at=datetime.now(UTC).isoformat(),
     )
     manifest_path.write_text(json.dumps(asdict(manifest), indent=2), encoding="utf-8")
     return manifest
@@ -254,7 +264,25 @@ def create_dataloaders(
             raise ValueError(f"Unexpected class mapping in {name}: {ds.class_to_idx}")
 
     return {
-        "train": DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=num_workers, pin_memory=pin_memory),
-        "val": DataLoader(val_ds, batch_size=batch_size, shuffle=False, num_workers=num_workers, pin_memory=pin_memory),
-        "test": DataLoader(test_ds, batch_size=batch_size, shuffle=False, num_workers=num_workers, pin_memory=pin_memory),
+        "train": DataLoader(
+            train_ds,
+            batch_size=batch_size,
+            shuffle=True,
+            num_workers=num_workers,
+            pin_memory=pin_memory,
+        ),
+        "val": DataLoader(
+            val_ds,
+            batch_size=batch_size,
+            shuffle=False,
+            num_workers=num_workers,
+            pin_memory=pin_memory,
+        ),
+        "test": DataLoader(
+            test_ds,
+            batch_size=batch_size,
+            shuffle=False,
+            num_workers=num_workers,
+            pin_memory=pin_memory,
+        ),
     }

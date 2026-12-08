@@ -27,7 +27,9 @@ def _cmd_prepare(args: argparse.Namespace) -> int:
     )
     print(f"\nPrepared HAM10000 binary dataset from {manifest.source}:")
     for split, counts in manifest.counts.items():
-        print(f"  {split:<6}: benign={counts['benign']:<5} malignant={counts['malignant']:<5} total={counts['total']}")
+        print(
+            f"  {split:<6}: benign={counts['benign']:<5} malignant={counts['malignant']:<5} total={counts['total']}"
+        )
     print()
     return 0
 
@@ -50,8 +52,8 @@ def _cmd_train(args: argparse.Namespace) -> int:
         )
         print(
             f"Finished {summary.display_name} in {summary.total_time_sec:.1f}s -> "
-            f"{summary.checkpoint_path} (val_acc={summary.best_val_acc*100:.2f}%, "
-            f"val_sens={summary.best_val_sensitivity*100:.2f}%)"
+            f"{summary.checkpoint_path} (val_acc={summary.best_val_acc * 100:.2f}%, "
+            f"val_sens={summary.best_val_sensitivity * 100:.2f}%)"
         )
     return 0
 
@@ -72,11 +74,17 @@ def _cmd_eval(args: argparse.Namespace) -> int:
         )
         m = report.metrics
         print(f"\n=== {report.display_name} (Test N={m.num_samples}, thr={m.threshold:.2f}) ===")
-        print(f"  Accuracy         : {m.accuracy*100:.2f}%  (Error Rate: {m.error_rate_pct:.2f}%)")
+        print(
+            f"  Accuracy         : {m.accuracy * 100:.2f}%  (Error Rate: {m.error_rate_pct:.2f}%)"
+        )
         print(f"  Test BCE Loss    : {m.test_loss:.4f}  |  ROC-AUC: {m.roc_auc:.4f}")
         print(f"  Confusion Matrix : TN={m.tn}  FP={m.fp}  FN={m.fn}  TP={m.tp}")
-        print(f"  Malignant (Pos)  : Prec={m.malignant_precision*100:.2f}%  Sens={m.malignant_sensitivity*100:.2f}%  F1={m.malignant_f1*100:.2f}%")
-        print(f"  Benign (Neg)     : Prec={m.benign_precision*100:.2f}%  Spec={m.benign_specificity*100:.2f}%  F1={m.benign_f1*100:.2f}%")
+        print(
+            f"  Malignant (Pos)  : Prec={m.malignant_precision * 100:.2f}%  Sens={m.malignant_sensitivity * 100:.2f}%  F1={m.malignant_f1 * 100:.2f}%"
+        )
+        print(
+            f"  Benign (Neg)     : Prec={m.benign_precision * 100:.2f}%  Spec={m.benign_specificity * 100:.2f}%  F1={m.benign_f1 * 100:.2f}%"
+        )
     print()
     return 0
 
@@ -123,7 +131,7 @@ def _cmd_xai_eval(args: argparse.Namespace) -> int:
         print(
             f"\n=== XAI Evaluation: {rep.display_name} (N={rep.num_samples}) ===\n"
             f"  On-Device CAM Stability : Cosine={rep.mean_cam_cosine_sim:.6f}, Pearson={rep.mean_cam_pearson_corr:.6f}\n"
-            f"  Lesion Focus Energy     : {rep.mean_lesion_energy_ratio*100:.1f}% inside Otsu lesion mask\n"
+            f"  Lesion Focus Energy     : {rep.mean_lesion_energy_ratio * 100:.1f}% inside Otsu lesion mask\n"
             f"  Hotspot-Lesion IoU      : {rep.mean_hotspot_lesion_iou:.3f}\n"
             f"  Deletion Faithfulness   : mean ΔP(malignant) = {rep.mean_deletion_prob_drop:+.4f}"
         )
@@ -134,8 +142,8 @@ def _cmd_xai_eval(args: argparse.Namespace) -> int:
 def _cmd_predict(args: argparse.Namespace) -> int:
     import matplotlib.pyplot as plt
 
-    from dermascan.modeling.evaluate import predict_onnx_xai
     from dermascan.export import export_android_onnx
+    from dermascan.modeling.evaluate import predict_onnx_xai
     from dermascan.modeling.models import load_checkpoint
     from dermascan.xai.gradcam import (
         compare_cam_maps,
@@ -160,8 +168,8 @@ def _cmd_predict(args: argparse.Namespace) -> int:
     print(f"Architecture  : {args.arch} ({ox_res.backend})")
     print(f"Image         : {args.image}")
     print(f"Prediction    : {ox_res.predicted_label} (threshold={ox_res.threshold:.2f})")
-    print(f"  Benign      : {ox_res.benign_prob*100:6.2f}%")
-    print(f"  Malignant   : {ox_res.malignant_prob*100:6.2f}%")
+    print(f"  Benign      : {ox_res.benign_prob * 100:6.2f}%")
+    print(f"  Malignant   : {ox_res.malignant_prob * 100:6.2f}%")
     print(f"ONNX Latency  : {ox_res.latency_ms:.2f} ms (logit + CAM single pass)")
     print(f"XAI Parity    : Grad-CAM vs On-Device CAM cosine = {cos_sim:.6f}")
 
@@ -174,7 +182,7 @@ def _cmd_predict(args: argparse.Namespace) -> int:
             pt_gcam.overlay_rgb,
             onnx_overlay,
             viz.soft_segmented,
-            title=f"{args.arch} | {ox_res.predicted_label} ({ox_res.malignant_prob*100:.1f}% Mal) | CAM Cos={cos_sim:.4f}",
+            title=f"{args.arch} | {ox_res.predicted_label} ({ox_res.malignant_prob * 100:.1f}% Mal) | CAM Cos={cos_sim:.4f}",
         )
         out_path = Path(args.save_viz)
         out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -237,15 +245,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_ev.add_argument("--threshold", type=float, default=0.5)
     p_ev.set_defaults(func=_cmd_eval)
 
-    p_ex = sub.add_parser("export-android", help="Export dual-output ONNX (`logit + cam_map`) Android bundle.")
+    p_ex = sub.add_parser(
+        "export-android", help="Export dual-output ONNX (`logit + cam_map`) Android bundle."
+    )
     p_ex.add_argument("--arch", choices=[*SUPPORTED_ARCHS, "all"], default="all")
     p_ex.add_argument("--checkpoints-dir", type=Path, default=CHECKPOINTS_DIR)
     p_ex.add_argument("--export-dir", type=Path, default=SHARED_MODELS_DIR)
     p_ex.add_argument("--runs", type=int, default=20)
-    p_ex.add_argument("--sync-android", action="store_true", help="Copy exported ONNX models & samples into android/app/src/main/assets.")
+    p_ex.add_argument(
+        "--sync-android",
+        action="store_true",
+        help="Copy exported ONNX models & samples into android/app/src/main/assets.",
+    )
     p_ex.set_defaults(func=_cmd_export_android)
 
-    p_xai = sub.add_parser("xai-eval", help="Evaluate Grad-CAM stability, lesion focus, and deletion faithfulness.")
+    p_xai = sub.add_parser(
+        "xai-eval", help="Evaluate Grad-CAM stability, lesion focus, and deletion faithfulness."
+    )
     p_xai.add_argument("--arch", choices=[*SUPPORTED_ARCHS, "all"], default="all")
     p_xai.add_argument("--data-dir", type=Path, default=DEFAULT_DATASET_DIR)
     p_xai.add_argument("--checkpoints-dir", type=Path, default=CHECKPOINTS_DIR)
@@ -253,7 +269,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_xai.add_argument("--max-samples", type=int, default=40)
     p_xai.set_defaults(func=_cmd_xai_eval)
 
-    p_pr = sub.add_parser("predict", help="Predict Benign/Malignant with Grad-CAM & On-Device ONNX CAM.")
+    p_pr = sub.add_parser(
+        "predict", help="Predict Benign/Malignant with Grad-CAM & On-Device ONNX CAM."
+    )
     p_pr.add_argument("image", type=Path)
     p_pr.add_argument("--arch", choices=list(SUPPORTED_ARCHS), default="mobilenet_v3_large")
     p_pr.add_argument("--threshold", type=float, default=0.5)
@@ -262,7 +280,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_pr.add_argument("--save-viz", type=Path, default=None)
     p_pr.set_defaults(func=_cmd_predict)
 
-    p_bm = sub.add_parser("benchmark", help="Run unified clinical, XAI faithfulness, and ONNX CPU benchmark.")
+    p_bm = sub.add_parser(
+        "benchmark", help="Run unified clinical, XAI faithfulness, and ONNX CPU benchmark."
+    )
     p_bm.add_argument("--arch", choices=[*SUPPORTED_ARCHS, "all"], default="all")
     p_bm.add_argument("--data-dir", type=Path, default=DEFAULT_DATASET_DIR)
     p_bm.add_argument("--checkpoints-dir", type=Path, default=CHECKPOINTS_DIR)

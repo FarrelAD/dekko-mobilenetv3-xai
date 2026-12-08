@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -56,15 +55,12 @@ import com.dermascan.app.ui.theme.DermaBackground
 import com.dermascan.app.ui.theme.DermaBlue
 import com.dermascan.app.ui.theme.DermaBlueSoft
 import com.dermascan.app.ui.theme.DermaBorder
-import com.dermascan.app.ui.theme.DermaGreen
 import com.dermascan.app.ui.theme.DermaGreenDark
 import com.dermascan.app.ui.theme.DermaGreenSoft
-import com.dermascan.app.ui.theme.DermaIndigo
 import com.dermascan.app.ui.theme.DermaIndigoDark
 import com.dermascan.app.ui.theme.DermaIndigoSoft
 import com.dermascan.app.ui.theme.DermaSky
 import com.dermascan.app.ui.theme.DermaSkySoft
-import com.dermascan.app.ui.theme.DermaSurface
 import com.dermascan.app.ui.theme.DermaSurfaceSoft
 import com.dermascan.app.ui.theme.DermaTextPrimary
 import com.dermascan.app.ui.theme.DermaTextSecondary
@@ -88,15 +84,17 @@ fun ResearchLabScreen(
     var selectedMetric by rememberSaveable { mutableStateOf(ComparisonMetric.SENSITIVITY) }
 
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(DermaBackground),
-        contentPadding = PaddingValues(
-            start = 18.dp,
-            end = 18.dp,
-            top = contentPadding.calculateTopPadding() + 14.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp,
-        ),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(DermaBackground),
+        contentPadding =
+            PaddingValues(
+                start = 18.dp,
+                end = 18.dp,
+                top = contentPadding.calculateTopPadding() + 14.dp,
+                bottom = contentPadding.calculateBottomPadding() + 24.dp,
+            ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // Header
@@ -132,23 +130,26 @@ fun ResearchLabScreen(
 
                     DermaModel.entries.forEach { model ->
                         val isSelected = model == state.selectedModel
-                        val (tag, tagBg, tagFg) = when (model) {
-                            DermaModel.MOBILENET_V3_SMALL -> Triple("Fastest", DermaGreenSoft, DermaGreenDark)
-                            DermaModel.MOBILENET_V3_LARGE -> Triple("Most Accurate", DermaIndigoSoft, DermaIndigoDark)
-                            DermaModel.MOBILENET_V2 -> Triple("Baseline", DermaSkySoft, DermaSky)
-                        }
+                        val (tag, tagBg, tagFg) =
+                            when (model) {
+                                DermaModel.MOBILENET_V3_SMALL -> Triple("Fastest", DermaGreenSoft, DermaGreenDark)
+                                DermaModel.MOBILENET_V3_LARGE -> Triple("Most Accurate", DermaIndigoSoft, DermaIndigoDark)
+                                DermaModel.MOBILENET_V2 -> Triple("Baseline", DermaSkySoft, DermaSky)
+                            }
 
                         Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(18.dp))
-                                .clickable(role = Role.RadioButton) { onSelectModel(model) },
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .clickable(role = Role.RadioButton) { onSelectModel(model) },
                             shape = RoundedCornerShape(18.dp),
                             color = if (isSelected) DermaBlueSoft.copy(alpha = 0.55f) else DermaSurfaceSoft,
-                            border = BorderStroke(
-                                width = if (isSelected) 2.dp else 1.dp,
-                                color = if (isSelected) DermaBlue else DermaBorder,
-                            ),
+                            border =
+                                BorderStroke(
+                                    width = if (isSelected) 2.dp else 1.dp,
+                                    color = if (isSelected) DermaBlue else DermaBorder,
+                                ),
                         ) {
                             Row(
                                 modifier = Modifier.padding(14.dp),
@@ -179,13 +180,14 @@ fun ResearchLabScreen(
                                         }
                                     }
                                     Text(
-                                        text = String.format(
-                                            Locale.US,
-                                            "%.2f MB · Sensitivity %.1f%% · AUC %.3f",
-                                            model.sizeMb,
-                                            model.testSensitivityPct,
-                                            model.testRocAuc,
-                                        ),
+                                        text =
+                                            String.format(
+                                                Locale.US,
+                                                "%.2f MB · Sensitivity %.1f%% · AUC %.3f",
+                                                model.sizeMb,
+                                                model.testSensitivityPct,
+                                                model.testRocAuc,
+                                            ),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = DermaTextSecondary,
                                     )
@@ -243,29 +245,31 @@ fun ResearchLabScreen(
                         }
                     }
 
-                    val barColors = mapOf(
-                        DermaModel.MOBILENET_V3_SMALL to Color(0xFFA7F3D0),
-                        DermaModel.MOBILENET_V3_LARGE to Color(0xFFDDD6FE),
-                        DermaModel.MOBILENET_V2 to Color(0xFFBAE6FD),
-                    )
+                    val barColors =
+                        mapOf(
+                            DermaModel.MOBILENET_V3_SMALL to Color(0xFFA7F3D0),
+                            DermaModel.MOBILENET_V3_LARGE to Color(0xFFDDD6FE),
+                            DermaModel.MOBILENET_V2 to Color(0xFFBAE6FD),
+                        )
 
                     DermaModel.entries.forEach { model ->
-                        val (fraction, valueText) = when (selectedMetric) {
-                            ComparisonMetric.SENSITIVITY -> {
-                                (model.testSensitivityPct / 100.0).toFloat() to
-                                    String.format(Locale.US, "%.1f%%", model.testSensitivityPct)
-                            }
+                        val (fraction, valueText) =
+                            when (selectedMetric) {
+                                ComparisonMetric.SENSITIVITY -> {
+                                    (model.testSensitivityPct / 100.0).toFloat() to
+                                        String.format(Locale.US, "%.1f%%", model.testSensitivityPct)
+                                }
 
-                            ComparisonMetric.ROC_AUC -> {
-                                model.testRocAuc.toFloat() to
-                                    String.format(Locale.US, "%.3f", model.testRocAuc)
-                            }
+                                ComparisonMetric.ROC_AUC -> {
+                                    model.testRocAuc.toFloat() to
+                                        String.format(Locale.US, "%.3f", model.testRocAuc)
+                                }
 
-                            ComparisonMetric.SIZE -> {
-                                (model.sizeMb / 12.0).toFloat() to
-                                    String.format(Locale.US, "%.1f MB", model.sizeMb)
+                                ComparisonMetric.SIZE -> {
+                                    (model.sizeMb / 12.0).toFloat() to
+                                        String.format(Locale.US, "%.1f MB", model.sizeMb)
+                                }
                             }
-                        }
 
                         PastelComparisonBar(
                             label = model.shortName,
@@ -320,27 +324,30 @@ fun ResearchLabScreen(
                         enabled = !state.isBenchmarking && !state.isAnalyzing,
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = DermaBlue),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(50.dp),
                     ) {
                         Icon(Icons.Outlined.Memory, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = if (state.isBenchmarking) {
-                                "Running 20× Speed Test..."
-                            } else {
-                                "Run 20× Speed Test (${state.selectedModel.shortName})"
-                            },
+                            text =
+                                if (state.isBenchmarking) {
+                                    "Running 20× Speed Test..."
+                                } else {
+                                    "Run 20× Speed Test (${state.selectedModel.shortName})"
+                                },
                         )
                     }
 
                     if (state.isBenchmarking) {
                         LinearProgressIndicator(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(50)),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(50)),
                             color = DermaBlue,
                             trackColor = DermaSurfaceSoft,
                         )
@@ -395,9 +402,10 @@ fun ResearchLabScreen(
                                 Toast.makeText(context, "Benchmark JSON copied to clipboard", Toast.LENGTH_SHORT).show()
                             },
                             shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(46.dp),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(46.dp),
                         ) {
                             Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(8.dp))

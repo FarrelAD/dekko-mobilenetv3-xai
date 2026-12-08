@@ -35,6 +35,9 @@ Requires [`uv`](https://docs.astral.sh/uv/) and Python 3.12–3.14:
 ```powershell
 cd ml
 uv sync --extra dev
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
 uv run pytest -v
 ```
 
@@ -50,8 +53,23 @@ Requires JDK 17 and Android SDK (compileSdk 35):
 
 ```powershell
 cd android
-.\gradlew.bat testDebugUnitTest
+.\gradlew.bat ktlintCheck detekt lintDebug testDebugUnitTest
 .\gradlew.bat assembleDebug
+```
+
+To auto-format Kotlin files with ktlint:
+
+```powershell
+cd android
+.\gradlew.bat ktlintFormat
+```
+
+### Pre-commit Hooks (Optional)
+To run formatting, linting, and type checks automatically before every commit:
+
+```powershell
+uv tool install pre-commit
+pre-commit install
 ```
 
 Gradle automatically syncs `shared/models/` and `shared/samples/` into `android/app/src/main/assets/` during `preBuild`.
@@ -60,7 +78,7 @@ Gradle automatically syncs `shared/models/` and `shared/samples/` into `android/
 
 ## Pull Request Checklist
 
-- Run `uv run pytest -v` (if `ml/` or `shared/` changed).
-- Run `.\gradlew.bat testDebugUnitTest` (if `android/` or `shared/` changed).
+- Run `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`, and `uv run pytest -v` (if `ml/` or `shared/` changed).
+- Run `.\gradlew.bat ktlintCheck detekt lintDebug testDebugUnitTest` (if `android/` or `shared/` changed).
 - If you modify the ONNX input/output tensor contract, update `shared/models/README.md` and `android/app/src/main/java/com/dermascan/app/ml/`.
 - Use clear, descriptive commit messages (e.g., `feat(ml): ...`, `fix(android): ...`, `docs: ...`).

@@ -10,18 +10,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.Tune
@@ -70,15 +68,17 @@ fun HomeScreen(
     onOpenDisclaimer: () -> Unit,
 ) {
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(DermaBackground),
-        contentPadding = PaddingValues(
-            start = 18.dp,
-            end = 18.dp,
-            top = contentPadding.calculateTopPadding() + 14.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp,
-        ),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(DermaBackground),
+        contentPadding =
+            PaddingValues(
+                start = 18.dp,
+                end = 18.dp,
+                top = contentPadding.calculateTopPadding() + 14.dp,
+                bottom = contentPadding.calculateBottomPadding() + 24.dp,
+            ),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         // Friendly Greeting Header (inspired by design-example-2)
@@ -115,10 +115,11 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
                             Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(DermaGreen),
+                                modifier =
+                                    Modifier
+                                        .size(7.dp)
+                                        .clip(CircleShape)
+                                        .background(DermaGreen),
                             )
                             Text(
                                 text = "Offline",
@@ -152,15 +153,16 @@ fun HomeScreen(
         // Signature Vibrant Blue Hero Card (directly inspired by design-example-1)
         item {
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(DermaBlueLight, DermaBlue),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(DermaBlueLight, DermaBlue),
+                            ),
                         )
-                    )
-                    .padding(20.dp),
+                        .padding(20.dp),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
                     Row(
@@ -309,10 +311,11 @@ fun HomeScreen(
                 Surface(
                     shape = RoundedCornerShape(22.dp),
                     color = DermaIndigoSoft,
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(22.dp))
-                        .clickable(role = Role.Button, onClick = onOpenAbcdeGuide),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(22.dp))
+                            .clickable(role = Role.Button, onClick = onOpenAbcdeGuide),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -349,10 +352,11 @@ fun HomeScreen(
                 Surface(
                     shape = RoundedCornerShape(22.dp),
                     color = DermaMintSoft,
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(22.dp))
-                        .clickable(role = Role.Button, onClick = onOpenOnboarding),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(22.dp))
+                            .clickable(role = Role.Button, onClick = onOpenOnboarding),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),

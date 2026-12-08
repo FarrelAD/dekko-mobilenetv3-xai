@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import shutil
 import subprocess
-import sys
 import tomllib
 from pathlib import Path
 
@@ -18,11 +17,11 @@ def probe_python_version(target_version: str, pyproject_path: Path) -> tuple[boo
 
     data = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
     deps: list[str] = list(data.get("project", {}).get("dependencies", []))
-    dev_deps: list[str] = list(data.get("project", {}).get("optional-dependencies", {}).get("dev", []))
+    dev_deps: list[str] = list(
+        data.get("project", {}).get("optional-dependencies", {}).get("dev", [])
+    )
     extra_indexes: list[str] = [
-        idx["url"]
-        for idx in data.get("tool", {}).get("uv", {}).get("index", [])
-        if "url" in idx
+        idx["url"] for idx in data.get("tool", {}).get("uv", {}).get("index", []) if "url" in idx
     ]
 
     cmd = [uv_bin, "pip", "compile", "-", "--python-version", target_version, "--quiet"]
@@ -37,9 +36,15 @@ def probe_python_version(target_version: str, pyproject_path: Path) -> tuple[boo
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Check dependency wheel readiness for a target Python version.")
-    parser.add_argument("version", nargs="?", default="3.15", help="Target Python version (default: 3.15)")
-    parser.add_argument("--strict", action="store_true", help="Exit with code 1 if the version is blocked")
+    parser = argparse.ArgumentParser(
+        description="Check dependency wheel readiness for a target Python version."
+    )
+    parser.add_argument(
+        "version", nargs="?", default="3.15", help="Target Python version (default: 3.15)"
+    )
+    parser.add_argument(
+        "--strict", action="store_true", help="Exit with code 1 if the version is blocked"
+    )
     args = parser.parse_args()
 
     pyproject = Path(__file__).resolve().parent.parent / "pyproject.toml"

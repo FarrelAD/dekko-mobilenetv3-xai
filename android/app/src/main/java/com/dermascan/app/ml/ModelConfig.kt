@@ -48,9 +48,10 @@ data class SampleImage(
     val assetPath: String,
 )
 
-val BUNDLED_SAMPLES = listOf(
-    SampleImage("Malignant 1", "Malignant", "samples/malignant_1.jpg"),
-    SampleImage("Malignant 2", "Malignant", "samples/malignant_2.jpg"),
-    SampleImage("Benign 1", "Benign", "samples/benign_1.jpg"),
-    SampleImage("Benign 2", "Benign", "samples/benign_2.jpg"),
-)
+val BUNDLED_SAMPLES =
+    listOf(
+        SampleImage("Malignant 1", "Malignant", "samples/malignant_1.jpg"),
+        SampleImage("Malignant 2", "Malignant", "samples/malignant_2.jpg"),
+        SampleImage("Benign 1", "Benign", "samples/benign_1.jpg"),
+        SampleImage("Benign 2", "Benign", "samples/benign_2.jpg"),
+    )
