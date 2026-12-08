@@ -45,6 +45,12 @@ android {
         // Keep ONNX models uncompressed in APK for fast memory-mapped / asset loading
         noCompress += "onnx"
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
 }
 
 dependencies {
@@ -64,7 +70,13 @@ dependencies {
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation(platform("androidx.compose:compose-bom:2024.11.00"))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.38.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.38.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
 
 val sharedModelsDir = rootProject.layout.projectDirectory.dir("../shared/models")
