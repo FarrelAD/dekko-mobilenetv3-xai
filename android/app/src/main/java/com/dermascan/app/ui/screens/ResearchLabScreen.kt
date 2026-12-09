@@ -135,99 +135,7 @@ fun ResearchLabScreen(
         }
 
         // 1. Active Model Selector Cards
-        item {
-            DermaCard(modifier = Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = "Choose On-Device Model",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = DermaTextPrimary,
-                    )
-                    Text(
-                        text = "Switching models immediately updates the active analysis.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = DermaTextSecondary,
-                    )
-
-                    DermaModel.entries.forEach { model ->
-                        val isSelected = model == state.selectedModel
-                        val (tag, tagBg, tagFg) =
-                            when (model) {
-                                DermaModel.MOBILENET_V3_SMALL -> Triple("Fastest", DermaGreenSoft, DermaGreenDark)
-                                DermaModel.MOBILENET_V3_LARGE -> Triple("Higher sensitivity", DermaIndigoSoft, DermaIndigoDark)
-                                DermaModel.MOBILENET_V2 -> Triple("Baseline", DermaSkySoft, DermaSky)
-                            }
-
-                        Surface(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(18.dp))
-                                    .clickable(role = Role.RadioButton) { onSelectModel(model) },
-                            shape = RoundedCornerShape(18.dp),
-                            color = if (isSelected) DermaBlueSoft.copy(alpha = 0.55f) else DermaSurfaceSoft,
-                            border =
-                                BorderStroke(
-                                    width = if (isSelected) 2.dp else 1.dp,
-                                    color = if (isSelected) DermaBlue else DermaBorder,
-                                ),
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    ) {
-                                        Text(
-                                            text = model.displayName,
-                                            style = MaterialTheme.typography.titleSmall,
-                                            color = DermaTextPrimary,
-                                        )
-                                        Surface(color = tagBg, shape = RoundedCornerShape(50)) {
-                                            Text(
-                                                text = tag,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = tagFg,
-                                                fontWeight = FontWeight.Bold,
-                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                            )
-                                        }
-                                    }
-                                    Text(
-                                        text =
-                                            String.format(
-                                                Locale.US,
-                                                "%.2f MB · Sensitivity %.1f%% · AUC %.3f",
-                                                model.sizeMb,
-                                                model.testSensitivityPct,
-                                                model.testRocAuc,
-                                            ),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = DermaTextSecondary,
-                                    )
-                                }
-
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.CheckCircle,
-                                        contentDescription = "Selected model",
-                                        tint = DermaBlue,
-                                        modifier = Modifier.size(22.dp),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        item { ModelSelector(state, onSelectModel) }
 
         // 2. Visual Model Comparison Card (inspired by design-example-2's pastel bars)
         item {
@@ -528,6 +436,104 @@ private fun BenchmarkStatTile(
                 color = accentFg,
                 fontWeight = FontWeight.Bold,
             )
+        }
+    }
+}
+
+@Composable
+private fun ModelSelector(
+    state: DermaScanUiState,
+    onSelectModel: (DermaModel) -> Unit,
+) {
+    DermaCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = "Choose On-Device Model",
+                style = MaterialTheme.typography.titleMedium,
+                color = DermaTextPrimary,
+            )
+            Text(
+                text = "Switching models immediately updates the active analysis.",
+                style = MaterialTheme.typography.bodySmall,
+                color = DermaTextSecondary,
+            )
+
+            DermaModel.entries.forEach { model ->
+                val isSelected = model == state.selectedModel
+                val (tag, tagBg, tagFg) =
+                    when (model) {
+                        DermaModel.MOBILENET_V3_SMALL -> Triple("Fastest", DermaGreenSoft, DermaGreenDark)
+                        DermaModel.MOBILENET_V3_LARGE -> Triple("Higher sensitivity", DermaIndigoSoft, DermaIndigoDark)
+                        DermaModel.MOBILENET_V2 -> Triple("Baseline", DermaSkySoft, DermaSky)
+                    }
+
+                Surface(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .clickable(role = Role.RadioButton) { onSelectModel(model) },
+                    shape = RoundedCornerShape(18.dp),
+                    color = if (isSelected) DermaBlueSoft.copy(alpha = 0.55f) else DermaSurfaceSoft,
+                    border =
+                        BorderStroke(
+                            width = if (isSelected) 2.dp else 1.dp,
+                            color = if (isSelected) DermaBlue else DermaBorder,
+                        ),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = model.displayName,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = DermaTextPrimary,
+                                )
+                                Surface(color = tagBg, shape = RoundedCornerShape(50)) {
+                                    Text(
+                                        text = tag,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = tagFg,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                    )
+                                }
+                            }
+                            Text(
+                                text =
+                                    String.format(
+                                        Locale.US,
+                                        "%.2f MB · Sensitivity %.1f%% · AUC %.3f",
+                                        model.sizeMb,
+                                        model.testSensitivityPct,
+                                        model.testRocAuc,
+                                    ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = DermaTextSecondary,
+                            )
+                        }
+
+                        if (isSelected) {
+                            Icon(
+                                imageVector = Icons.Outlined.CheckCircle,
+                                contentDescription = "Selected model",
+                                tint = DermaBlue,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

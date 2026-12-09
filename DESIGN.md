@@ -85,6 +85,10 @@ Analysis opens as a focused workspace without the bottom navigation; Back return
 
 Provide understandable loading, empty and error feedback, and a way to retry. Analysis errors, permission denial, and benchmark copy confirmation use a dark navy branded snackbar; more persistent recovery guidance is a future improvement. Keep research notices and optional telemetry descriptions accurate to the actual behavior.
 
+## Organizing Compose UI
+
+Compose small, focused pieces into screen sections. Keep colors, type, and shapes in `ui/theme`; place shared elements in `ui/components` in files named for their purpose, such as cards, notices, guides, and comparison bars. Keep sections used by only one screen private and close to that screen. Extract a shared component when it has a real reuse case, consistent behavior, or a clear testing need; do not create folders solely to classify atoms, molecules, or organisms. Screen entry points receive state and callbacks, while the ViewModel continues to own analysis and navigation state. Update this guide when a shared pattern changes.
+
 ## Overlays and feedback
 
 Image suitability uses a cream, rounded dialog with stacked primary and secondary actions; the research notice and ABCDE guide use rounded cream sheets over a navy scrim. Keep the dismissal and system Back behavior, allow long content to scroll, and preserve the research limitations. Use the branded dark snackbar for brief app-owned feedback. Research switches use mint tracks and dark green thumbs; the heatmap slider uses blue with an accessible opacity label. Keep system-owned permission prompts, camera apps, and pickers unchanged.

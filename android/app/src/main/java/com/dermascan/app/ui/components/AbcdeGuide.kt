@@ -1,0 +1,121 @@
+package com.dermascan.app.ui.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.dermascan.app.ui.theme.DermaBackground
+import com.dermascan.app.ui.theme.DermaBlue
+import com.dermascan.app.ui.theme.DermaSurfaceSoft
+import com.dermascan.app.ui.theme.DermaTextPrimary
+import com.dermascan.app.ui.theme.DermaTextSecondary
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AbcdeGuideSheet(onDismiss: () -> Unit) {
+    val items =
+        listOf(
+            Triple("A", "Asymmetry", "One half of the spot does not match the other half."),
+            Triple("B", "Border", "Edges are irregular, ragged, notched, or blurred."),
+            Triple("C", "Color", "Uneven shades of brown, black, tan, red, white, or blue."),
+            Triple("D", "Diameter", "Spot is larger than 6 mm across (about the size of a pencil eraser)."),
+            Triple("E", "Evolving", "The spot is changing in size, shape, color, or begins to itch or bleed."),
+        )
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = DermaBackground,
+        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+        scrimColor = DermaTextPrimary.copy(alpha = 0.55f),
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 8.dp)
+                    .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = "ABCDE Skin Check Guide",
+                style = MaterialTheme.typography.titleLarge,
+                color = DermaTextPrimary,
+            )
+            Text(
+                text = "Dermatologists commonly look for these five visual signs when evaluating a mole or skin lesion:",
+                style = MaterialTheme.typography.bodySmall,
+                color = DermaTextSecondary,
+            )
+
+            items.forEach { (letter, title, desc) ->
+                Row(
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Surface(
+                        color = DermaSurfaceSoft,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.size(38.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = letter,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = DermaBlue,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = DermaTextPrimary,
+                        )
+                        Text(
+                            text = desc,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = DermaTextSecondary,
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(4.dp))
+            Button(
+                onClick = onDismiss,
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = DermaBlue),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+            ) {
+                Text("Close Guide")
+            }
+        }
+    }
+}

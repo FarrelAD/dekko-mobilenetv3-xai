@@ -261,24 +261,7 @@ fun ResultScreen(
                         "concern or change, consult a qualified clinician."
                 }
 
-            item {
-                DermaCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Image analyzed", style = MaterialTheme.typography.titleMedium, color = DermaTextPrimary)
-                        Image(
-                            bitmap = res.roiBitmap.asImageBitmap(),
-                            contentDescription = "Image crop analyzed by the model",
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(16.dp)).background(DermaSurfaceSoft),
-                        )
-                        Text(
-                            "The model analyzes a cropped and resized image.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = DermaTextSecondary,
-                        )
-                    }
-                }
-            }
+            item { AnalyzedImageCard(res) }
 
             // 1. Screening Summary Card with Confidence Ring
             item {
@@ -488,5 +471,25 @@ private fun TechMetricRow(
             color = DermaTextPrimary,
             fontWeight = FontWeight.SemiBold,
         )
+    }
+}
+
+@Composable
+private fun AnalyzedImageCard(res: com.dermascan.app.ml.InferenceResult) {
+    DermaCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Image analyzed", style = MaterialTheme.typography.titleMedium, color = DermaTextPrimary)
+            Image(
+                bitmap = res.roiBitmap.asImageBitmap(),
+                contentDescription = "Image crop analyzed by the model",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(16.dp)).background(DermaSurfaceSoft),
+            )
+            Text(
+                "The model analyzes a cropped and resized image.",
+                style = MaterialTheme.typography.bodySmall,
+                color = DermaTextSecondary,
+            )
+        }
     }
 }
