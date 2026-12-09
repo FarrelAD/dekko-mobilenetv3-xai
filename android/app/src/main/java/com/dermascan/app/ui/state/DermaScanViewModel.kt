@@ -14,6 +14,8 @@ import com.dermascan.app.ml.BenchmarkSummary
 import com.dermascan.app.ml.DermaModel
 import com.dermascan.app.ml.DermaScanEngine
 import com.dermascan.app.ml.InferenceResult
+import com.dermascan.app.telemetry.BenchmarkUpload
+import com.google.firebase.perf.FirebasePerformance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -65,6 +67,7 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
     val uiState: StateFlow<DermaScanUiState> = _uiState.asStateFlow()
 
     init {
+        BenchmarkUpload.schedulePending(application.applicationContext)
         loadSampleThumbnails()
     }
 
@@ -188,7 +191,21 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
                 val alpha = _uiState.value.overlayAlpha
                 val res =
                     withContext(Dispatchers.Default) {
-                        engine.analyze(bitmap, model, alpha)
+                        val trace =
+                            if (getApplication<Application>().getSharedPreferences("telemetry", Context.MODE_PRIVATE)
+                                    .getBoolean("health_enabled", false)
+                            ) {
+                                runCatching {
+                                    FirebasePerformance.getInstance().newTrace("on_device_analysis").apply { start() }
+                                }.getOrNull()
+                            } else {
+                                null
+                            }
+                        try {
+                            engine.analyze(bitmap, model, alpha)
+                        } finally {
+                            runCatching { trace?.stop() }
+                        }
                     }
                 _uiState.update { it.copy(result = res, isAnalyzing = false) }
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -209,16 +226,15 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
     fun runBenchmark(runs: Int = 20) {
         if (_uiState.value.isBenchmarking || _uiState.value.isAnalyzing) return
         viewModelScope.launch {
+            // A fixed bundled input makes runs comparable across devices and avoids using patient images.
             val bmp =
-                _uiState.value.currentBitmap
-                    ?: _uiState.value.sampleThumbnails.firstOrNull { it != null }
-                    ?: withContext(Dispatchers.IO) {
-                        runCatching {
-                            getApplication<Application>().assets.open(BUNDLED_SAMPLES[0].assetPath).use {
-                                BitmapFactory.decodeStream(it)
-                            }
-                        }.getOrNull()
-                    }
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        getApplication<Application>().assets.open(BUNDLED_SAMPLES[0].assetPath).use {
+                            BitmapFactory.decodeStream(it)
+                        }
+                    }.getOrNull()
+                }
 
             if (bmp == null) {
                 _uiState.update { it.copy(errorMessage = "No image available to run benchmark.") }
@@ -232,7 +248,17 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
                     withContext(Dispatchers.Default) {
                         engine.runBenchmark(bmp, model, runs = runs)
                     }
-                _uiState.update { it.copy(benchmark = summary, isBenchmarking = false) }
+                val context = getApplication<Application>().applicationContext
+                val queueFailed =
+                    BenchmarkUpload.enabled(context) &&
+                        !withContext(Dispatchers.IO) { runCatching { BenchmarkUpload.enqueue(context, summary) }.getOrDefault(false) }
+                _uiState.update {
+                    it.copy(
+                        benchmark = summary,
+                        isBenchmarking = false,
+                        errorMessage = if (queueFailed) "Benchmark could not be queued for upload. Copy its JSON to save it." else null,
+                    )
+                }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (

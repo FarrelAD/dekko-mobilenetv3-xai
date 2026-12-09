@@ -1,0 +1,72 @@
+rules_version = '2';
+// benchmarks/{uuid}: immutable benchmark measurements, owned by an anonymous Firebase UID.
+// All fields are required; samples_ms contains exactly 20 numeric timings in milliseconds.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(d) { return request.auth != null && d.owner_uid == request.auth.uid; }
+    function bounded(s, n) { return s is string && s.size() > 0 && s.size() <= n; }
+    function validSamples0(d) {
+      return d.samples_ms[0] is number && d.samples_ms[0] >= 0 && d.samples_ms[0] < 600000 &&
+        d.samples_ms[1] is number && d.samples_ms[1] >= 0 && d.samples_ms[1] < 600000 &&
+        d.samples_ms[2] is number && d.samples_ms[2] >= 0 && d.samples_ms[2] < 600000 &&
+        d.samples_ms[3] is number && d.samples_ms[3] >= 0 && d.samples_ms[3] < 600000 &&
+        d.samples_ms[4] is number && d.samples_ms[4] >= 0 && d.samples_ms[4] < 600000;
+    }
+    function validSamples1(d) {
+      return d.samples_ms[5] is number && d.samples_ms[5] >= 0 && d.samples_ms[5] < 600000 &&
+        d.samples_ms[6] is number && d.samples_ms[6] >= 0 && d.samples_ms[6] < 600000 &&
+        d.samples_ms[7] is number && d.samples_ms[7] >= 0 && d.samples_ms[7] < 600000 &&
+        d.samples_ms[8] is number && d.samples_ms[8] >= 0 && d.samples_ms[8] < 600000 &&
+        d.samples_ms[9] is number && d.samples_ms[9] >= 0 && d.samples_ms[9] < 600000;
+    }
+    function validSamples2(d) {
+      return d.samples_ms[10] is number && d.samples_ms[10] >= 0 && d.samples_ms[10] < 600000 &&
+        d.samples_ms[11] is number && d.samples_ms[11] >= 0 && d.samples_ms[11] < 600000 &&
+        d.samples_ms[12] is number && d.samples_ms[12] >= 0 && d.samples_ms[12] < 600000 &&
+        d.samples_ms[13] is number && d.samples_ms[13] >= 0 && d.samples_ms[13] < 600000 &&
+        d.samples_ms[14] is number && d.samples_ms[14] >= 0 && d.samples_ms[14] < 600000;
+    }
+    function validSamples3(d) {
+      return d.samples_ms[15] is number && d.samples_ms[15] >= 0 && d.samples_ms[15] < 600000 &&
+        d.samples_ms[16] is number && d.samples_ms[16] >= 0 && d.samples_ms[16] < 600000 &&
+        d.samples_ms[17] is number && d.samples_ms[17] >= 0 && d.samples_ms[17] < 600000 &&
+        d.samples_ms[18] is number && d.samples_ms[18] >= 0 && d.samples_ms[18] < 600000 &&
+        d.samples_ms[19] is number && d.samples_ms[19] >= 0 && d.samples_ms[19] < 600000;
+    }
+    function validPart0(d) {
+      return true
+        && d.schema_version == 1 && bounded(d.owner_uid, 128)
+        && bounded(d.device, 128) && bounded(d.android_version, 128) && bounded(d.abi, 40)
+        && bounded(d.model, 80) && bounded(d.app_version, 40) && bounded(d.timestamp_utc, 40)
+        && bounded(d.onnx_runtime_version, 40) && d.benchmark_scope == 'onnx_session_run'
+        && d.input == 'bundled_sample_0' && d.cpu_cores is int && d.cpu_cores > 0 && d.cpu_cores <= 256
+        && d.runs == 20 && d.warmup_runs is int && d.warmup_runs >= 0 && d.warmup_runs <= 100;
+    }
+    function validPart1(d) {
+      return true
+        && d.onnx_size_mb is number && d.onnx_size_mb >= 0 && d.onnx_size_mb < 10000
+        && d.mean_inference_ms is number && d.mean_inference_ms >= 0 && d.mean_inference_ms < 600000
+        && d.median_inference_ms is number && d.median_inference_ms >= 0 && d.median_inference_ms < 600000
+        && d.min_inference_ms is number && d.min_inference_ms >= 0 && d.min_inference_ms < 600000
+        && d.p95_inference_ms is number && d.p95_inference_ms >= 0 && d.p95_inference_ms < 600000
+        && d.estimated_runs_per_second is number && d.estimated_runs_per_second >= 0 && d.estimated_runs_per_second < 10000000;
+    }
+    function validPart2(d) {
+      return true
+        && d.fps is number && d.fps == d.estimated_runs_per_second
+        && d.samples_ms is list && d.samples_ms.size() == 20;
+    }
+    function valid(d) {
+      return d.keys().hasAll(['schema_version', 'device', 'android_version', 'abi', 'cpu_cores', 'model', 'onnx_size_mb', 'onnx_runtime_version', 'app_version', 'timestamp_utc', 'benchmark_scope', 'input', 'warmup_runs', 'runs', 'samples_ms', 'mean_inference_ms', 'median_inference_ms', 'min_inference_ms', 'p95_inference_ms', 'estimated_runs_per_second', 'fps', 'owner_uid']) && d.keys().hasOnly(['schema_version', 'device', 'android_version', 'abi', 'cpu_cores', 'model', 'onnx_size_mb', 'onnx_runtime_version', 'app_version', 'timestamp_utc', 'benchmark_scope', 'input', 'warmup_runs', 'runs', 'samples_ms', 'mean_inference_ms', 'median_inference_ms', 'min_inference_ms', 'p95_inference_ms', 'estimated_runs_per_second', 'fps', 'owner_uid'])
+        && validPart0(d) && validPart1(d) && validPart2(d)
+        && validSamples0(d) && validSamples1(d) && validSamples2(d) && validSamples3(d);
+    }
+    match /benchmarks/{id} {
+      allow create: if id.matches('^[0-9a-f-]{36}$') && isOwner(request.resource.data) && valid(request.resource.data);
+      allow update: if isOwner(resource.data) && isOwner(request.resource.data) && valid(request.resource.data)
+                    && request.resource.data == resource.data;
+      allow read, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

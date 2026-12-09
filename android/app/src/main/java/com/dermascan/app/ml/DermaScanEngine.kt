@@ -6,8 +6,11 @@ import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.Build
+import com.google.firebase.perf.FirebasePerformance
+import org.json.JSONArray
+import org.json.JSONObject
 import java.nio.FloatBuffer
-import kotlin.math.roundToInt
+import kotlin.math.ceil
 
 data class InferenceResult(
     val model: DermaModel,
@@ -36,25 +39,45 @@ data class BenchmarkSummary(
     val androidVersion: String,
     val abi: String,
     val cpuCores: Int,
+    val samplesMs: List<Double> = emptyList(),
+    val warmupRuns: Int = 3,
+    val appVersion: String = "unknown",
+    val timestampUtc: String = "unknown",
 ) {
     fun toJson(): String {
-        return """
-            {
-              "device": "$deviceName",
-              "android_version": "$androidVersion",
-              "abi": "$abi",
-              "cpu_cores": $cpuCores,
-              "model": "${model.id}",
-              "onnx_size_mb": ${model.sizeMb},
-              "runs": $runs,
-              "mean_inference_ms": ${(meanMs * 100.0).roundToInt() / 100.0},
-              "median_inference_ms": ${(medianMs * 100.0).roundToInt() / 100.0},
-              "min_inference_ms": ${(minMs * 100.0).roundToInt() / 100.0},
-              "p95_inference_ms": ${(p95Ms * 100.0).roundToInt() / 100.0},
-              "fps": ${(fps * 10.0).roundToInt() / 10.0}
-            }
-            """.trimIndent()
+        return JSONObject().apply {
+            put("schema_version", 1)
+            put("device", deviceName)
+            put("android_version", androidVersion)
+            put("abi", abi)
+            put("cpu_cores", cpuCores)
+            put("model", model.id)
+            put("onnx_size_mb", model.sizeMb)
+            put("onnx_runtime_version", "1.20.0")
+            put("app_version", appVersion)
+            put("timestamp_utc", timestampUtc)
+            put("benchmark_scope", "onnx_session_run")
+            put("input", "bundled_sample_0")
+            put("warmup_runs", warmupRuns)
+            put("runs", runs)
+            put("samples_ms", JSONArray(samplesMs))
+            put("mean_inference_ms", meanMs)
+            put("median_inference_ms", medianMs)
+            put("min_inference_ms", minMs)
+            put("p95_inference_ms", p95Ms)
+            put("estimated_runs_per_second", fps)
+            put("fps", fps)
+        }.toString(2)
     }
+}
+
+internal fun benchmarkPercentiles(samples: List<Double>): Pair<Double, Double> {
+    require(samples.isNotEmpty())
+    val sorted = samples.sorted()
+    val middle = sorted.size / 2
+    val median = if (sorted.size % 2 == 0) (sorted[middle - 1] + sorted[middle]) / 2 else sorted[middle]
+    val p95 = sorted[ceil(sorted.size * 0.95).toInt() - 1]
+    return median to p95
 }
 
 class DermaScanEngine(private val context: Context) : AutoCloseable {
@@ -84,6 +107,28 @@ class DermaScanEngine(private val context: Context) : AutoCloseable {
         return lastLoadMs
     }
 
+    private inline fun <T> traceStage(
+        name: String,
+        operation: () -> T,
+    ): T {
+        val enabled =
+            context.getSharedPreferences("telemetry", Context.MODE_PRIVATE)
+                .getBoolean("health_enabled", false)
+        val trace =
+            if (enabled) {
+                runCatching {
+                    FirebasePerformance.getInstance().newTrace(name).apply { start() }
+                }.getOrNull()
+            } else {
+                null
+            }
+        return try {
+            operation()
+        } finally {
+            runCatching { trace?.stop() }
+        }
+    }
+
     @Synchronized
     fun analyze(
         sourceBitmap: Bitmap,
@@ -91,32 +136,42 @@ class DermaScanEngine(private val context: Context) : AutoCloseable {
         overlayAlpha: Float = 0.45f,
     ): InferenceResult {
         val totalStart = System.nanoTime()
-        val loadMs = ensureModelLoaded(model)
+        val loadMs =
+            if (currentModel == model && session != null) {
+                0.0
+            } else {
+                traceStage("model_load") { ensureModelLoaded(model) }
+            }
         val activeSession = checkNotNull(session)
 
         val prepStart = System.nanoTime()
-        val roiBitmap = CamRenderer.resizeTo224(sourceBitmap)
-        val pixels = IntArray(CamRenderer.INPUT_SIZE * CamRenderer.INPUT_SIZE)
-        roiBitmap.getPixels(
-            pixels,
-            0,
-            CamRenderer.INPUT_SIZE,
-            0,
-            0,
-            CamRenderer.INPUT_SIZE,
-            CamRenderer.INPUT_SIZE,
-        )
-        val nchw = CamRenderer.argbPixelsToNchw(pixels)
-        val shape = longArrayOf(1, 3, CamRenderer.INPUT_SIZE.toLong(), CamRenderer.INPUT_SIZE.toLong())
-        val inputTensor = OnnxTensor.createTensor(env, FloatBuffer.wrap(nchw), shape)
+        val prepTrace =
+            traceStage("image_preprocessing") {
+                val roiBitmap = CamRenderer.resizeTo224(sourceBitmap)
+                val pixels = IntArray(CamRenderer.INPUT_SIZE * CamRenderer.INPUT_SIZE)
+                roiBitmap.getPixels(
+                    pixels,
+                    0,
+                    CamRenderer.INPUT_SIZE,
+                    0,
+                    0,
+                    CamRenderer.INPUT_SIZE,
+                    CamRenderer.INPUT_SIZE,
+                )
+                val nchw = CamRenderer.argbPixelsToNchw(pixels)
+                val shape = longArrayOf(1, 3, CamRenderer.INPUT_SIZE.toLong(), CamRenderer.INPUT_SIZE.toLong())
+                val inputTensor = OnnxTensor.createTensor(env, FloatBuffer.wrap(nchw), shape)
+                roiBitmap to inputTensor
+            }
+        val (roiBitmap, inputTensor) = prepTrace
         val preprocessMs = (System.nanoTime() - prepStart) / 1_000_000.0
 
         val infStart = System.nanoTime()
-        val (logit, cam7x7) = runInferenceSession(activeSession, inputTensor)
+        val (logit, cam7x7) = traceStage("onnx_inference") { runInferenceSession(activeSession, inputTensor) }
         val inferenceMs = (System.nanoTime() - infStart) / 1_000_000.0
 
         val camStart = System.nanoTime()
-        val overlay = CamRenderer.createOverlayBitmap(roiBitmap, cam7x7, overlayAlpha)
+        val overlay = traceStage("gradcam_render") { CamRenderer.createOverlayBitmap(roiBitmap, cam7x7, overlayAlpha) }
         val camRenderMs = (System.nanoTime() - camStart) / 1_000_000.0
 
         val pMalignant = CamRenderer.sigmoid(logit)
@@ -168,6 +223,7 @@ class DermaScanEngine(private val context: Context) : AutoCloseable {
         runs: Int = 20,
         warmupRuns: Int = 3,
     ): BenchmarkSummary {
+        require(runs > 0 && warmupRuns >= 0)
         ensureModelLoaded(model)
         val activeSession = checkNotNull(session)
 
@@ -195,12 +251,9 @@ class DermaScanEngine(private val context: Context) : AutoCloseable {
                 activeSession.run(mapOf("input" to tensor)).close()
                 timings[i] = (System.nanoTime() - t0) / 1_000_000.0
             }
-            timings.sort()
             val mean = timings.average()
-            val median = timings[runs / 2]
-            val min = timings.first()
-            val p95Idx = ((runs - 1) * 0.95).toInt().coerceIn(0, runs - 1)
-            val p95 = timings[p95Idx]
+            val (median, p95) = benchmarkPercentiles(timings.toList())
+            val min = timings.minOrNull()!!
 
             return BenchmarkSummary(
                 model = model,
@@ -214,6 +267,10 @@ class DermaScanEngine(private val context: Context) : AutoCloseable {
                 androidVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
                 abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown",
                 cpuCores = Runtime.getRuntime().availableProcessors(),
+                samplesMs = timings.toList(),
+                warmupRuns = warmupRuns,
+                appVersion = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "unknown",
+                timestampUtc = java.time.Instant.now().toString(),
             )
         }
     }

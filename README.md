@@ -33,7 +33,7 @@ Because the binary head uses `GlobalAveragePooling2D -> Linear(C, 1)`, computing
 
 The DermaScan logo and gecko mascot bring a friendly identity to the app’s onboarding and analysis experience.
 
-The Android app runs 100% offline via **ONNX Runtime Mobile** with a friendly, non-technical screening flow, interactive Grad-CAM heatmaps, and a dedicated Research Lab for model comparison and on-device benchmarking:
+The Android app performs inference offline via **ONNX Runtime Mobile** with a friendly, non-technical screening flow, interactive Grad-CAM heatmaps, and a dedicated Research Lab for model comparison and on-device benchmarking:
 
 | Welcome Walkthrough | Home & Quick Demo Cases | Screening Analysis & Grad-CAM | AI Research Lab |
 | :---: | :---: | :---: | :---: |
@@ -125,6 +125,25 @@ uv run streamlit run apps/streamlit_studio.py
 ```
 
 See [shared/models/README.md](shared/models/README.md) for the exact Android ONNX Runtime Mobile tensor contract, and [android/](android/) for the offline Kotlin + Jetpack Compose benchmark & Grad-CAM XAI app:
+
+### Android telemetry and benchmark collection
+
+Inference and Grad-CAM run locally without a network connection. The Research Lab has separate opt-in switches for app-health reporting and benchmark uploads, both off by default. Health reporting sends Firebase performance traces and crash diagnostics. After disabling health reporting, restart the app: Firebase Crashlytics applies the opt-out on the next launch. Benchmark uploads contain timing samples, model and app versions, and device details; images, predictions, and heatmaps are not included. A pending upload already in flight may finish after consent is withdrawn; queued records remain on the device and resume only if upload consent is enabled again.
+
+The benchmark uses the first bundled sample, three warm-up runs, and 20 timed ONNX session calls. Its p95 uses the nearest-rank method; estimated runs per second is the reciprocal of mean latency, not measured camera throughput. Copy JSON from the Research Lab for independent analysis. For comparable measurements use physical devices, document charging and thermal conditions, and repeat runs after cooling.
+
+The research Firestore database accepts validated benchmark records from authenticated installations, with App Check enforcement enabled. The rules can be tested with `npx firebase-tools emulators:exec --only firestore --project demo-dermascan "python tests/firestore_rules_test.py"`. The debug App Check provider requires a separately registered debug token; never commit the token. Clearing or uninstalling the debug app generates a new token that must be registered again. Release App Check uses Play Integrity and requires the release signing certificate to be registered. Verify release attestation before distributing the app, especially for sideloaded builds.
+
+#### Checking a signed Android release
+
+1. Build the APK with the release keystore configured and verify its signature with the Android SDK's `apksigner verify --print-certs`. Compare the SHA-256 certificate digest with the fingerprint registered in Firebase App Check. Keep keystore credentials and debug tokens private.
+2. Install the APK on a Play-certified physical phone. If Android refuses an update because the installed copy has a different signing key, preserve any data you need before replacing it. Turn off networking and confirm that a bundled sample can be analyzed; inference must still work offline.
+3. Turn networking back on. In AI Research Lab, enable **Upload benchmark results**, run **Run 20× Speed Test**, and wait for **Pending benchmark uploads** to return to zero. Confirm the corresponding record in the Firebase `research` Firestore database; a completed local benchmark alone does not prove an upload. Disable uploads after testing if desired.
+4. To check health reporting, separately enable **Allow app health reporting**, run an analysis, and check the Firebase Performance dashboard for `on_device_analysis`, `model_load`, `image_preprocessing`, `onnx_inference`, and `gradcam_render`. Firebase batches and samples events, so one analysis may not immediately appear. Turn reporting off and restart the app afterward. Verify a controlled test crash in a test build and its report in Crashlytics before claiming crash reporting works; do not ship a crash trigger in the release.
+
+Firestore App Check enforcement does not stop offline inference, but it can block uploads. [Firebase's Play Integrity guidance](https://firebase.google.com/docs/app-check/android/play-integrity-provider) describes the required project linking and distribution-specific settings. By default, `PLAY_RECOGNIZED` is required, which an app not published on Google Play cannot obtain. For exclusive distribution outside Google Play, Firebase recommends not requiring `PLAY_RECOGNIZED` or `LICENSED` and requiring device integrity instead. Review this security tradeoff before changing the App Check configuration; never disable Firestore enforcement just to make a test pass.
+
+A Windows emulator launcher is available at `android/run-research-emulator.ps1` when the project-local SDK image and AVD have been installed under `android/.gradle`. Run it from PowerShell to open the virtual phone. These ignored emulator files are local machine state and can be removed by cache cleanup.
 
 ### Try the Android Demo (APK)
 

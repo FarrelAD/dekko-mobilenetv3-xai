@@ -1,0 +1,11 @@
+{
+  "firestore": {
+    "database": "research",
+    "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "anonymous": true
+    }
+  }
+}
