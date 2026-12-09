@@ -29,6 +29,8 @@ Because the binary head uses `GlobalAveragePooling2D -> Linear(C, 1)`, computing
 
 ## Mobile App UI (Offline Kotlin + Jetpack Compose)
 
+See [DESIGN.md](DESIGN.md) for the visual identity, Compose tokens, component patterns, and accessibility guidance.
+
 <img src="docs/branding/dermascan-gecko.png" alt="DermaScan’s friendly gecko mascot" width="140" align="right">
 
 The DermaScan logo and gecko mascot bring a friendly identity to the app’s onboarding and analysis experience.
