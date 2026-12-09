@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -283,7 +284,7 @@ fun GradCamViewer(
                                 activeTrackColor = DermaBlue,
                                 inactiveTrackColor = DermaSurfaceSoft,
                             ),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).semantics { contentDescription = "Heatmap opacity" },
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(

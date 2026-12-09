@@ -4,30 +4,42 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -41,6 +53,8 @@ import com.dermascan.app.ui.screens.ResultScreen
 import com.dermascan.app.ui.state.DermaScanViewModel
 import com.dermascan.app.ui.state.DermaTab
 import com.dermascan.app.ui.theme.DermaBackground
+import com.dermascan.app.ui.theme.DermaTextPrimary
+import kotlinx.coroutines.launch
 import java.io.File
 
 @Composable
@@ -48,6 +62,7 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     var pendingCameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     var pendingImageAction by rememberSaveable { mutableStateOf<String?>(null) }
@@ -90,11 +105,11 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
                 pendingCameraUri = uri
                 cameraLauncher.launch(uri)
             } else {
-                Toast.makeText(
-                    context,
-                    "Camera permission is needed to capture skin photos.",
-                    Toast.LENGTH_SHORT,
-                ).show()
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        "Camera permission was denied. Choose an image or enable camera access in Settings.",
+                    )
+                }
             }
         }
 
@@ -125,8 +140,21 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = DermaBackground,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = { DermaNavigation(active = state.activeTab, onSelect = viewModel::selectTab) },
+        snackbarHost = {
+            SnackbarHost(snackbarHostState) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    containerColor = DermaTextPrimary,
+                    contentColor = DermaBackground,
+                    shape = RoundedCornerShape(18.dp),
+                )
+            }
+        },
+        bottomBar = {
+            if (state.activeTab != DermaTab.ANALYSIS) {
+                DermaNavigation(active = state.activeTab, onSelect = viewModel::selectTab)
+            }
+        },
     ) { innerPadding ->
         Crossfade(
             targetState = state.activeTab,
@@ -143,6 +171,7 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
                             onPickGallery = { pendingImageAction = "gallery" },
                             onSelectSample = viewModel::analyzeSample,
                             onOpenModels = { viewModel.selectTab(DermaTab.LAB) },
+                            onOpenResult = { viewModel.selectTab(DermaTab.ANALYSIS) },
                             onOpenAbcdeGuide = { showAbcdeSheet = true },
                             onOpenOnboarding = viewModel::openOnboarding,
                             onOpenDisclaimer = { showDisclaimerSheet = true },
@@ -156,6 +185,7 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
                             onTakePhoto = { pendingImageAction = "camera" },
                             onPickGallery = { pendingImageAction = "gallery" },
                             onTryFirstSample = { viewModel.analyzeSample(0) },
+                            onBack = { viewModel.selectTab(DermaTab.HOME) },
                             onOpenLab = { viewModel.selectTab(DermaTab.LAB) },
                             onOpenDisclaimer = { showDisclaimerSheet = true },
                             onViewModeChange = viewModel::setCamViewMode,
@@ -169,6 +199,7 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
                             contentPadding = innerPadding,
                             onSelectModel = viewModel::selectModel,
                             onRunBenchmark = { viewModel.runBenchmark(runs = 20) },
+                            onCopied = { scope.launch { snackbarHostState.showSnackbar("Benchmark copied to clipboard") } },
                         )
                     }
                 }
@@ -177,24 +208,27 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
     }
 
     if (pendingImageAction != null) {
-        AlertDialog(
-            onDismissRequest = { pendingImageAction = null },
-            title = { Text("Before you choose an image") },
-            text = {
-                Text(
-                    "This research model was trained on dermoscopic images. Ordinary photos may not be suitable, " +
-                        "and results are not a diagnosis. Images are analyzed on this device.",
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    val action = pendingImageAction
-                    pendingImageAction = null
-                    if (action == "camera") launchCamera() else galleryLauncher.launch("image/*")
-                }) { Text("Continue") }
-            },
-            dismissButton = { TextButton(onClick = { pendingImageAction = null }) { Text("Cancel") } },
-        )
+        Dialog(onDismissRequest = { pendingImageAction = null }) {
+            Surface(shape = RoundedCornerShape(28.dp), color = DermaBackground, tonalElevation = 0.dp) {
+                Column(
+                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Text("Before you choose an image", style = MaterialTheme.typography.headlineSmall, color = DermaTextPrimary)
+                    Text(
+                        "This research model was trained on dermoscopic images. Ordinary photos may not be suitable, " +
+                            "and results are not a diagnosis. Images are analyzed on this device.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Button(onClick = {
+                        val action = pendingImageAction
+                        pendingImageAction = null
+                        if (action == "camera") launchCamera() else galleryLauncher.launch("image/*")
+                    }, modifier = Modifier.fillMaxWidth()) { Text("Continue") }
+                    OutlinedButton(onClick = { pendingImageAction = null }, modifier = Modifier.fillMaxWidth()) { Text("Cancel") }
+                }
+            }
+        }
     }
 
     if (showDisclaimerSheet) {

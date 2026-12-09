@@ -49,6 +49,7 @@ fun HomeScreen(
     onPickGallery: () -> Unit,
     onSelectSample: (Int) -> Unit,
     onOpenModels: () -> Unit,
+    onOpenResult: () -> Unit = {},
     onOpenAbcdeGuide: () -> Unit,
     onOpenOnboarding: () -> Unit,
     onOpenDisclaimer: () -> Unit,
@@ -89,6 +90,11 @@ fun HomeScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White,
                     )
+                    Text(
+                        "The model was trained on dermoscopic images; ordinary photos may not be suitable.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White,
+                    )
                     Button(
                         onClick = onTakePhoto,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
@@ -107,6 +113,22 @@ fun HomeScreen(
             }
         }
         item { ResearchDisclaimerPill(onClick = onOpenDisclaimer) }
+        if (state.result != null || state.isAnalyzing) {
+            item {
+                Surface(onClick = onOpenResult, color = DermaGreenSoft, shape = RoundedCornerShape(24.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            if (state.isAnalyzing) "Analysis in progress" else "View last result",
+                            style = MaterialTheme.typography.titleLarge,
+                        )
+                        Text(
+                            if (state.sourceTitle.isNotEmpty()) state.sourceTitle else "Return to your analysis",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+            }
+        }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Try an example", style = MaterialTheme.typography.headlineSmall)

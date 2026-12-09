@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CameraAlt
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.PhotoLibrary
@@ -36,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +51,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dermascan.app.R
-import com.dermascan.app.ui.components.ConfidenceRing
 import com.dermascan.app.ui.components.DermaCard
 import com.dermascan.app.ui.components.DermaMascot
 import com.dermascan.app.ui.components.GradCamViewer
@@ -62,10 +61,8 @@ import com.dermascan.app.ui.theme.DermaBackground
 import com.dermascan.app.ui.theme.DermaBlue
 import com.dermascan.app.ui.theme.DermaBlueSoft
 import com.dermascan.app.ui.theme.DermaBorder
-import com.dermascan.app.ui.theme.DermaCoral
 import com.dermascan.app.ui.theme.DermaCoralDark
 import com.dermascan.app.ui.theme.DermaCoralSoft
-import com.dermascan.app.ui.theme.DermaGreen
 import com.dermascan.app.ui.theme.DermaGreenDark
 import com.dermascan.app.ui.theme.DermaGreenSoft
 import com.dermascan.app.ui.theme.DermaSurfaceSoft
@@ -80,6 +77,7 @@ fun ResultScreen(
     onTakePhoto: () -> Unit,
     onPickGallery: () -> Unit,
     onTryFirstSample: () -> Unit,
+    onBack: () -> Unit = {},
     onOpenLab: () -> Unit,
     onOpenDisclaimer: () -> Unit,
     onViewModeChange: (CamViewMode) -> Unit,
@@ -102,6 +100,8 @@ fun ResultScreen(
             ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        item { TextButton(onClick = onBack) { Text("Back to home") } }
+
         // Screen Title
         item {
             Row(
@@ -146,8 +146,16 @@ fun ResultScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
+                        state.currentBitmap?.let { bitmap ->
+                            Image(
+                                bitmap = bitmap.asImageBitmap(),
+                                contentDescription = "Selected image",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(16.dp)),
+                            )
+                        }
                         Text(
-                            text = "Analyzing skin spot on-device...",
+                            text = "Analyzing image on your device...",
                             style = MaterialTheme.typography.titleSmall,
                             color = DermaTextPrimary,
                         )
@@ -242,7 +250,7 @@ fun ResultScreen(
             val isMalignant = res.predictedLabel.equals("Malignant", ignoreCase = true)
             val statusBg = if (isMalignant) DermaCoralSoft else DermaGreenSoft
             val statusFg = if (isMalignant) DermaCoralDark else DermaGreenDark
-            val statusIcon = if (isMalignant) Icons.Outlined.WarningAmber else Icons.Outlined.CheckCircle
+            val statusIcon = Icons.Outlined.WarningAmber
             val statusHeadline = if (isMalignant) "Model output: malignant" else "Model output: benign"
             val guidanceText =
                 if (isMalignant) {
@@ -253,24 +261,7 @@ fun ResultScreen(
                         "concern or change, consult a qualified clinician."
                 }
 
-            item {
-                DermaCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Image analyzed", style = MaterialTheme.typography.titleMedium, color = DermaTextPrimary)
-                        Image(
-                            bitmap = res.roiBitmap.asImageBitmap(),
-                            contentDescription = "Image crop analyzed by the model",
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(16.dp)).background(DermaSurfaceSoft),
-                        )
-                        Text(
-                            "The model analyzes a cropped and resized image.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = DermaTextSecondary,
-                        )
-                    }
-                }
-            }
+            item { AnalyzedImageCard(res) }
 
             // 1. Screening Summary Card with Confidence Ring
             item {
@@ -292,7 +283,7 @@ fun ResultScreen(
                                 Icon(
                                     imageVector = statusIcon,
                                     contentDescription = null,
-                                    tint = if (isMalignant) DermaCoral else DermaGreen,
+                                    tint = statusFg,
                                     modifier = Modifier.size(18.dp),
                                 )
                                 Text(
@@ -304,9 +295,10 @@ fun ResultScreen(
                             }
                         }
 
-                        ConfidenceRing(
-                            pMalignant = res.pMalignant,
-                            isMalignant = isMalignant,
+                        Text(
+                            text = "Model score for malignant class: ${String.format(Locale.US, "%.1f%%", res.pMalignant * 100f)}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = DermaTextSecondary,
                         )
 
                         Surface(
@@ -327,13 +319,21 @@ fun ResultScreen(
 
             // 2. Interactive Grad-CAM XAI Viewer
             item {
-                GradCamViewer(
-                    result = res,
-                    viewMode = state.camViewMode,
-                    overlayAlpha = state.overlayAlpha,
-                    onViewModeChange = onViewModeChange,
-                    onAlphaChange = onAlphaChange,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Where the model focused", style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        "Highlighted areas show model attention; they do not prove what the lesion is.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = DermaTextSecondary,
+                    )
+                    GradCamViewer(
+                        result = res,
+                        viewMode = state.camViewMode,
+                        overlayAlpha = state.overlayAlpha,
+                        onViewModeChange = onViewModeChange,
+                        onAlphaChange = onAlphaChange,
+                    )
+                }
             }
 
             // 3. Quick Actions Row
@@ -471,5 +471,25 @@ private fun TechMetricRow(
             color = DermaTextPrimary,
             fontWeight = FontWeight.SemiBold,
         )
+    }
+}
+
+@Composable
+private fun AnalyzedImageCard(res: com.dermascan.app.ml.InferenceResult) {
+    DermaCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Image analyzed", style = MaterialTheme.typography.titleMedium, color = DermaTextPrimary)
+            Image(
+                bitmap = res.roiBitmap.asImageBitmap(),
+                contentDescription = "Image crop analyzed by the model",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(16.dp)).background(DermaSurfaceSoft),
+            )
+            Text(
+                "The model analyzes a cropped and resized image.",
+                style = MaterialTheme.typography.bodySmall,
+                color = DermaTextSecondary,
+            )
+        }
     }
 }

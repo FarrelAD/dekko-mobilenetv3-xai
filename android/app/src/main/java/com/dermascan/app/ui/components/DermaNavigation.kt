@@ -46,7 +46,7 @@ fun DermaNavigation(
     ) {
         Surface(shape = RoundedCornerShape(28.dp), color = DermaTextPrimary, modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth()) {
             Row(Modifier.selectableGroup().padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                DermaTab.entries.forEach { tab ->
+                listOf(DermaTab.HOME, DermaTab.LAB).forEach { tab ->
                     val selected = tab == active
                     val icon =
                         when (tab) {
