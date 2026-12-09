@@ -1,9 +1,11 @@
 package com.dermascan.app.ui.components
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,8 +29,13 @@ fun DermaWordmark(
     Row(
         modifier = modifier.clearAndSetSemantics { contentDescription = "DermaScan XAI" },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
+        Image(
+            painter = painterResource(R.drawable.ic_brand_mark),
+            contentDescription = null,
+            modifier = Modifier.size(36.dp).background(DermaBlue, RoundedCornerShape(10.dp)),
+        )
         Text(
             text = "Derma",
             style = MaterialTheme.typography.titleLarge,
@@ -39,7 +46,7 @@ fun DermaWordmark(
             text = "Scan",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Black,
-            color = if (onBlue) Color(0xFFA7F3D0) else DermaBlue,
+            color = if (onBlue) Color(0xFFBCE9D1) else DermaBlue,
         )
         Text(
             text = "XAI",
