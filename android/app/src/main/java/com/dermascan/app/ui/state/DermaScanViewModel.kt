@@ -26,8 +26,8 @@ import kotlinx.coroutines.withContext
 
 enum class DermaTab(val label: String) {
     HOME("Home"),
-    ANALYSIS("Analysis"),
-    LAB("Lab"),
+    ANALYSIS("Result"),
+    LAB("Research"),
 }
 
 enum class CamViewMode(val label: String) {
@@ -55,6 +55,7 @@ data class DermaScanUiState(
 )
 
 class DermaScanViewModel(application: Application) : AndroidViewModel(application) {
+    private var analysisGeneration = 0
     private val engine = DermaScanEngine(application.applicationContext)
     private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
@@ -121,7 +122,19 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun analyzeSample(index: Int) {
         val sample = BUNDLED_SAMPLES.getOrNull(index) ?: return
+        val generation = ++analysisGeneration
         val cachedBmp = _uiState.value.sampleThumbnails.getOrNull(index)
+        _uiState.update {
+            it.copy(
+                result = null,
+                currentBitmap = null,
+                sourceTitle = "",
+                sourceGroundTruth = null,
+                errorMessage = null,
+                isAnalyzing = true,
+                activeTab = DermaTab.ANALYSIS,
+            )
+        }
         viewModelScope.launch {
             val bmp =
                 cachedBmp ?: withContext(Dispatchers.IO) {
@@ -131,8 +144,9 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
                         }
                     }.getOrNull()
                 }
+            if (generation != analysisGeneration) return@launch
             if (bmp == null) {
-                _uiState.update { it.copy(errorMessage = "Could not load sample image.") }
+                _uiState.update { it.copy(isAnalyzing = false, errorMessage = "Could not load sample image.") }
                 return@launch
             }
             _uiState.update {
@@ -153,11 +167,24 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
         uri: Uri,
         sourceLabel: String,
     ) {
+        val generation = ++analysisGeneration
+        _uiState.update {
+            it.copy(
+                result = null,
+                currentBitmap = null,
+                sourceTitle = "",
+                sourceGroundTruth = null,
+                errorMessage = null,
+                isAnalyzing = true,
+                activeTab = DermaTab.ANALYSIS,
+            )
+        }
         viewModelScope.launch {
             val context = getApplication<Application>().applicationContext
             val bmp = withContext(Dispatchers.IO) { decodeUriBitmap(context, uri) }
+            if (generation != analysisGeneration) return@launch
             if (bmp == null) {
-                _uiState.update { it.copy(errorMessage = "Could not decode the selected image.") }
+                _uiState.update { it.copy(isAnalyzing = false, errorMessage = "Could not decode the selected image.") }
                 return@launch
             }
             _uiState.update {
@@ -179,10 +206,13 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
         model: DermaModel,
         switchToAnalysis: Boolean,
     ) {
+        val generation = ++analysisGeneration
+        _uiState.update { it.copy(isAnalyzing = true, result = null, errorMessage = null) }
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
                     isAnalyzing = true,
+                    result = null,
                     errorMessage = null,
                     activeTab = if (switchToAnalysis) DermaTab.ANALYSIS else it.activeTab,
                 )
@@ -207,17 +237,19 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
                             runCatching { trace?.stop() }
                         }
                     }
-                _uiState.update { it.copy(result = res, isAnalyzing = false) }
+                if (generation == analysisGeneration) _uiState.update { it.copy(result = res, isAnalyzing = false) }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (
                 @Suppress("TooGenericExceptionCaught") e: Exception,
             ) {
-                _uiState.update {
-                    it.copy(
-                        isAnalyzing = false,
-                        errorMessage = e.message ?: "On-device analysis failed.",
-                    )
+                if (generation == analysisGeneration) {
+                    _uiState.update {
+                        it.copy(
+                            isAnalyzing = false,
+                            errorMessage = e.message ?: "On-device analysis failed.",
+                        )
+                    }
                 }
             }
         }

@@ -3,15 +3,15 @@ package com.dermascan.app.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Core Brand & Canvas Tokens (Airy consumer-health palette)
-val DermaBackground = Color(0xFFF5F8FD)
+val DermaBackground = Color(0xFFFFF9F0)
 val DermaSurface = Color(0xFFFFFFFF)
-val DermaSurfaceSoft = Color(0xFFEEF3FA)
-val DermaBorder = Color(0xFFE2EBF6)
+val DermaSurfaceSoft = Color(0xFFF1F0E9)
+val DermaBorder = Color(0xFFE3E5DC)
 
-val DermaBlue = Color(0xFF2563EB)
-val DermaBlueLight = Color(0xFF3B82F6)
-val DermaBlueSoft = Color(0xFFDBEAFE)
-val DermaBlueDeep = Color(0xFF1D4ED8)
+val DermaBlue = Color(0xFF28628F)
+val DermaBlueLight = Color(0xFF407DAB)
+val DermaBlueSoft = Color(0xFFDCECF2)
+val DermaBlueDeep = Color(0xFF174767)
 
 // Semantic Health & XAI Tokens
 val DermaGreen = Color(0xFF059669)
@@ -27,7 +27,7 @@ val DermaIndigoSoft = Color(0xFFEDE9FE)
 val DermaIndigoDark = Color(0xFF5B21B6)
 
 val DermaMint = Color(0xFF10B981)
-val DermaMintSoft = Color(0xFFD1FAE5)
+val DermaMintSoft = Color(0xFFBCE9D1)
 
 val DermaAmber = Color(0xFFD97706)
 val DermaAmberSoft = Color(0xFFFEF3C7)

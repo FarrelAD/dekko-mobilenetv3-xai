@@ -3,30 +3,17 @@ package com.dermascan.app.ui
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Analytics
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Science
-import androidx.compose.material.icons.outlined.Analytics
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Science
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.dermascan.app.ml.BUNDLED_SAMPLES
 import com.dermascan.app.ml.BenchmarkSummary
 import com.dermascan.app.ml.CamRenderer
 import com.dermascan.app.ml.DermaModel
 import com.dermascan.app.ml.InferenceResult
+import com.dermascan.app.ui.components.DermaNavigation
 import com.dermascan.app.ui.screens.HomeScreen
 import com.dermascan.app.ui.screens.OnboardingScreen
 import com.dermascan.app.ui.screens.ResearchLabScreen
@@ -35,11 +22,7 @@ import com.dermascan.app.ui.state.CamViewMode
 import com.dermascan.app.ui.state.DermaScanUiState
 import com.dermascan.app.ui.state.DermaTab
 import com.dermascan.app.ui.theme.DermaBackground
-import com.dermascan.app.ui.theme.DermaBlue
-import com.dermascan.app.ui.theme.DermaBlueSoft
 import com.dermascan.app.ui.theme.DermaScanTheme
-import com.dermascan.app.ui.theme.DermaSurface
-import com.dermascan.app.ui.theme.DermaTextSecondary
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.RoborazziTaskType
@@ -53,7 +36,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * Headless screenshot exporter for README documentation.
+ * Headless screenshot exporter for visual review.
  * Run: `.\gradlew.bat testDebugUnitTest -Droborazzi.test.record=true` inside `android/`.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -66,8 +49,8 @@ class ScreenExportTest {
     private val recordOptions = RoborazziOptions(taskType = RoborazziTaskType.Record)
 
     private val outputDir: File by lazy {
-        // Gradle runs unit tests with working directory at `android/app`
-        val dir = File("../../docs/images").canonicalFile
+        // Keep generated screenshots in the build directory.
+        val dir = File("build/screen-exports").canonicalFile
         dir.mkdirs()
         dir
     }
@@ -119,36 +102,7 @@ class ScreenExportTest {
         DermaScanTheme {
             Scaffold(
                 containerColor = DermaBackground,
-                bottomBar = {
-                    NavigationBar(
-                        containerColor = DermaSurface,
-                        tonalElevation = 2.dp,
-                    ) {
-                        DermaTab.entries.forEach { tab ->
-                            val selected = tab == activeTab
-                            val icon =
-                                when (tab) {
-                                    DermaTab.HOME -> if (selected) Icons.Filled.Home else Icons.Outlined.Home
-                                    DermaTab.ANALYSIS -> if (selected) Icons.Filled.Analytics else Icons.Outlined.Analytics
-                                    DermaTab.LAB -> if (selected) Icons.Filled.Science else Icons.Outlined.Science
-                                }
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = {},
-                                icon = { Icon(imageVector = icon, contentDescription = tab.label) },
-                                label = { Text(tab.label, style = MaterialTheme.typography.labelSmall) },
-                                colors =
-                                    NavigationBarItemDefaults.colors(
-                                        selectedIconColor = DermaBlue,
-                                        selectedTextColor = DermaBlue,
-                                        indicatorColor = DermaBlueSoft,
-                                        unselectedIconColor = DermaTextSecondary,
-                                        unselectedTextColor = DermaTextSecondary,
-                                    ),
-                            )
-                        }
-                    }
-                },
+                bottomBar = { DermaNavigation(active = activeTab, onSelect = {}) },
                 content = content,
             )
         }

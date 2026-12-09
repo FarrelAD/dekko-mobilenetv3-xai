@@ -35,9 +35,21 @@ The DermaScan logo and gecko mascot bring a friendly identity to the app’s onb
 
 The Android app performs inference offline via **ONNX Runtime Mobile** with a friendly, non-technical screening flow, interactive Grad-CAM heatmaps, and a dedicated Research Lab for model comparison and on-device benchmarking:
 
-| Welcome Walkthrough | Home & Quick Demo Cases | Screening Analysis & Grad-CAM | AI Research Lab |
+| Welcome | Home and examples | Model result | Research tools |
 | :---: | :---: | :---: | :---: |
 | ![Onboarding](docs/images/ui-onboarding.png) | ![Home](docs/images/ui-home.png) | ![Analysis](docs/images/ui-analysis.png) | ![Research Lab](docs/images/ui-lab.png) |
+
+Screenshots show the initial viewport using example data. The result and heatmap are simulated for illustration; the research screen may display the rendering environment’s device details.
+
+### Export Android screen images without an emulator
+
+From `android/`, run the Compose screenshot exporter on the JVM:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest --tests "com.dermascan.app.ui.ScreenExportTest" --rerun-tasks
+```
+
+The PNGs are written to `android/app/build/screen-exports/`. Robolectric renders a Pixel 7-sized viewport using example data; the result image uses a simulated model output and focus map. These images show the initial visible viewport, not the full scrollable screen. The build folder may be cleared by Gradle, so copy any images you want to keep elsewhere. The first run may need to download Gradle and dependencies.
 
 ---
 

@@ -75,7 +75,7 @@ fun ConfidenceRing(
                 Modifier
                     .size(188.dp)
                     .semantics {
-                        contentDescription = "AI confidence $pctText, ${if (isMalignant) "Elevated Concern" else "Likely Benign"}"
+                        contentDescription = "Model score $pctText, ${if (isMalignant) "malignant" else "benign"} test class"
                     },
         ) {
             Canvas(modifier = Modifier.size(172.dp)) {
@@ -123,7 +123,7 @@ fun ConfidenceRing(
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = "AI Confidence",
+                    text = "Model score",
                     style = MaterialTheme.typography.labelSmall,
                     color = DermaTextSecondary,
                 )
@@ -135,7 +135,7 @@ fun ConfidenceRing(
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = if (isMalignant) "Elevated Risk" else "Low Concern",
+                    text = if (isMalignant) "Malignant class" else "Benign class",
                     style = MaterialTheme.typography.labelMedium,
                     color = if (isMalignant) DermaCoralDark else DermaGreenDark,
                 )

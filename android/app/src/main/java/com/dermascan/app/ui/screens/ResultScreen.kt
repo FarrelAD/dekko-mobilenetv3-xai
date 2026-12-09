@@ -1,6 +1,7 @@
 package com.dermascan.app.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,9 +44,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.dermascan.app.R
 import com.dermascan.app.ui.components.ConfidenceRing
 import com.dermascan.app.ui.components.DermaCard
 import com.dermascan.app.ui.components.DermaMascot
@@ -82,6 +87,7 @@ fun ResultScreen(
 ) {
     var showTechDetails by rememberSaveable { mutableStateOf(false) }
 
+    val gutter = maxOf(18, (LocalConfiguration.current.screenWidthDp - 720) / 2).dp
     LazyColumn(
         modifier =
             Modifier
@@ -89,8 +95,8 @@ fun ResultScreen(
                 .background(DermaBackground),
         contentPadding =
             PaddingValues(
-                start = 18.dp,
-                end = 18.dp,
+                start = gutter,
+                end = gutter,
                 top = contentPadding.calculateTopPadding() + 14.dp,
                 bottom = contentPadding.calculateBottomPadding() + 24.dp,
             ),
@@ -105,7 +111,7 @@ fun ResultScreen(
             ) {
                 Column {
                     Text(
-                        text = "Screening Analysis",
+                        text = "Your result",
                         style = MaterialTheme.typography.headlineMedium,
                         color = DermaTextPrimary,
                     )
@@ -172,7 +178,7 @@ fun ResultScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
-                        DermaMascot(modifier = Modifier.size(100.dp))
+                        DermaMascot(modifier = Modifier.size(100.dp), pose = R.drawable.dermascan_curious)
                         Text(
                             text = "No Skin Spot Scanned Yet",
                             style = MaterialTheme.typography.titleLarge,
@@ -232,20 +238,39 @@ fun ResultScreen(
                     }
                 }
             }
-        } else if (res != null) {
+        } else if (res != null && !state.isAnalyzing) {
             val isMalignant = res.predictedLabel.equals("Malignant", ignoreCase = true)
             val statusBg = if (isMalignant) DermaCoralSoft else DermaGreenSoft
             val statusFg = if (isMalignant) DermaCoralDark else DermaGreenDark
             val statusIcon = if (isMalignant) Icons.Outlined.WarningAmber else Icons.Outlined.CheckCircle
-            val statusHeadline = if (isMalignant) "Needs Specialist Review" else "Likely Benign"
+            val statusHeadline = if (isMalignant) "Model output: malignant" else "Model output: benign"
             val guidanceText =
                 if (isMalignant) {
-                    "The AI noticed visual patterns often associated with higher-risk lesions. Because this is a " +
-                        "research screening tool, please have a qualified dermatologist examine the spot."
+                    "This is a model output, not a diagnosis or a personal risk estimate. This " +
+                        "research prototype cannot determine whether a lesion is cancerous. Consult a qualified clinician about concerns."
                 } else {
-                    "The AI found low signs of malignancy in this image. Continue monitoring for any ABCDE " +
-                        "changes over time, and consult a doctor if anything looks unusual."
+                    "This model output cannot rule out cancer and is not a diagnosis or personal risk estimate. For any " +
+                        "concern or change, consult a qualified clinician."
                 }
+
+            item {
+                DermaCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Image analyzed", style = MaterialTheme.typography.titleMedium, color = DermaTextPrimary)
+                        Image(
+                            bitmap = res.roiBitmap.asImageBitmap(),
+                            contentDescription = "Image crop analyzed by the model",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(16.dp)).background(DermaSurfaceSoft),
+                        )
+                        Text(
+                            "The model analyzes a cropped and resized image.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = DermaTextSecondary,
+                        )
+                    }
+                }
+            }
 
             // 1. Screening Summary Card with Confidence Ring
             item {

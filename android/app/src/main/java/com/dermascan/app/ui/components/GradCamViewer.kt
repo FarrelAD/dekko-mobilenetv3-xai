@@ -255,7 +255,7 @@ fun GradCamViewer(
                     )
                 }
                 Text(
-                    text = "Warmer red and yellow areas highlight the exact textures or borders that influenced the AI's assessment most.",
+                    text = "Warmer colors indicate areas that influenced the model output. This map does not establish a diagnosis.",
                     style = MaterialTheme.typography.bodySmall,
                     color = DermaTextSecondary,
                 )
