@@ -126,7 +126,11 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
         modifier = Modifier.fillMaxSize(),
         containerColor = DermaBackground,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = { DermaNavigation(active = state.activeTab, onSelect = viewModel::selectTab) },
+        bottomBar = {
+            if (state.activeTab != DermaTab.ANALYSIS) {
+                DermaNavigation(active = state.activeTab, onSelect = viewModel::selectTab)
+            }
+        },
     ) { innerPadding ->
         Crossfade(
             targetState = state.activeTab,
@@ -143,6 +147,7 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
                             onPickGallery = { pendingImageAction = "gallery" },
                             onSelectSample = viewModel::analyzeSample,
                             onOpenModels = { viewModel.selectTab(DermaTab.LAB) },
+                            onOpenResult = { viewModel.selectTab(DermaTab.ANALYSIS) },
                             onOpenAbcdeGuide = { showAbcdeSheet = true },
                             onOpenOnboarding = viewModel::openOnboarding,
                             onOpenDisclaimer = { showDisclaimerSheet = true },
@@ -156,6 +161,7 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
                             onTakePhoto = { pendingImageAction = "camera" },
                             onPickGallery = { pendingImageAction = "gallery" },
                             onTryFirstSample = { viewModel.analyzeSample(0) },
+                            onBack = { viewModel.selectTab(DermaTab.HOME) },
                             onOpenLab = { viewModel.selectTab(DermaTab.LAB) },
                             onOpenDisclaimer = { showDisclaimerSheet = true },
                             onViewModeChange = viewModel::setCamViewMode,

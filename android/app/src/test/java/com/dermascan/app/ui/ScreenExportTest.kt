@@ -102,7 +102,11 @@ class ScreenExportTest {
         DermaScanTheme {
             Scaffold(
                 containerColor = DermaBackground,
-                bottomBar = { DermaNavigation(active = activeTab, onSelect = {}) },
+                bottomBar = {
+                    if (activeTab != DermaTab.ANALYSIS) {
+                        DermaNavigation(active = activeTab, onSelect = {})
+                    }
+                },
                 content = content,
             )
         }
@@ -188,8 +192,6 @@ class ScreenExportTest {
                 )
             }
         }
-        // Advance animation clock so ConfidenceRing reaches its full sweep
-        composeRule.mainClock.advanceTimeBy(900)
         composeRule.waitForIdle()
         composeRule.onRoot().captureRoboImage(
             filePath = File(outputDir, "ui-analysis.png").path,

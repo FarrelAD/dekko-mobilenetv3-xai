@@ -35,7 +35,7 @@ See [DESIGN.md](DESIGN.md) for the visual identity, Compose tokens, component pa
 
 The DermaScan logo and gecko mascot bring a friendly identity to the app’s onboarding and analysis experience.
 
-The Android app performs inference offline via **ONNX Runtime Mobile** with a friendly, non-technical screening flow, interactive Grad-CAM heatmaps, and a dedicated Research Lab for model comparison and on-device benchmarking:
+The Android app performs inference offline via **ONNX Runtime Mobile** with a focused analysis workspace, interactive Grad-CAM heatmaps, and a dedicated Research Lab for model comparison and on-device benchmarking. Choose an image or a research example on Home to start analysis; return to Home to reopen the latest result during the current session:
 
 | Welcome | Home and examples | Model result | Research tools |
 | :---: | :---: | :---: | :---: |
