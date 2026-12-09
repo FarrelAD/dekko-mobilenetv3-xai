@@ -126,6 +126,13 @@
       "source": "firebase/agent-skills",
       "sourceType": "github"
     },
+    "firestore-rules-creation": {
+      "commit": "c95b90106b8264b009bc7011eb5a407bd99c8d77",
+      "computedHash": "5b6d63d084b12516e84059620db56e1ccc0757c942e088927cc230fbe462d35c",
+      "skillPath": "skills/firestore-rules-creation/SKILL.md",
+      "source": "firebase/agent-skills",
+      "sourceType": "github"
+    },
     "gcloud": {
       "commit": "7ed844c6ea4113a9a845657bf83078254a5de22f",
       "computedHash": "cc1b0f8fa627260076efbb31a830df8796bab3921cb24734d8960782aa3e7ead",
