@@ -51,9 +51,12 @@ fun DermaWordmark(
 }
 
 @Composable
-fun DermaMascot(modifier: Modifier = Modifier) {
+fun DermaMascot(
+    modifier: Modifier = Modifier,
+    pose: Int = R.drawable.dermascan_gecko,
+) {
     Image(
-        painter = painterResource(R.drawable.dermascan_gecko),
+        painter = painterResource(pose),
         contentDescription = null,
         modifier = modifier.size(80.dp),
     )

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
@@ -100,6 +102,7 @@ fun ResearchLabScreen(
     }
     var selectedMetric by rememberSaveable { mutableStateOf(ComparisonMetric.SENSITIVITY) }
 
+    val gutter = maxOf(18, (LocalConfiguration.current.screenWidthDp - 720) / 2).dp
     LazyColumn(
         modifier =
             Modifier
@@ -107,8 +110,8 @@ fun ResearchLabScreen(
                 .background(DermaBackground),
         contentPadding =
             PaddingValues(
-                start = 18.dp,
-                end = 18.dp,
+                start = gutter,
+                end = gutter,
                 top = contentPadding.calculateTopPadding() + 14.dp,
                 bottom = contentPadding.calculateBottomPadding() + 24.dp,
             ),
@@ -118,51 +121,15 @@ fun ResearchLabScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "AI Research Lab",
+                    text = "Research tools",
                     style = MaterialTheme.typography.headlineMedium,
                     color = DermaTextPrimary,
                 )
                 Text(
-                    text = "Compare MobileNet architectures & on-device speed",
+                    text = "Choose a model, compare research metrics, and measure performance on this device.",
                     style = MaterialTheme.typography.bodySmall,
                     color = DermaTextSecondary,
                 )
-            }
-        }
-
-        item {
-            DermaCard(modifier = Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("App health reporting", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "Share performance timings and crash reports to help improve the app. " +
-                            "Images, predictions and heatmaps are not included. Crash reports may contain device and diagnostic data. " +
-                            "After turning this off, restart the app to stop crash reporting.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Text(
-                        "Benchmark uploads include timing samples, device and app details. No images or predictions are sent. " +
-                            "Disabling pauses pending uploads; an upload already in progress may complete.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Upload benchmark results", modifier = Modifier.weight(1f))
-                        Switch(checked = benchmarkUploadEnabled, onCheckedChange = { enabled ->
-                            benchmarkUploadEnabled = enabled
-                            BenchmarkUpload.setEnabled(context, enabled)
-                        })
-                    }
-                    Text("Pending benchmark uploads: $pendingBenchmarks", style = MaterialTheme.typography.bodySmall)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Allow app health reporting", modifier = Modifier.weight(1f))
-                        Switch(checked = healthEnabled, onCheckedChange = { enabled ->
-                            healthEnabled = enabled
-                            telemetryPrefs.edit().putBoolean("health_enabled", enabled).apply()
-                            FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(enabled)
-                            FirebasePerformance.getInstance().isPerformanceCollectionEnabled = enabled
-                        })
-                    }
-                }
             }
         }
 
@@ -186,7 +153,7 @@ fun ResearchLabScreen(
                         val (tag, tagBg, tagFg) =
                             when (model) {
                                 DermaModel.MOBILENET_V3_SMALL -> Triple("Fastest", DermaGreenSoft, DermaGreenDark)
-                                DermaModel.MOBILENET_V3_LARGE -> Triple("Most Accurate", DermaIndigoSoft, DermaIndigoDark)
+                                DermaModel.MOBILENET_V3_LARGE -> Triple("Higher sensitivity", DermaIndigoSoft, DermaIndigoDark)
                                 DermaModel.MOBILENET_V2 -> Triple("Baseline", DermaSkySoft, DermaSky)
                             }
 
@@ -266,9 +233,16 @@ fun ResearchLabScreen(
             DermaCard(modifier = Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text(
-                        text = "Model Comparison",
+                        text = "Model comparison",
                         style = MaterialTheme.typography.titleMedium,
                         color = DermaTextPrimary,
+                    )
+
+                    Text(
+                        "Sensitivity and AUC are measured on the held-out research dataset; " +
+                            "they do not describe performance on every image.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = DermaTextSecondary,
                     )
 
                     // Metric filter pills
@@ -458,12 +432,48 @@ fun ResearchLabScreen(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .height(46.dp),
+                                    .heightIn(min = 48.dp),
                         ) {
                             Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(8.dp))
                             Text("Copy Benchmark JSON")
                         }
+                    }
+                }
+            }
+        }
+        // Optional data sharing settings
+        item {
+            DermaCard(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("App health reporting", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Share performance timings and crash reports to help improve the app. " +
+                            "Images, predictions and heatmaps are not included. Crash reports may contain device and diagnostic data. " +
+                            "After turning this off, restart the app to stop crash reporting.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        "Benchmark uploads include timing samples, device and app details. No images or predictions are sent. " +
+                            "Disabling pauses pending uploads; an upload already in progress may complete.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Upload benchmark results", modifier = Modifier.weight(1f))
+                        Switch(checked = benchmarkUploadEnabled, onCheckedChange = { enabled ->
+                            benchmarkUploadEnabled = enabled
+                            BenchmarkUpload.setEnabled(context, enabled)
+                        })
+                    }
+                    Text("Pending benchmark uploads: $pendingBenchmarks", style = MaterialTheme.typography.bodySmall)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Allow app health reporting", modifier = Modifier.weight(1f))
+                        Switch(checked = healthEnabled, onCheckedChange = { enabled ->
+                            healthEnabled = enabled
+                            telemetryPrefs.edit().putBoolean("health_enabled", enabled).apply()
+                            FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(enabled)
+                            FirebasePerformance.getInstance().isPerformanceCollectionEnabled = enabled
+                        })
                     }
                 }
             }

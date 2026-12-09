@@ -340,7 +340,7 @@ fun ResearchDisclaimerSheet(onDismiss: () -> Unit) {
                 text =
                     "• It is designed for educational demonstrations and computer-vision research.\n" +
                         "• It is NOT a certified medical device and cannot replace a licensed dermatologist.\n" +
-                        "• All images stay 100% offline on your phone — nothing is uploaded to the cloud.",
+                        "• Image analysis runs on your phone. Optional benchmark and app health reporting can send diagnostic data.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = DermaTextSecondary,
             )
