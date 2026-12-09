@@ -31,10 +31,13 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,6 +51,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dermascan.app.ml.DermaModel
+import com.dermascan.app.telemetry.BenchmarkUpload
 import com.dermascan.app.ui.components.DermaCard
 import com.dermascan.app.ui.components.PastelComparisonBar
 import com.dermascan.app.ui.state.DermaScanUiState
@@ -64,6 +68,9 @@ import com.dermascan.app.ui.theme.DermaSkySoft
 import com.dermascan.app.ui.theme.DermaSurfaceSoft
 import com.dermascan.app.ui.theme.DermaTextPrimary
 import com.dermascan.app.ui.theme.DermaTextSecondary
+import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.google.firebase.perf.FirebasePerformance
+import kotlinx.coroutines.delay
 import java.util.Locale
 
 private enum class ComparisonMetric(val label: String) {
@@ -81,6 +88,16 @@ fun ResearchLabScreen(
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
+    val telemetryPrefs = remember { context.getSharedPreferences("telemetry", android.content.Context.MODE_PRIVATE) }
+    var benchmarkUploadEnabled by remember { mutableStateOf(BenchmarkUpload.enabled(context)) }
+    var healthEnabled by remember { mutableStateOf(telemetryPrefs.getBoolean("health_enabled", false)) }
+    var pendingBenchmarks by remember { mutableStateOf(BenchmarkUpload.pendingCount(context)) }
+    LaunchedEffect(benchmarkUploadEnabled, state.benchmark) {
+        while (true) {
+            pendingBenchmarks = BenchmarkUpload.pendingCount(context)
+            delay(5000)
+        }
+    }
     var selectedMetric by rememberSaveable { mutableStateOf(ComparisonMetric.SENSITIVITY) }
 
     LazyColumn(
@@ -110,6 +127,42 @@ fun ResearchLabScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = DermaTextSecondary,
                 )
+            }
+        }
+
+        item {
+            DermaCard(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("App health reporting", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Share performance timings and crash reports to help improve the app. " +
+                            "Images, predictions and heatmaps are not included. Crash reports may contain device and diagnostic data. " +
+                            "After turning this off, restart the app to stop crash reporting.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        "Benchmark uploads include timing samples, device and app details. No images or predictions are sent. " +
+                            "Disabling pauses pending uploads; an upload already in progress may complete.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Upload benchmark results", modifier = Modifier.weight(1f))
+                        Switch(checked = benchmarkUploadEnabled, onCheckedChange = { enabled ->
+                            benchmarkUploadEnabled = enabled
+                            BenchmarkUpload.setEnabled(context, enabled)
+                        })
+                    }
+                    Text("Pending benchmark uploads: $pendingBenchmarks", style = MaterialTheme.typography.bodySmall)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Allow app health reporting", modifier = Modifier.weight(1f))
+                        Switch(checked = healthEnabled, onCheckedChange = { enabled ->
+                            healthEnabled = enabled
+                            telemetryPrefs.edit().putBoolean("health_enabled", enabled).apply()
+                            FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(enabled)
+                            FirebasePerformance.getInstance().isPerformanceCollectionEnabled = enabled
+                        })
+                    }
+                }
             }
         }
 
@@ -368,8 +421,8 @@ fun ResearchLabScreen(
                                     modifier = Modifier.weight(1f),
                                 )
                                 BenchmarkStatTile(
-                                    label = "Throughput",
-                                    value = String.format(Locale.US, "%.1f FPS", bm.fps),
+                                    label = "Estimated runs/s",
+                                    value = String.format(Locale.US, "%.1f /s", bm.fps),
                                     accentBg = DermaGreenSoft.copy(alpha = 0.7f),
                                     accentFg = DermaGreenDark,
                                     modifier = Modifier.weight(1f),
