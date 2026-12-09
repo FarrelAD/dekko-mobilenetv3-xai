@@ -22,8 +22,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MedicalServices
@@ -50,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dermascan.app.ui.theme.DermaAmberDark
 import com.dermascan.app.ui.theme.DermaAmberSoft
+import com.dermascan.app.ui.theme.DermaBackground
 import com.dermascan.app.ui.theme.DermaBlue
 import com.dermascan.app.ui.theme.DermaBorder
 import com.dermascan.app.ui.theme.DermaCoralDark
@@ -295,12 +298,15 @@ fun ResearchDisclaimerPill(
 fun ResearchDisclaimerSheet(onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = DermaSurface,
+        containerColor = DermaBackground,
+        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+        scrimColor = DermaTextPrimary.copy(alpha = 0.55f),
     ) {
         Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp, vertical = 8.dp)
                     .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -375,12 +381,15 @@ fun AbcdeGuideSheet(onDismiss: () -> Unit) {
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = DermaSurface,
+        containerColor = DermaBackground,
+        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+        scrimColor = DermaTextPrimary.copy(alpha = 0.55f),
     ) {
         Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp, vertical = 8.dp)
                     .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

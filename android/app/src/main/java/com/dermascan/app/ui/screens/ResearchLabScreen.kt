@@ -1,7 +1,6 @@
 package com.dermascan.app.ui.screens
 
 import android.os.Build
-import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -87,6 +87,7 @@ fun ResearchLabScreen(
     contentPadding: PaddingValues,
     onSelectModel: (DermaModel) -> Unit,
     onRunBenchmark: () -> Unit,
+    onCopied: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -426,7 +427,7 @@ fun ResearchLabScreen(
                         OutlinedButton(
                             onClick = {
                                 clipboard.setText(AnnotatedString(bm.toJson()))
-                                Toast.makeText(context, "Benchmark JSON copied to clipboard", Toast.LENGTH_SHORT).show()
+                                onCopied()
                             },
                             shape = RoundedCornerShape(14.dp),
                             modifier =
@@ -460,20 +461,38 @@ fun ResearchLabScreen(
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Upload benchmark results", modifier = Modifier.weight(1f))
-                        Switch(checked = benchmarkUploadEnabled, onCheckedChange = { enabled ->
-                            benchmarkUploadEnabled = enabled
-                            BenchmarkUpload.setEnabled(context, enabled)
-                        })
+                        Switch(
+                            colors =
+                                SwitchDefaults.colors(
+                                    checkedThumbColor = DermaGreenDark,
+                                    checkedTrackColor = DermaGreenSoft,
+                                ),
+                            checked = benchmarkUploadEnabled,
+                            onCheckedChange = {
+                                    enabled ->
+                                benchmarkUploadEnabled = enabled
+                                BenchmarkUpload.setEnabled(context, enabled)
+                            },
+                        )
                     }
                     Text("Pending benchmark uploads: $pendingBenchmarks", style = MaterialTheme.typography.bodySmall)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Allow app health reporting", modifier = Modifier.weight(1f))
-                        Switch(checked = healthEnabled, onCheckedChange = { enabled ->
-                            healthEnabled = enabled
-                            telemetryPrefs.edit().putBoolean("health_enabled", enabled).apply()
-                            FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(enabled)
-                            FirebasePerformance.getInstance().isPerformanceCollectionEnabled = enabled
-                        })
+                        Switch(
+                            colors =
+                                SwitchDefaults.colors(
+                                    checkedThumbColor = DermaGreenDark,
+                                    checkedTrackColor = DermaGreenSoft,
+                                ),
+                            checked = healthEnabled,
+                            onCheckedChange = {
+                                    enabled ->
+                                healthEnabled = enabled
+                                telemetryPrefs.edit().putBoolean("health_enabled", enabled).apply()
+                                FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(enabled)
+                                FirebasePerformance.getInstance().isPerformanceCollectionEnabled = enabled
+                            },
+                        )
                     }
                 }
             }

@@ -83,7 +83,11 @@ Home prioritizes camera and gallery actions with a research notice and labeled e
 
 Analysis opens as a focused workspace without the bottom navigation; Back returns to Home, which offers the current session result when available. Onboarding presents short, revisitable steps with a skip option. Explain that ordinary photos may not suit a model trained on dermoscopic images before camera or gallery selection. Results show the analyzed crop, model output, limitations, and focus map; percentages are model scores, not personal risk estimates. A heatmap indicates areas influencing an output, not proof of a diagnosis. The research area groups model selection, dataset metrics, benchmarking and optional reporting; explain what data is shared and retain opt-in controls.
 
-Provide understandable loading, empty and error feedback, and a way to retry. Current analysis errors use a snackbar and camera permission denial uses a toast; more persistent recovery guidance is a future improvement. Keep research notices and optional telemetry descriptions accurate to the actual behavior.
+Provide understandable loading, empty and error feedback, and a way to retry. Analysis errors, permission denial, and benchmark copy confirmation use a dark navy branded snackbar; more persistent recovery guidance is a future improvement. Keep research notices and optional telemetry descriptions accurate to the actual behavior.
+
+## Overlays and feedback
+
+Image suitability uses a cream, rounded dialog with stacked primary and secondary actions; the research notice and ABCDE guide use rounded cream sheets over a navy scrim. Keep the dismissal and system Back behavior, allow long content to scroll, and preserve the research limitations. Use the branded dark snackbar for brief app-owned feedback. Research switches use mint tracks and dark green thumbs; the heatmap slider uses blue with an accessible opacity label. Keep system-owned permission prompts, camera apps, and pickers unchanged.
 
 ## Adaptation, accessibility and motion
 
