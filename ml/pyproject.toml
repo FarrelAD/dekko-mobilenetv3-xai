@@ -15,7 +15,8 @@ dependencies = [
     "opencv-python-headless>=4.10",
     "scikit-learn>=1.5",
     "huggingface-hub>=0.25",
-    "streamlit>=1.40",
+    "streamlit>=1.68",
+    "pandas>=2.0",
     "matplotlib>=3.9",
 ]
 
