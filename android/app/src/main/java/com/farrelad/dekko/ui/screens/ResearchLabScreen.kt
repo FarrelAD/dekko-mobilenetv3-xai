@@ -1,6 +1,9 @@
 package com.farrelad.dekko.ui.screens
 
+import android.net.Uri
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -35,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,6 +64,8 @@ import com.farrelad.dekko.telemetry.BenchmarkUpload
 import com.farrelad.dekko.ui.components.DermaCard
 import com.farrelad.dekko.ui.components.PastelComparisonBar
 import com.farrelad.dekko.ui.state.DermaScanUiState
+import com.farrelad.dekko.ui.theme.DermaAmberDark
+import com.farrelad.dekko.ui.theme.DermaAmberSoft
 import com.farrelad.dekko.ui.theme.DermaBackground
 import com.farrelad.dekko.ui.theme.DermaBlue
 import com.farrelad.dekko.ui.theme.DermaBlueSoft
@@ -93,6 +99,10 @@ fun ResearchLabScreen(
     onSelectModel: (DermaModel) -> Unit,
     onRunBenchmark: () -> Unit,
     onCopied: () -> Unit = {},
+    onDownloadModel: (DermaModel) -> Unit = {},
+    onCancelDownload: (DermaModel) -> Unit = {},
+    onRemoveModel: (DermaModel) -> Unit = {},
+    onImportModel: (Uri) -> Unit = {},
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -140,7 +150,7 @@ fun ResearchLabScreen(
         }
 
         // 1. Active Model Selector Cards
-        item { ModelSelector(state, onSelectModel) }
+        item { ModelSelector(state, onSelectModel, onDownloadModel, onCancelDownload, onRemoveModel, onImportModel) }
 
         // 2. Visual Model Comparison Card (inspired by design-example-2's pastel bars)
         item {
@@ -193,7 +203,7 @@ fun ResearchLabScreen(
                             DermaModel.MOBILENET_V2 to Color(0xFFBAE6FD),
                         )
 
-                    DermaModel.entries.forEach { model ->
+                    DermaModel.official.forEach { model ->
                         val (fraction, valueText) =
                             when (selectedMetric) {
                                 ComparisonMetric.SENSITIVITY -> {
@@ -455,7 +465,15 @@ private fun BenchmarkStatTile(
 private fun ModelSelector(
     state: DermaScanUiState,
     onSelectModel: (DermaModel) -> Unit,
+    onDownloadModel: (DermaModel) -> Unit,
+    onCancelDownload: (DermaModel) -> Unit,
+    onRemoveModel: (DermaModel) -> Unit,
+    onImportModel: (Uri) -> Unit,
 ) {
+    val importLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+            if (uri != null) onImportModel(uri)
+        }
     DermaCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
@@ -470,12 +488,15 @@ private fun ModelSelector(
             )
 
             DermaModel.entries.forEach { model ->
-                val isSelected = model == state.selectedModel
+                val isInstalled = model in state.installedModels
+                val isSelected = isInstalled && model == state.selectedModel
+                val progress = state.downloadProgress[model]
                 val (tagRes, tagBg, tagFg) =
                     when (model) {
                         DermaModel.MOBILENET_V3_SMALL -> Triple(R.string.model_tag_fastest, DermaGreenSoft, DermaGreenDark)
                         DermaModel.MOBILENET_V3_LARGE -> Triple(R.string.model_tag_higher_sensitivity, DermaIndigoSoft, DermaIndigoDark)
                         DermaModel.MOBILENET_V2 -> Triple(R.string.model_tag_baseline, DermaSkySoft, DermaSky)
+                        DermaModel.CUSTOM -> Triple(R.string.model_tag_unverified, DermaAmberSoft, DermaAmberDark)
                     }
 
                 Surface(
@@ -483,7 +504,7 @@ private fun ModelSelector(
                         Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(18.dp))
-                            .clickable(role = Role.RadioButton) { onSelectModel(model) },
+                            .clickable(enabled = isInstalled, role = Role.RadioButton) { onSelectModel(model) },
                     shape = RoundedCornerShape(18.dp),
                     color = if (isSelected) DermaBlueSoft.copy(alpha = 0.55f) else DermaSurfaceSoft,
                     border =
@@ -492,54 +513,114 @@ private fun ModelSelector(
                             color = if (isSelected) DermaBlue else DermaBorder,
                         ),
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Text(
+                                        text = if (model.isCustom) stringResource(R.string.model_custom_title) else model.displayName,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = DermaTextPrimary,
+                                    )
+                                    Surface(color = tagBg, shape = RoundedCornerShape(50)) {
+                                        Text(
+                                            text = stringResource(tagRes),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = tagFg,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text =
+                                        if (model.isCustom) {
+                                            stringResource(R.string.model_custom_subtitle)
+                                        } else {
+                                            stringResource(
+                                                R.string.model_stats_format,
+                                                model.sizeMb,
+                                                model.testSensitivityPct,
+                                                model.testRocAuc,
+                                            )
+                                        },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = DermaTextSecondary,
+                                )
+                            }
+
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CheckCircle,
+                                    contentDescription = stringResource(R.string.model_selected_cd),
+                                    tint = DermaBlue,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
+                        }
+
+                        if (progress != null) {
+                            LinearProgressIndicator(
+                                progress = { progress },
+                                modifier = Modifier.fillMaxWidth(),
+                                color = DermaBlue,
+                            )
                             Row(
+                                modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Text(
-                                    text = model.displayName,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = DermaTextPrimary,
+                                    text = stringResource(R.string.model_downloading_format, (progress * 100).toInt()),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = DermaTextSecondary,
                                 )
-                                Surface(color = tagBg, shape = RoundedCornerShape(50)) {
+                                TextButton(onClick = { onCancelDownload(model) }) {
+                                    Text(stringResource(R.string.model_action_cancel))
+                                }
+                            }
+                        } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (model.isCustom) {
+                                    OutlinedButton(
+                                        onClick = { importLauncher.launch(arrayOf("*/*")) },
+                                        enabled = !state.isImportingModel,
+                                    ) {
+                                        Text(
+                                            stringResource(
+                                                if (isInstalled) R.string.model_action_replace else R.string.model_action_import,
+                                            ),
+                                        )
+                                    }
+                                } else if (!isInstalled) {
+                                    Button(onClick = { onDownloadModel(model) }) {
+                                        Text(stringResource(R.string.model_action_download, model.sizeMb))
+                                    }
+                                }
+                                if (isInstalled) {
+                                    TextButton(onClick = { onRemoveModel(model) }) {
+                                        Text(stringResource(R.string.model_action_remove))
+                                    }
+                                } else if (!model.isCustom) {
                                     Text(
-                                        text = stringResource(tagRes),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = tagFg,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                        text = stringResource(R.string.model_not_installed),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = DermaTextSecondary,
                                     )
                                 }
                             }
-                            Text(
-                                text =
-                                    stringResource(
-                                        R.string.model_stats_format,
-                                        model.sizeMb,
-                                        model.testSensitivityPct,
-                                        model.testRocAuc,
-                                    ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = DermaTextSecondary,
-                            )
-                        }
-
-                        if (isSelected) {
-                            Icon(
-                                imageVector = Icons.Outlined.CheckCircle,
-                                contentDescription = stringResource(R.string.model_selected_cd),
-                                tint = DermaBlue,
-                                modifier = Modifier.size(22.dp),
-                            )
                         }
                     }
                 }

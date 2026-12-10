@@ -43,8 +43,8 @@ android {
         applicationId = "com.farrelad.dekko"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "1.4.2"
+        versionCode = 12
+        versionName = "1.5.0"
         resourceConfigurations += listOf("en", "in")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -89,11 +89,6 @@ android {
 
     buildFeatures {
         compose = true
-    }
-
-    androidResources {
-        // Keep ONNX models uncompressed in APK for fast memory-mapped / asset loading
-        noCompress += "onnx"
     }
 
     testOptions {
@@ -154,15 +149,7 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
 
-val sharedModelsDir = rootProject.layout.projectDirectory.dir("../shared/models")
 val sharedSamplesDir = rootProject.layout.projectDirectory.dir("../shared/samples")
-
-val syncSharedModels by tasks.registering(Copy::class) {
-    from(sharedModelsDir) {
-        include("*.onnx", "model_manifest.json")
-    }
-    into(layout.projectDirectory.dir("src/main/assets/models"))
-}
 
 val syncSharedSamples by tasks.registering(Copy::class) {
     from(sharedSamplesDir) {
@@ -172,5 +159,5 @@ val syncSharedSamples by tasks.registering(Copy::class) {
 }
 
 tasks.named("preBuild") {
-    dependsOn(syncSharedModels, syncSharedSamples)
+    dependsOn(syncSharedSamples)
 }

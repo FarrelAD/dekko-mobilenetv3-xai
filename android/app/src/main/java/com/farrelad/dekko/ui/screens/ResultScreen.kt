@@ -439,7 +439,21 @@ fun ResultScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             HorizontalDivider(color = DermaBorder)
-                            TechMetricRow(stringResource(R.string.result_tech_model), "${res.model.displayName} (${res.model.sizeMb} MB)")
+                            TechMetricRow(
+                                stringResource(R.string.result_tech_model),
+                                if (res.model.isCustom) {
+                                    "${res.model.displayName} (${stringResource(R.string.model_tag_unverified)})"
+                                } else {
+                                    "${res.model.displayName} (${res.model.sizeMb} MB)"
+                                },
+                            )
+                            if (res.model.isCustom) {
+                                Text(
+                                    stringResource(R.string.model_unverified_warning),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = DermaCoralDark,
+                                )
+                            }
                             TechMetricRow(
                                 stringResource(R.string.result_tech_p_malignant),
                                 String.format(Locale.US, "%.2f%%", res.pMalignant * 100f),

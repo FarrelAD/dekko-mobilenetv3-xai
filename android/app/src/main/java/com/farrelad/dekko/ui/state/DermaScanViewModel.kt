@@ -16,9 +16,14 @@ import com.farrelad.dekko.ml.BenchmarkSummary
 import com.farrelad.dekko.ml.DermaModel
 import com.farrelad.dekko.ml.DermaScanEngine
 import com.farrelad.dekko.ml.InferenceResult
+import com.farrelad.dekko.ml.ModelIntegrityException
+import com.farrelad.dekko.ml.ModelNotInstalledException
+import com.farrelad.dekko.ml.ModelStore
+import com.farrelad.dekko.ml.ModelValidationException
 import com.farrelad.dekko.telemetry.BenchmarkUpload
 import com.google.firebase.perf.FirebasePerformance
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,6 +51,9 @@ data class DermaScanUiState(
     val activeTab: DermaTab = DermaTab.HOME,
     val showOnboarding: Boolean = true,
     val selectedModel: DermaModel = DermaModel.MOBILENET_V3_SMALL,
+    val installedModels: Set<DermaModel> = emptySet(),
+    val downloadProgress: Map<DermaModel, Float> = emptyMap(),
+    val isImportingModel: Boolean = false,
     val selectedSampleIdx: Int = -1,
     val sourceTitle: UiText? = null,
     val sourceGroundTruth: String? = null,
@@ -60,9 +68,12 @@ data class DermaScanUiState(
     val errorMessage: UiText? = null,
 )
 
+@Suppress("TooManyFunctions")
 class DermaScanViewModel(application: Application) : AndroidViewModel(application) {
     private var analysisGeneration = 0
     private val engine = DermaScanEngine(application.applicationContext)
+    private val modelStore = ModelStore(application.applicationContext)
+    private val downloadJobs = mutableMapOf<DermaModel, Job>()
     private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     private val _uiState =
@@ -76,6 +87,116 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
     init {
         BenchmarkUpload.schedulePending(application.applicationContext)
         loadSampleThumbnails()
+        refreshInstalledModels()
+    }
+
+    private fun refreshInstalledModels() {
+        viewModelScope.launch {
+            val installed = withContext(Dispatchers.IO) { modelStore.installedModels() }
+            _uiState.update { state ->
+                val selected =
+                    if (state.selectedModel in installed) {
+                        state.selectedModel
+                    } else {
+                        installed.firstOrNull() ?: state.selectedModel
+                    }
+                state.copy(installedModels = installed, selectedModel = selected)
+            }
+        }
+    }
+
+    /** Returns true if the active model is installed; otherwise sends the user to the model manager. */
+    private fun requireInstalledModel(): Boolean {
+        val state = _uiState.value
+        if (state.selectedModel in state.installedModels) return true
+        _uiState.update {
+            it.copy(
+                errorMessage = UiText.Resource(R.string.error_model_not_installed),
+                activeTab = DermaTab.LAB,
+            )
+        }
+        return false
+    }
+
+    fun downloadModel(model: DermaModel) {
+        if (model.isCustom || downloadJobs[model]?.isActive == true) return
+        _uiState.update { it.copy(downloadProgress = it.downloadProgress + (model to 0f)) }
+        downloadJobs[model] =
+            viewModelScope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        modelStore.download(model) { p ->
+                            _uiState.update { it.copy(downloadProgress = it.downloadProgress + (model to p)) }
+                        }
+                    }
+                    engine.release(model)
+                    val installed = modelStore.installedModels()
+                    _uiState.update {
+                        val needsSelect = it.selectedModel !in it.installedModels
+                        it.copy(
+                            installedModels = installed,
+                            selectedModel = if (needsSelect) model else it.selectedModel,
+                        )
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: ModelIntegrityException) {
+                    _uiState.update { it.copy(errorMessage = UiText.Resource(R.string.error_model_integrity)) }
+                } catch (
+                    @Suppress("TooGenericExceptionCaught") _: Exception,
+                ) {
+                    _uiState.update { it.copy(errorMessage = UiText.Resource(R.string.error_model_download_failed)) }
+                } finally {
+                    downloadJobs.remove(model)
+                    _uiState.update { it.copy(downloadProgress = it.downloadProgress - model) }
+                }
+            }
+    }
+
+    fun cancelDownload(model: DermaModel) {
+        downloadJobs[model]?.cancel()
+    }
+
+    fun removeModel(model: DermaModel) {
+        viewModelScope.launch {
+            val installed =
+                withContext(Dispatchers.IO) {
+                    engine.release(model)
+                    modelStore.remove(model)
+                    modelStore.installedModels()
+                }
+            _uiState.update {
+                val selected =
+                    if (it.selectedModel == model) installed.firstOrNull() ?: it.selectedModel else it.selectedModel
+                it.copy(installedModels = installed, selectedModel = selected, benchmark = null)
+            }
+        }
+    }
+
+    fun importModel(uri: Uri) {
+        if (_uiState.value.isImportingModel) return
+        _uiState.update { it.copy(isImportingModel = true) }
+        viewModelScope.launch {
+            try {
+                val installed =
+                    withContext(Dispatchers.IO) {
+                        engine.release(DermaModel.CUSTOM)
+                        modelStore.importFrom(uri)
+                        modelStore.installedModels()
+                    }
+                _uiState.update { it.copy(installedModels = installed, selectedModel = DermaModel.CUSTOM, benchmark = null) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: ModelValidationException) {
+                _uiState.update { it.copy(errorMessage = UiText.Dynamic(e.message.orEmpty())) }
+            } catch (
+                @Suppress("TooGenericExceptionCaught") _: Exception,
+            ) {
+                _uiState.update { it.copy(errorMessage = UiText.Resource(R.string.error_model_import_failed)) }
+            } finally {
+                _uiState.update { it.copy(isImportingModel = false) }
+            }
+        }
     }
 
     private fun loadSampleThumbnails() {
@@ -120,6 +241,10 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun selectModel(model: DermaModel) {
         if (_uiState.value.selectedModel == model) return
+        if (model !in _uiState.value.installedModels) {
+            _uiState.update { it.copy(errorMessage = UiText.Resource(R.string.error_model_not_installed)) }
+            return
+        }
         _uiState.update { it.copy(selectedModel = model, benchmark = null) }
         _uiState.value.currentBitmap?.let { bmp ->
             runAnalysis(bmp, model, switchToAnalysis = false)
@@ -128,6 +253,7 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun analyzeSample(index: Int) {
         val sample = BUNDLED_SAMPLES.getOrNull(index) ?: return
+        if (!requireInstalledModel()) return
         val generation = ++analysisGeneration
         val cachedBmp = _uiState.value.sampleThumbnails.getOrNull(index)
         _uiState.update {
@@ -178,6 +304,7 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
         uri: Uri,
         sourceTitle: UiText,
     ) {
+        if (!requireInstalledModel()) return
         val generation = ++analysisGeneration
         _uiState.update {
             it.copy(
@@ -256,6 +383,13 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
                 if (generation == analysisGeneration) _uiState.update { it.copy(result = res, isAnalyzing = false) }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
+            } catch (_: ModelNotInstalledException) {
+                refreshInstalledModels()
+                if (generation == analysisGeneration) {
+                    _uiState.update {
+                        it.copy(isAnalyzing = false, errorMessage = UiText.Resource(R.string.error_model_not_installed))
+                    }
+                }
             } catch (
                 @Suppress("TooGenericExceptionCaught") e: Exception,
             ) {
@@ -273,6 +407,7 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun runBenchmark(runs: Int = 20) {
         if (_uiState.value.isBenchmarking || _uiState.value.isAnalyzing) return
+        if (!requireInstalledModel()) return
         viewModelScope.launch {
             // A fixed bundled input makes runs comparable across devices and avoids using patient images.
             val bmp =
@@ -332,6 +467,7 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
         super.onCleared()
     }
 
+    @Suppress("SwallowedException")
     private fun decodeUriBitmap(
         context: Context,
         uri: Uri,

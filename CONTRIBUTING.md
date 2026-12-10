@@ -73,7 +73,7 @@ uv tool install pre-commit
 pre-commit install
 ```
 
-Gradle automatically syncs `shared/models/` and `shared/samples/` into `android/app/src/main/assets/` during `preBuild`.
+Gradle syncs `shared/samples/` into `android/app/src/main/assets/` during `preBuild`. ONNX models are **not** bundled: publish them to the `models-v1` GitHub Release and update the SHA-256 values in `android/.../ml/ModelConfig.kt` when a model changes. The release repository must be public for in-app download to work.
 
 ---
 

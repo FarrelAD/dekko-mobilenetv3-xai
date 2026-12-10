@@ -202,6 +202,10 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
                             contentPadding = innerPadding,
                             onSelectModel = viewModel::selectModel,
                             onRunBenchmark = { viewModel.runBenchmark(runs = 20) },
+                            onDownloadModel = viewModel::downloadModel,
+                            onCancelDownload = viewModel::cancelDownload,
+                            onRemoveModel = viewModel::removeModel,
+                            onImportModel = viewModel::importModel,
                             onCopied = { scope.launch { snackbarHostState.showSnackbar(benchmarkCopiedMessage) } },
                         )
                     }

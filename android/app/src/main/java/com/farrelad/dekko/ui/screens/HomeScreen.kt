@@ -36,6 +36,8 @@ import com.farrelad.dekko.ui.components.LanguageTogglePill
 import com.farrelad.dekko.ui.components.ResearchDisclaimerPill
 import com.farrelad.dekko.ui.components.SampleThumbnailCard
 import com.farrelad.dekko.ui.state.DermaScanUiState
+import com.farrelad.dekko.ui.theme.DermaAmberDark
+import com.farrelad.dekko.ui.theme.DermaAmberSoft
 import com.farrelad.dekko.ui.theme.DermaBackground
 import com.farrelad.dekko.ui.theme.DermaBlue
 import com.farrelad.dekko.ui.theme.DermaGreenSoft
@@ -129,6 +131,21 @@ fun HomeScreen(
             }
         }
         item { ResearchDisclaimerPill(onClick = onOpenDisclaimer) }
+        if (state.installedModels.isEmpty()) {
+            item {
+                Surface(onClick = onOpenModels, color = DermaAmberSoft, shape = RoundedCornerShape(24.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(stringResource(R.string.home_no_model_title), style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.home_no_model_body), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            stringResource(R.string.home_no_model_cta),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = DermaAmberDark,
+                        )
+                    }
+                }
+            }
+        }
         if (state.result != null || state.isAnalyzing) {
             item {
                 Surface(onClick = onOpenResult, color = DermaGreenSoft, shape = RoundedCornerShape(24.dp)) {

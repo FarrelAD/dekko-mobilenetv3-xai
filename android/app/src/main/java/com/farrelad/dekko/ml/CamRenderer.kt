@@ -10,6 +10,7 @@ import kotlin.math.min
 object CamRenderer {
     const val INPUT_SIZE = 224
     const val CAM_SIZE = 7
+    const val CHANNELS = 3
 
     val IMAGENET_MEAN = floatArrayOf(0.485f, 0.456f, 0.406f)
     val IMAGENET_STD = floatArrayOf(0.229f, 0.224f, 0.225f)

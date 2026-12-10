@@ -35,6 +35,8 @@ See [DESIGN.md](DESIGN.md) for the visual identity, Compose tokens, component pa
 
 The Dekko logo and gecko mascot bring a friendly identity to the app’s onboarding and analysis experience.
 
+> **Models are not bundled in the APK.** Install a model from the **Research Lab** tab (downloaded from the `models-v1` GitHub Release and verified by SHA-256), or import your own `.onnx` file (shown as *Unverified*). Remove models any time. Once a model is installed, inference runs fully offline; the internet is used only for the one-time download and optional telemetry.
+
 The Android app performs inference offline via **ONNX Runtime Mobile** with a focused analysis workspace, interactive Grad-CAM heatmaps, and a dedicated Research Lab for model comparison and on-device benchmarking. Choose an image or a research example on Home to start analysis; return to Home to reopen the latest result during the current session:
 
 | Welcome | Home and examples | Model result | Research tools |
@@ -151,7 +153,7 @@ The research Firestore database accepts validated benchmark records from authent
 #### Checking a signed Android release
 
 1. Build the APK with the release keystore configured and verify its signature with the Android SDK's `apksigner verify --print-certs`. Compare the SHA-256 certificate digest with the fingerprint registered in Firebase App Check. Keep keystore credentials and debug tokens private.
-2. Install the APK on a Play-certified physical phone. If Android refuses an update because the installed copy has a different signing key, preserve any data you need before replacing it. Turn off networking and confirm that a bundled sample can be analyzed; inference must still work offline.
+2. Install the APK on a Play-certified physical phone. If Android refuses an update because the installed copy has a different signing key, preserve any data you need before replacing it. Install a model first, then turn off networking and confirm that a bundled sample can be analyzed; inference must still work offline.
 3. Turn networking back on. In AI Research Lab, enable **Upload benchmark results**, run **Run 20× Speed Test**, and wait for **Pending benchmark uploads** to return to zero. Confirm the corresponding record in the Firebase `research` Firestore database; a completed local benchmark alone does not prove an upload. Disable uploads after testing if desired.
 4. To check health reporting, separately enable **Allow app health reporting**, run an analysis, and check the Firebase Performance dashboard for `on_device_analysis`, `model_load`, `image_preprocessing`, `onnx_inference`, and `gradcam_render`. Firebase batches and samples events, so one analysis may not immediately appear. Turn reporting off and restart the app afterward. Verify a controlled test crash in a test build and its report in Crashlytics before claiming crash reporting works; do not ship a crash trigger in the release.
 
@@ -175,7 +177,7 @@ cd android
 keytool -genkeypair -v -keystore release.jks -alias dermascan -keyalg RSA -keysize 2048 -validity 10000
 Copy-Item keystore.properties.example keystore.properties  # fill in your passwords
 
-# 2. Build the signed release APK (bundles shared/models/*.onnx & shared/samples/*)
+# 2. Build the signed release APK (slim APK: samples only; models are downloaded in-app)
 .\gradlew.bat assembleRelease
 
 # 3. Publish to GitHub Releases (using GitHub CLI)

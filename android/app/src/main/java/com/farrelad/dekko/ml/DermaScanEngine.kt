@@ -85,6 +85,17 @@ class DermaScanEngine(private val context: Context) : AutoCloseable {
     private var currentModel: DermaModel? = null
     private var session: OrtSession? = null
     private var lastLoadMs: Double = 0.0
+    private val store = ModelStore(context)
+
+    /** Drops the loaded session when its model file is removed or replaced. */
+    @Synchronized
+    fun release(model: DermaModel) {
+        if (currentModel == model) {
+            session?.close()
+            session = null
+            currentModel = null
+        }
+    }
 
     @Synchronized
     fun ensureModelLoaded(model: DermaModel): Double {
@@ -95,13 +106,14 @@ class DermaScanEngine(private val context: Context) : AutoCloseable {
         session = null
 
         val t0 = System.nanoTime()
-        val modelBytes = context.assets.open(model.assetPath).use { it.readBytes() }
+        val modelFile = store.fileFor(model)
+        if (!modelFile.isFile) throw ModelNotInstalledException(model)
         val opts =
             OrtSession.SessionOptions().apply {
                 setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
                 setIntraOpNumThreads(minOf(4, Runtime.getRuntime().availableProcessors()))
             }
-        session = env.createSession(modelBytes, opts)
+        session = env.createSession(modelFile.absolutePath, opts)
         currentModel = model
         lastLoadMs = (System.nanoTime() - t0) / 1_000_000.0
         return lastLoadMs
