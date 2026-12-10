@@ -106,7 +106,7 @@ class ScreenExportTest {
                 containerColor = DermaBackground,
                 bottomBar = {
                     if (activeTab != DermaTab.ANALYSIS) {
-                        DermaNavigation(active = activeTab, onSelect = {})
+                        DermaNavigation(active = activeTab, onSelect = {}, onTakePhoto = {})
                     }
                 },
                 content = content,

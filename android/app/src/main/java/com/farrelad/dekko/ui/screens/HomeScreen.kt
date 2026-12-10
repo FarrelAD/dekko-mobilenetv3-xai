@@ -24,7 +24,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -40,8 +39,9 @@ import com.farrelad.dekko.ui.theme.DermaAmberDark
 import com.farrelad.dekko.ui.theme.DermaAmberSoft
 import com.farrelad.dekko.ui.theme.DermaBackground
 import com.farrelad.dekko.ui.theme.DermaBlue
+import com.farrelad.dekko.ui.theme.DermaBlueSoft
 import com.farrelad.dekko.ui.theme.DermaGreenSoft
-import com.farrelad.dekko.ui.theme.DermaMintSoft
+import com.farrelad.dekko.ui.theme.DermaSurface
 import com.farrelad.dekko.ui.theme.DermaTextPrimary
 import com.farrelad.dekko.ui.theme.DermaTextSecondary
 
@@ -85,20 +85,20 @@ fun HomeScreen(
             }
         }
         item {
-            Surface(color = DermaBlue, shape = RoundedCornerShape(30.dp)) {
+            Surface(color = DermaBlueSoft, shape = RoundedCornerShape(28.dp)) {
                 Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(
                                 stringResource(R.string.home_hero_eyebrow),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = DermaMintSoft,
+                                color = DermaBlue,
                             )
                             Spacer(Modifier.height(10.dp))
                             Text(
                                 stringResource(R.string.home_hero_title),
                                 style = MaterialTheme.typography.headlineMedium,
-                                color = Color.White,
+                                color = DermaTextPrimary,
                             )
                         }
                         DermaMascot(Modifier.size(92.dp), pose = R.drawable.dermascan_presenting)
@@ -106,24 +106,24 @@ fun HomeScreen(
                     Text(
                         stringResource(R.string.home_hero_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White,
+                        color = DermaTextSecondary,
                     )
                     Text(
                         stringResource(R.string.home_hero_dermoscopic_note),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White,
+                        color = DermaTextSecondary,
                     )
                     Button(
                         onClick = onTakePhoto,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = DermaMintSoft, contentColor = DermaTextPrimary),
+                        colors = ButtonDefaults.buttonColors(containerColor = DermaBlue, contentColor = DermaSurface),
                     ) {
                         Text(stringResource(R.string.home_btn_take_photo))
                     }
                     OutlinedButton(
                         onClick = onPickGallery,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = DermaBlue),
                     ) {
                         Text(stringResource(R.string.home_btn_choose_image))
                     }

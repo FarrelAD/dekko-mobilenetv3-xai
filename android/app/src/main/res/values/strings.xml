@@ -11,6 +11,7 @@
     <string name="nav_home">Home</string>
     <string name="nav_result">Result</string>
     <string name="nav_research">Research</string>
+    <string name="nav_camera">Camera</string>
     <string name="action_continue">Continue</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_back">Back</string>
@@ -47,9 +48,9 @@
 
     <!-- Home -->
     <string name="home_about">About</string>
-    <string name="home_hero_eyebrow">PRIVATE, ON-DEVICE SKIN CHECK</string>
+    <string name="home_hero_eyebrow">PRIVATE · ON YOUR DEVICE</string>
     <string name="home_hero_title">Explore a skin image</string>
-    <string name="home_hero_subtitle">See how a research model looks at an image. Your result is not a diagnosis.</string>
+    <string name="home_hero_subtitle">Choose an image to see how the research model looks at it.</string>
     <string name="home_hero_dermoscopic_note">The model was trained on dermoscopic images; ordinary photos may not be suitable.</string>
     <string name="home_btn_take_photo">Take a photo</string>
     <string name="home_btn_choose_image">Choose an image</string>
@@ -57,7 +58,7 @@
     <string name="home_banner_last_result">View last result</string>
     <string name="home_banner_return">Return to your analysis</string>
     <string name="home_samples_title">Try an example</string>
-    <string name="home_samples_subtitle">Explore dermoscopic images from the research dataset.</string>
+    <string name="home_samples_subtitle">Start with a dermoscopic image from the research dataset.</string>
     <string name="home_abcde_title">Get to know your skin</string>
     <string name="home_abcde_subtitle">Explore the ABCDE guide  →</string>
     <string name="home_link_how_it_works">How it works</string>
@@ -73,7 +74,7 @@
     <string name="result_selected_image_cd">Selected image</string>
     <string name="result_analyzing_msg">Analyzing image on your device…</string>
     <string name="result_empty_title">No Skin Spot Scanned Yet</string>
-    <string name="result_empty_body">Take a photo, upload from your gallery, or tap a bundled sample to see the AI screening result and Grad-CAM focus map.</string>
+    <string name="result_empty_body">Take a photo, choose an image, or try an example to explore a model result and focus map.</string>
     <string name="result_btn_camera">Camera</string>
     <string name="result_btn_gallery">Gallery</string>
     <string name="result_btn_try_demo">Try a Demo Sample</string>
@@ -83,12 +84,12 @@
     <string name="result_guidance_benign">This model output cannot rule out cancer and is not a diagnosis or personal risk estimate. For any concern or change, consult a qualified clinician.</string>
     <string name="result_malignant_score_format">Model score for malignant class: %1$s</string>
     <string name="result_where_focused_title">Where the model focused</string>
-    <string name="result_where_focused_subtitle">Highlighted areas show model attention; they do not prove what the lesion is.</string>
+    <string name="result_where_focused_subtitle">The colors show which areas influenced the model. They cannot tell you what the spot is.</string>
     <string name="result_btn_new_scan">New Scan</string>
     <string name="result_btn_switch_model">Switch Model</string>
     <string name="result_tech_details_title">Technical &amp; Research Details</string>
     <string name="result_tech_details_hide">Tap to hide raw metrics</string>
-    <string name="result_tech_details_show">Tap to inspect logit &amp; latency</string>
+    <string name="result_tech_details_show">View model and performance details</string>
     <string name="result_tech_details_collapse_cd">Collapse technical details</string>
     <string name="result_tech_details_expand_cd">Expand technical details</string>
     <string name="result_tech_model">Model</string>
@@ -108,8 +109,8 @@
     <string name="cam_mode_overlay">Heatmap</string>
     <string name="cam_mode_original">Original</string>
     <string name="cam_mode_compare">Compare</string>
-    <string name="cam_viewer_title">AI Focus Map (Grad-CAM)</string>
-    <string name="cam_viewer_subtitle">See which skin areas guided this result</string>
+    <string name="cam_viewer_title">Focus map</string>
+    <string name="cam_viewer_subtitle">Explore the areas that influenced the model</string>
     <string name="cam_overlay_cd">Skin spot with AI Grad-CAM focus heatmap overlay</string>
     <string name="cam_original_cd">Original cropped skin spot photo</string>
     <string name="cam_side_original_cd">Original photo</string>

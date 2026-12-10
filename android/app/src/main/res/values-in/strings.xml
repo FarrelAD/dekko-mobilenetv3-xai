@@ -11,6 +11,7 @@
     <string name="nav_home">Beranda</string>
     <string name="nav_result">Hasil</string>
     <string name="nav_research">Riset</string>
+    <string name="nav_camera">Kamera</string>
     <string name="action_continue">Lanjut</string>
     <string name="action_cancel">Batal</string>
     <string name="action_back">Kembali</string>
@@ -47,9 +48,9 @@
 
     <!-- Home -->
     <string name="home_about">Tentang</string>
-    <string name="home_hero_eyebrow">CEK KULIT PRIVAT DI PERANGKAT</string>
+    <string name="home_hero_eyebrow">PRIVAT · DI PERANGKAT ANDA</string>
     <string name="home_hero_title">Periksa gambar kulit</string>
-    <string name="home_hero_subtitle">Lihat cara model riset menganalisis gambar. Hasil ini bukan diagnosis medis.</string>
+    <string name="home_hero_subtitle">Pilih gambar untuk melihat cara model riset menganalisisnya.</string>
     <string name="home_hero_dermoscopic_note">Model dilatih pada gambar dermoskopi; foto biasa mungkin kurang sesuai.</string>
     <string name="home_btn_take_photo">Ambil foto</string>
     <string name="home_btn_choose_image">Pilih gambar</string>
@@ -57,7 +58,7 @@
     <string name="home_banner_last_result">Lihat hasil terakhir</string>
     <string name="home_banner_return">Kembali ke analisis Anda</string>
     <string name="home_samples_title">Coba contoh</string>
-    <string name="home_samples_subtitle">Jelajahi gambar dermoskopi dari dataset riset.</string>
+    <string name="home_samples_subtitle">Mulai dengan gambar dermoskopi dari dataset riset.</string>
     <string name="home_abcde_title">Kenali kulit Anda</string>
     <string name="home_abcde_subtitle">Pelajari panduan ABCDE  →</string>
     <string name="home_link_how_it_works">Cara kerja</string>
@@ -73,7 +74,7 @@
     <string name="result_selected_image_cd">Gambar terpilih</string>
     <string name="result_analyzing_msg">Menganalisis gambar di perangkat Anda…</string>
     <string name="result_empty_title">Belum Ada Bintik Kulit Dipindai</string>
-    <string name="result_empty_body">Ambil foto, unggah dari galeri, atau pilih sampel bawaan untuk melihat hasil skrining AI dan peta fokus Grad-CAM.</string>
+    <string name="result_empty_body">Ambil foto, pilih gambar, atau coba contoh untuk melihat hasil dan peta fokus model.</string>
     <string name="result_btn_camera">Kamera</string>
     <string name="result_btn_gallery">Galeri</string>
     <string name="result_btn_try_demo">Coba Sampel Demo</string>
@@ -83,12 +84,12 @@
     <string name="result_guidance_benign">Output model ini tidak dapat menyingkirkan kemungkinan kanker dan bukan diagnosis atau perkiraan risiko pribadi. Jika ada keluhan atau perubahan, konsultasikan ke tenaga medis profesional.</string>
     <string name="result_malignant_score_format">Skor model untuk kelas ganas: %1$s</string>
     <string name="result_where_focused_title">Area fokus model</string>
-    <string name="result_where_focused_subtitle">Area yang disorot menunjukkan perhatian model; ini tidak membuktikan jenis lesi.</string>
+    <string name="result_where_focused_subtitle">Warna menunjukkan area yang memengaruhi model. Warna ini tidak dapat menentukan jenis bercak.</string>
     <string name="result_btn_new_scan">Pindai Baru</string>
     <string name="result_btn_switch_model">Ganti Model</string>
     <string name="result_tech_details_title">Detail Teknis &amp; Riset</string>
     <string name="result_tech_details_hide">Ketuk untuk sembunyikan metrik mentah</string>
-    <string name="result_tech_details_show">Ketuk untuk lihat logit &amp; latensi</string>
+    <string name="result_tech_details_show">Lihat detail model dan performa</string>
     <string name="result_tech_details_collapse_cd">Tutup detail teknis</string>
     <string name="result_tech_details_expand_cd">Buka detail teknis</string>
     <string name="result_tech_model">Model</string>
@@ -108,8 +109,8 @@
     <string name="cam_mode_overlay">Peta Panas</string>
     <string name="cam_mode_original">Asli</string>
     <string name="cam_mode_compare">Bandingkan</string>
-    <string name="cam_viewer_title">Peta Fokus AI (Grad-CAM)</string>
-    <string name="cam_viewer_subtitle">Lihat area kulit yang memandu hasil ini</string>
+    <string name="cam_viewer_title">Peta fokus</string>
+    <string name="cam_viewer_subtitle">Jelajahi area yang memengaruhi model</string>
     <string name="cam_overlay_cd">Bintik kulit dengan lapisan peta fokus Grad-CAM AI</string>
     <string name="cam_original_cd">Foto asli potongan bintik kulit</string>
     <string name="cam_side_original_cd">Foto asli</string>

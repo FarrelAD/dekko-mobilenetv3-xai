@@ -155,7 +155,11 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
         },
         bottomBar = {
             if (state.activeTab != DermaTab.ANALYSIS) {
-                DermaNavigation(active = state.activeTab, onSelect = viewModel::selectTab)
+                DermaNavigation(
+                    active = state.activeTab,
+                    onSelect = viewModel::selectTab,
+                    onTakePhoto = { pendingImageAction = "camera" },
+                )
             }
         },
     ) { innerPadding ->
