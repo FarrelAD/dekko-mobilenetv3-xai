@@ -8,10 +8,10 @@ import numpy as np
 import torch
 from PIL import Image, ImageDraw
 
-from dermascan.export import export_android_onnx
-from dermascan.modeling.evaluate import create_onnx_session, predict_onnx_xai
-from dermascan.modeling.models import build_model
-from dermascan.xai.gradcam import compare_cam_maps, compute_pytorch_gradcam, evaluate_xai_sample
+from dekko.export import export_android_onnx
+from dekko.modeling.evaluate import create_onnx_session, predict_onnx_xai
+from dekko.modeling.models import build_model
+from dekko.xai.gradcam import compare_cam_maps, compute_pytorch_gradcam, evaluate_xai_sample
 
 
 def _synthetic_lesion() -> Image.Image:

@@ -1,6 +1,6 @@
-# DermaScan gecko poses
+# Dekko gecko poses
 
-Six transparent illustrations for use in DermaScan designs. The original [waving mascot](../dermascan-gecko.png) remains the primary character artwork. Click an image to open its full-size PNG.
+Six transparent illustrations for use in Dekko designs. The original [waving mascot](../dermascan-gecko.png) remains the primary character artwork. Click an image to open its full-size PNG.
 
 | Celebrating | Presenting | Thinking |
 | :---: | :---: | :---: |
