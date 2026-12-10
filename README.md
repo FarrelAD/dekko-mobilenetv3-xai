@@ -35,13 +35,17 @@ See [DESIGN.md](DESIGN.md) for the visual identity, Compose tokens, component pa
 
 The Dekko logo and gecko mascot bring a friendly identity to the app’s onboarding and analysis experience.
 
-> **Models are not bundled in the APK.** Install a model from the **Research Lab** tab (downloaded from the `models-v1` GitHub Release and verified by SHA-256), or import your own `.onnx` file (shown as *Unverified*). Remove models any time. Once a model is installed, inference runs fully offline; the internet is used only for the one-time download and optional telemetry.
+> **Models are not bundled in the APK.** Install a model from **Models** (downloaded from the `models-v1` GitHub Release and verified by SHA-256), or import your own `.onnx` file from advanced research tools (shown as *Unverified*). Remove models any time. Once a model is installed, inference runs fully offline; the internet is used only for the one-time download and optional telemetry.
 
-The Android app performs inference offline via **ONNX Runtime Mobile** with a focused analysis workspace, interactive Grad-CAM heatmaps, and a dedicated Research Lab for model comparison and on-device benchmarking. Choose an image or a research example on Home to start analysis; return to Home to reopen the latest result during the current session:
+The Android app performs inference offline via **ONNX Runtime Mobile** with a focused analysis workspace, interactive Grad-CAM heatmaps, learning resources, and advanced research tools for model comparison and on-device benchmarking. Choose an image or a research example on Home to start analysis; return to Home to reopen the latest result during the current session:
 
-| Welcome | Home and examples | Model result | Research tools |
+| Welcome | Home and examples | Learn | Model result |
 | :---: | :---: | :---: | :---: |
-| ![Onboarding](docs/images/ui-onboarding.png) | ![Home](docs/images/ui-home.png) | ![Analysis](docs/images/ui-analysis.png) | ![Research Lab](docs/images/ui-lab.png) |
+| ![Onboarding](docs/images/ui-onboarding.png) | ![Home](docs/images/ui-home.png) | ![Learn](docs/images/ui-learn.png) | ![Analysis](docs/images/ui-analysis.png) |
+
+| Models | Advanced research | Settings |
+| :---: | :---: | :---: |
+| ![Models](docs/images/ui-models.png) | ![Advanced research](docs/images/ui-lab.png) | ![Settings](docs/images/ui-settings.png) |
 
 Screenshots show the initial viewport using example data. The result and heatmap are simulated for illustration; the research screen may display the rendering environment’s device details.
 
@@ -50,7 +54,7 @@ Screenshots show the initial viewport using example data. The result and heatmap
 From `android/`, run the Compose screenshot exporter on the JVM:
 
 ```powershell
-.\gradlew.bat :app:testDebugUnitTest --tests "com.dermascan.app.ui.ScreenExportTest" --rerun-tasks
+.\gradlew.bat :app:testDebugUnitTest --tests "com.farrelad.dekko.ui.ScreenExportTest" --rerun-tasks
 ```
 
 The PNGs are written to `android/app/build/screen-exports/`. Robolectric renders a Pixel 7-sized viewport using example data; the result image uses a simulated model output and focus map. These images show the initial visible viewport, not the full scrollable screen. The build folder may be cleared by Gradle, so copy any images you want to keep elsewhere. The first run may need to download Gradle and dependencies.
@@ -144,7 +148,7 @@ See [shared/models/README.md](shared/models/README.md) for the exact Android ONN
 
 ### Android telemetry and benchmark collection
 
-Inference and Grad-CAM run locally without a network connection. The Research Lab has separate opt-in switches for app-health reporting and benchmark uploads, both off by default. Health reporting sends Firebase performance traces and crash diagnostics. After disabling health reporting, restart the app: Firebase Crashlytics applies the opt-out on the next launch. Benchmark uploads contain timing samples, model and app versions, and device details; images, predictions, and heatmaps are not included. A pending upload already in flight may finish after consent is withdrawn; queued records remain on the device and resume only if upload consent is enabled again.
+Inference and Grad-CAM run locally without a network connection. Settings has separate opt-in switches for app-health reporting and benchmark uploads, both off by default. Health reporting sends Firebase performance traces and crash diagnostics. After disabling health reporting, restart the app: Firebase Crashlytics applies the opt-out on the next launch. Benchmark uploads contain timing samples, model and app versions, and device details; images, predictions, and heatmaps are not included. A pending upload already in flight may finish after consent is withdrawn; queued records remain on the device and resume only if upload consent is enabled again.
 
 The benchmark uses the first bundled sample, three warm-up runs, and 20 timed ONNX session calls. Its p95 uses the nearest-rank method; estimated runs per second is the reciprocal of mean latency, not measured camera throughput. Copy JSON from the Research Lab for independent analysis. For comparable measurements use physical devices, document charging and thermal conditions, and repeat runs after cooling.
 
@@ -154,7 +158,7 @@ The research Firestore database accepts validated benchmark records from authent
 
 1. Build the APK with the release keystore configured and verify its signature with the Android SDK's `apksigner verify --print-certs`. Compare the SHA-256 certificate digest with the fingerprint registered in Firebase App Check. Keep keystore credentials and debug tokens private.
 2. Install the APK on a Play-certified physical phone. If Android refuses an update because the installed copy has a different signing key, preserve any data you need before replacing it. Install a model first, then turn off networking and confirm that a bundled sample can be analyzed; inference must still work offline.
-3. Turn networking back on. In AI Research Lab, enable **Upload benchmark results**, run **Run 20× Speed Test**, and wait for **Pending benchmark uploads** to return to zero. Confirm the corresponding record in the Firebase `research` Firestore database; a completed local benchmark alone does not prove an upload. Disable uploads after testing if desired.
+3. Turn networking back on. In Settings, enable **Upload benchmark results**, then run **Run 20× Speed Test** in advanced research tools and wait for **Pending benchmark uploads** in Settings to return to zero. Confirm the corresponding record in the Firebase `research` Firestore database; a completed local benchmark alone does not prove an upload. Disable uploads after testing if desired.
 4. To check health reporting, separately enable **Allow app health reporting**, run an analysis, and check the Firebase Performance dashboard for `on_device_analysis`, `model_load`, `image_preprocessing`, `onnx_inference`, and `gradcam_render`. Firebase batches and samples events, so one analysis may not immediately appear. Turn reporting off and restart the app afterward. Verify a controlled test crash in a test build and its report in Crashlytics before claiming crash reporting works; do not ship a crash trigger in the release.
 
 Firestore App Check enforcement does not stop offline inference, but it can block uploads. [Firebase's Play Integrity guidance](https://firebase.google.com/docs/app-check/android/play-integrity-provider) describes the required project linking and distribution-specific settings. By default, `PLAY_RECOGNIZED` is required, which an app not published on Google Play cannot obtain. For exclusive distribution outside Google Play, Firebase recommends not requiring `PLAY_RECOGNIZED` or `LICENSED` and requiring device integrity instead. Review this security tradeoff before changing the App Check configuration; never disable Firestore enforcement just to make a test pass.
@@ -167,7 +171,7 @@ No Android Studio or build setup required—download the pre-built APK directly 
 
 1. Open [**GitHub Releases (Latest)**](https://github.com/FarrelAD/dermascan-mobilenetv3-xai/releases/latest) and download `Dekko-v*-release.apk`.
 2. Tap the downloaded `.apk` file and allow **"Install unknown apps"** from your browser if prompted.
-3. Open **Dekko** and test immediately offline using the built-in **Quick Demo Cases** (`benign_1`, `benign_2`, `malignant_1`, `malignant_2`) or your own dermoscopic image.
+3. Open **Dekko** and download a model from **Models**. Once it is installed, explore the bundled dermoscopic examples or choose your own image; analysis runs offline.
 
 ### Building & Publishing a Release APK (Maintainers)
 
@@ -181,12 +185,12 @@ Copy-Item keystore.properties.example keystore.properties  # fill in your passwo
 .\gradlew.bat assembleRelease
 
 # 3. Publish to GitHub Releases (using GitHub CLI)
-gh release create v1.0.0 app\build\outputs\apk\release\Dekko-v1.0.0-release.apk `
-  --title "Dekko v1.0.0 (Demo APK)" `
-  --notes "Offline Android demo APK with MobileNetV2, MobileNetV3-Small, and MobileNetV3-Large ONNX models + Grad-CAM XAI."
+gh release create v1.6.0 app\build\outputs\apk\release\Dekko-v1.6.0-release.apk `
+  --title "Dekko v1.6.0 (Demo APK)" `
+  --notes-file RELEASE_NOTES.md
 ```
 
-Or use the automated [GitHub Actions release workflow](.github/workflows/release.yml) by uploading your exported `shared/models/*.onnx` files once to a `models-v1` GitHub Release, adding `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in **Settings → Secrets and variables → Actions**, and pushing a `v*` tag (e.g., `git tag v1.0.0 && git push --tags`).
+Or use the automated [GitHub Actions release workflow](.github/workflows/release.yml) by uploading your exported `shared/models/*.onnx` files once to a `models-v1` GitHub Release, adding `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in **Settings → Secrets and variables → Actions**, and pushing the release tag from the approved `main` commit (e.g., `git tag v1.6.0` followed by `git push origin v1.6.0`).
 
 For local USB debugging (`adb`):
 
