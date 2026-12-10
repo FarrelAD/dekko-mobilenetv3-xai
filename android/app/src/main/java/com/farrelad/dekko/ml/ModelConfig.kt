@@ -1,5 +1,8 @@
 package com.farrelad.dekko.ml
 
+import androidx.annotation.StringRes
+import com.farrelad.dekko.R
+
 enum class DermaModel(
     val id: String,
     val displayName: String,
@@ -43,15 +46,44 @@ enum class DermaModel(
 }
 
 data class SampleImage(
-    val name: String,
+    @StringRes val nameRes: Int,
     val label: String,
+    @StringRes val labelRes: Int,
     val assetPath: String,
 )
 
+@StringRes
+fun groundTruthLabelRes(label: String): Int =
+    if (label.equals("Malignant", ignoreCase = true)) {
+        R.string.label_malignant
+    } else {
+        R.string.label_benign
+    }
+
 val BUNDLED_SAMPLES =
     listOf(
-        SampleImage("Malignant 1", "Malignant", "samples/malignant_1.jpg"),
-        SampleImage("Malignant 2", "Malignant", "samples/malignant_2.jpg"),
-        SampleImage("Benign 1", "Benign", "samples/benign_1.jpg"),
-        SampleImage("Benign 2", "Benign", "samples/benign_2.jpg"),
+        SampleImage(
+            nameRes = R.string.sample_malignant_1,
+            label = "Malignant",
+            labelRes = R.string.label_malignant,
+            assetPath = "samples/malignant_1.jpg",
+        ),
+        SampleImage(
+            nameRes = R.string.sample_malignant_2,
+            label = "Malignant",
+            labelRes = R.string.label_malignant,
+            assetPath = "samples/malignant_2.jpg",
+        ),
+        SampleImage(
+            nameRes = R.string.sample_benign_1,
+            label = "Benign",
+            labelRes = R.string.label_benign,
+            assetPath = "samples/benign_1.jpg",
+        ),
+        SampleImage(
+            nameRes = R.string.sample_benign_2,
+            label = "Benign",
+            labelRes = R.string.label_benign,
+            assetPath = "samples/benign_2.jpg",
+        ),
     )

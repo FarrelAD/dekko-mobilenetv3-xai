@@ -7,8 +7,10 @@ import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.farrelad.dekko.R
 import com.farrelad.dekko.ml.BUNDLED_SAMPLES
 import com.farrelad.dekko.ml.BenchmarkSummary
 import com.farrelad.dekko.ml.DermaModel
@@ -24,16 +26,20 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class DermaTab(val label: String) {
-    HOME("Home"),
-    ANALYSIS("Result"),
-    LAB("Research"),
+enum class DermaTab(
+    @StringRes val labelRes: Int,
+) {
+    HOME(R.string.nav_home),
+    ANALYSIS(R.string.nav_result),
+    LAB(R.string.nav_research),
 }
 
-enum class CamViewMode(val label: String) {
-    OVERLAY("Heatmap"),
-    ORIGINAL("Original"),
-    SIDE_BY_SIDE("Compare"),
+enum class CamViewMode(
+    @StringRes val labelRes: Int,
+) {
+    OVERLAY(R.string.cam_mode_overlay),
+    ORIGINAL(R.string.cam_mode_original),
+    SIDE_BY_SIDE(R.string.cam_mode_compare),
 }
 
 data class DermaScanUiState(
@@ -41,7 +47,7 @@ data class DermaScanUiState(
     val showOnboarding: Boolean = true,
     val selectedModel: DermaModel = DermaModel.MOBILENET_V3_SMALL,
     val selectedSampleIdx: Int = -1,
-    val sourceTitle: String = "",
+    val sourceTitle: UiText? = null,
     val sourceGroundTruth: String? = null,
     val currentBitmap: Bitmap? = null,
     val sampleThumbnails: List<Bitmap?> = List(BUNDLED_SAMPLES.size) { null },
@@ -51,7 +57,7 @@ data class DermaScanUiState(
     val benchmark: BenchmarkSummary? = null,
     val isAnalyzing: Boolean = false,
     val isBenchmarking: Boolean = false,
-    val errorMessage: String? = null,
+    val errorMessage: UiText? = null,
 )
 
 class DermaScanViewModel(application: Application) : AndroidViewModel(application) {
@@ -128,7 +134,7 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
             it.copy(
                 result = null,
                 currentBitmap = null,
-                sourceTitle = "",
+                sourceTitle = null,
                 sourceGroundTruth = null,
                 errorMessage = null,
                 isAnalyzing = true,
@@ -146,13 +152,18 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
                 }
             if (generation != analysisGeneration) return@launch
             if (bmp == null) {
-                _uiState.update { it.copy(isAnalyzing = false, errorMessage = "Could not load sample image.") }
+                _uiState.update {
+                    it.copy(
+                        isAnalyzing = false,
+                        errorMessage = UiText.Resource(R.string.error_load_sample),
+                    )
+                }
                 return@launch
             }
             _uiState.update {
                 it.copy(
                     selectedSampleIdx = index,
-                    sourceTitle = "HAM10000 · ${sample.name}",
+                    sourceTitle = UiText.Resource(R.string.source_sample_format, listOf(UiText.Resource(sample.nameRes))),
                     sourceGroundTruth = sample.label,
                     currentBitmap = bmp,
                     benchmark = null,
@@ -165,14 +176,14 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun analyzeUri(
         uri: Uri,
-        sourceLabel: String,
+        sourceTitle: UiText,
     ) {
         val generation = ++analysisGeneration
         _uiState.update {
             it.copy(
                 result = null,
                 currentBitmap = null,
-                sourceTitle = "",
+                sourceTitle = null,
                 sourceGroundTruth = null,
                 errorMessage = null,
                 isAnalyzing = true,
@@ -184,13 +195,18 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
             val bmp = withContext(Dispatchers.IO) { decodeUriBitmap(context, uri) }
             if (generation != analysisGeneration) return@launch
             if (bmp == null) {
-                _uiState.update { it.copy(isAnalyzing = false, errorMessage = "Could not decode the selected image.") }
+                _uiState.update {
+                    it.copy(
+                        isAnalyzing = false,
+                        errorMessage = UiText.Resource(R.string.error_decode_image),
+                    )
+                }
                 return@launch
             }
             _uiState.update {
                 it.copy(
                     selectedSampleIdx = -1,
-                    sourceTitle = sourceLabel,
+                    sourceTitle = sourceTitle,
                     sourceGroundTruth = null,
                     currentBitmap = bmp,
                     benchmark = null,
@@ -247,7 +263,7 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
                     _uiState.update {
                         it.copy(
                             isAnalyzing = false,
-                            errorMessage = e.message ?: "On-device analysis failed.",
+                            errorMessage = e.message?.let(UiText::Dynamic) ?: UiText.Resource(R.string.error_analysis_failed),
                         )
                     }
                 }
@@ -269,7 +285,7 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
                 }
 
             if (bmp == null) {
-                _uiState.update { it.copy(errorMessage = "No image available to run benchmark.") }
+                _uiState.update { it.copy(errorMessage = UiText.Resource(R.string.error_benchmark_no_image)) }
                 return@launch
             }
 
@@ -288,7 +304,12 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
                     it.copy(
                         benchmark = summary,
                         isBenchmarking = false,
-                        errorMessage = if (queueFailed) "Benchmark could not be queued for upload. Copy its JSON to save it." else null,
+                        errorMessage =
+                            if (queueFailed) {
+                                UiText.Resource(R.string.error_benchmark_queue_failed)
+                            } else {
+                                null
+                            },
                     )
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -299,7 +320,7 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
                 _uiState.update {
                     it.copy(
                         isBenchmarking = false,
-                        errorMessage = e.message ?: "Benchmark failed.",
+                        errorMessage = e.message?.let(UiText::Dynamic) ?: UiText.Resource(R.string.error_benchmark_failed),
                     )
                 }
             }

@@ -28,7 +28,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.farrelad.dekko.R
 import com.farrelad.dekko.ui.theme.DermaAmberDark
 import com.farrelad.dekko.ui.theme.DermaAmberSoft
 import com.farrelad.dekko.ui.theme.DermaBackground
@@ -59,7 +61,7 @@ fun ResearchDisclaimerPill(
                 modifier = Modifier.size(18.dp),
             )
             Text(
-                text = "Research & educational screening aid only — not a medical diagnosis. Tap for details.",
+                text = stringResource(R.string.disclaimer_pill_text),
                 style = MaterialTheme.typography.bodySmall,
                 color = DermaAmberDark,
                 modifier = Modifier.weight(1f),
@@ -104,24 +106,19 @@ fun ResearchDisclaimerSheet(onDismiss: () -> Unit) {
                     }
                 }
                 Text(
-                    text = "Important Research Notice",
+                    text = stringResource(R.string.disclaimer_sheet_title),
                     style = MaterialTheme.typography.titleLarge,
                     color = DermaTextPrimary,
                 )
             }
 
             Text(
-                text =
-                    "Dekko is an on-device Explainable AI (MobileNetV3 + Grad-CAM) research prototype " +
-                        "trained on the HAM10000 dermatology dataset.",
+                text = stringResource(R.string.disclaimer_sheet_lead),
                 style = MaterialTheme.typography.bodyMedium,
                 color = DermaTextPrimary,
             )
             Text(
-                text =
-                    "• It is designed for educational demonstrations and computer-vision research.\n" +
-                        "• It is NOT a certified medical device and cannot replace a licensed dermatologist.\n" +
-                        "• Image analysis runs on your phone. Optional benchmark and app health reporting can send diagnostic data.",
+                text = stringResource(R.string.disclaimer_sheet_bullets),
                 style = MaterialTheme.typography.bodyMedium,
                 color = DermaTextSecondary,
             )
@@ -136,7 +133,7 @@ fun ResearchDisclaimerSheet(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .height(50.dp),
             ) {
-                Text("Got It")
+                Text(stringResource(R.string.action_got_it))
             }
         }
     }

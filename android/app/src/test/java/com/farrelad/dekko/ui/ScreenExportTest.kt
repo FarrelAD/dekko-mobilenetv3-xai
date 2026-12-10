@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
+import com.farrelad.dekko.R
 import com.farrelad.dekko.ml.BUNDLED_SAMPLES
 import com.farrelad.dekko.ml.BenchmarkSummary
 import com.farrelad.dekko.ml.CamRenderer
@@ -21,6 +22,7 @@ import com.farrelad.dekko.ui.screens.ResultScreen
 import com.farrelad.dekko.ui.state.CamViewMode
 import com.farrelad.dekko.ui.state.DermaScanUiState
 import com.farrelad.dekko.ui.state.DermaTab
+import com.farrelad.dekko.ui.state.UiText
 import com.farrelad.dekko.ui.theme.DermaBackground
 import com.farrelad.dekko.ui.theme.DermaScanTheme
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -169,7 +171,7 @@ class ScreenExportTest {
                 showOnboarding = false,
                 selectedModel = DermaModel.MOBILENET_V3_LARGE,
                 selectedSampleIdx = 0,
-                sourceTitle = "HAM10000 · Malignant 1",
+                sourceTitle = UiText.Resource(R.string.source_sample_format, listOf(UiText.Resource(R.string.sample_malignant_1))),
                 sourceGroundTruth = "Malignant",
                 currentBitmap = sampleBmp,
                 sampleThumbnails = thumbs,
@@ -235,6 +237,137 @@ class ScreenExportTest {
         composeRule.waitForIdle()
         composeRule.onRoot().captureRoboImage(
             filePath = File(outputDir, "ui-lab.png").path,
+            roborazziOptions = recordOptions,
+        )
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "in-${RobolectricDeviceQualifiers.Pixel7}")
+    fun exportOnboardingScreenId() {
+        composeRule.setContent {
+            DermaScanTheme {
+                OnboardingScreen(onFinished = {})
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage(
+            filePath = File(outputDir, "ui-onboarding-id.png").path,
+            roborazziOptions = recordOptions,
+        )
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "in-${RobolectricDeviceQualifiers.Pixel7}")
+    fun exportHomeScreenId() {
+        val thumbs = loadSampleThumbnails()
+        val state =
+            DermaScanUiState(
+                activeTab = DermaTab.HOME,
+                showOnboarding = false,
+                selectedModel = DermaModel.MOBILENET_V3_SMALL,
+                sampleThumbnails = thumbs,
+            )
+        composeRule.setContent {
+            PreviewShell(activeTab = DermaTab.HOME) { innerPadding ->
+                HomeScreen(
+                    state = state,
+                    contentPadding = innerPadding,
+                    onTakePhoto = {},
+                    onPickGallery = {},
+                    onSelectSample = {},
+                    onOpenModels = {},
+                    onOpenAbcdeGuide = {},
+                    onOpenOnboarding = {},
+                    onOpenDisclaimer = {},
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage(
+            filePath = File(outputDir, "ui-home-id.png").path,
+            roborazziOptions = recordOptions,
+        )
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "in-${RobolectricDeviceQualifiers.Pixel7}")
+    fun exportAnalysisScreenId() {
+        val thumbs = loadSampleThumbnails()
+        val sampleBmp = thumbs.first() ?: Bitmap.createBitmap(224, 224, Bitmap.Config.ARGB_8888)
+        val result = buildSampleInferenceResult(sampleBmp)
+        val state =
+            DermaScanUiState(
+                activeTab = DermaTab.ANALYSIS,
+                showOnboarding = false,
+                selectedModel = DermaModel.MOBILENET_V3_LARGE,
+                selectedSampleIdx = 0,
+                sourceTitle = UiText.Resource(R.string.source_sample_format, listOf(UiText.Resource(R.string.sample_malignant_1))),
+                sourceGroundTruth = "Malignant",
+                currentBitmap = sampleBmp,
+                sampleThumbnails = thumbs,
+                camViewMode = CamViewMode.OVERLAY,
+                overlayAlpha = 0.45f,
+                result = result,
+            )
+        composeRule.setContent {
+            PreviewShell(activeTab = DermaTab.ANALYSIS) { innerPadding ->
+                ResultScreen(
+                    state = state,
+                    contentPadding = innerPadding,
+                    onTakePhoto = {},
+                    onPickGallery = {},
+                    onTryFirstSample = {},
+                    onOpenLab = {},
+                    onOpenDisclaimer = {},
+                    onViewModeChange = {},
+                    onAlphaChange = {},
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage(
+            filePath = File(outputDir, "ui-analysis-id.png").path,
+            roborazziOptions = recordOptions,
+        )
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "in-${RobolectricDeviceQualifiers.Pixel7}")
+    fun exportResearchLabScreenId() {
+        val state =
+            DermaScanUiState(
+                activeTab = DermaTab.LAB,
+                showOnboarding = false,
+                selectedModel = DermaModel.MOBILENET_V3_LARGE,
+                benchmark =
+                    BenchmarkSummary(
+                        model = DermaModel.MOBILENET_V3_LARGE,
+                        runs = 20,
+                        meanMs = 14.82,
+                        medianMs = 14.50,
+                        minMs = 13.10,
+                        p95Ms = 17.40,
+                        fps = 67.5,
+                        deviceName = "Pixel 7",
+                        androidVersion = "Android 14 (API 34)",
+                        abi = "arm64-v8a",
+                        cpuCores = 8,
+                    ),
+            )
+        composeRule.setContent {
+            PreviewShell(activeTab = DermaTab.LAB) { innerPadding ->
+                ResearchLabScreen(
+                    state = state,
+                    contentPadding = innerPadding,
+                    onSelectModel = {},
+                    onRunBenchmark = {},
+                )
+            }
+        }
+        composeRule.mainClock.advanceTimeBy(700)
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage(
+            filePath = File(outputDir, "ui-lab-id.png").path,
             roborazziOptions = recordOptions,
         )
     }

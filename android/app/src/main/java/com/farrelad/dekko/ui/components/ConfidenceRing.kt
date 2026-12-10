@@ -30,10 +30,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.farrelad.dekko.R
 import com.farrelad.dekko.ui.theme.DermaCoral
 import com.farrelad.dekko.ui.theme.DermaCoralDark
 import com.farrelad.dekko.ui.theme.DermaCoralSoft
@@ -64,6 +66,9 @@ fun ConfidenceRing(
     val ringColor = if (isMalignant) DermaCoral else DermaGreen
     val secondaryArcColor = if (isMalignant) DermaGreen.copy(alpha = 0.25f) else DermaCoral.copy(alpha = 0.22f)
     val pctText = String.format(Locale.US, "%.0f%%", confidence * 100f)
+    val classLabel =
+        stringResource(if (isMalignant) R.string.label_malignant else R.string.label_benign).lowercase(Locale.getDefault())
+    val ringDescription = stringResource(R.string.confidence_ring_cd, pctText, classLabel)
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -75,7 +80,7 @@ fun ConfidenceRing(
                 Modifier
                     .size(188.dp)
                     .semantics {
-                        contentDescription = "Model score $pctText, ${if (isMalignant) "malignant" else "benign"} test class"
+                        contentDescription = ringDescription
                     },
         ) {
             Canvas(modifier = Modifier.size(172.dp)) {
@@ -123,7 +128,7 @@ fun ConfidenceRing(
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = "Model score",
+                    text = stringResource(R.string.confidence_ring_title),
                     style = MaterialTheme.typography.labelSmall,
                     color = DermaTextSecondary,
                 )
@@ -135,7 +140,10 @@ fun ConfidenceRing(
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = if (isMalignant) "Malignant class" else "Benign class",
+                    text =
+                        stringResource(
+                            if (isMalignant) R.string.confidence_ring_malignant_class else R.string.confidence_ring_benign_class,
+                        ),
                     style = MaterialTheme.typography.labelMedium,
                     color = if (isMalignant) DermaCoralDark else DermaGreenDark,
                 )
@@ -153,14 +161,14 @@ fun ConfidenceRing(
                 dotColor = DermaGreen,
                 bgColor = DermaGreenSoft.copy(alpha = 0.7f),
                 textColor = DermaGreenDark,
-                label = "Benign",
+                label = stringResource(R.string.label_benign),
                 value = String.format(Locale.US, "%.1f%%", pBenign * 100f),
             )
             ProbabilityPill(
                 dotColor = DermaCoral,
                 bgColor = DermaCoralSoft.copy(alpha = 0.7f),
                 textColor = DermaCoralDark,
-                label = "Malignant",
+                label = stringResource(R.string.label_malignant),
                 value = String.format(Locale.US, "%.1f%%", pMalClamped * 100f),
             )
         }
