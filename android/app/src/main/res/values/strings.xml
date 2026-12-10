@@ -165,7 +165,7 @@
     <string name="abcde_c_title">Color</string>
     <string name="abcde_c_desc">Uneven shades of brown, black, tan, red, white, or blue.</string>
     <string name="abcde_d_title">Diameter</string>
-    <string name="abcde_d_desc">Spot is larger than 6 mm across (about the size of a pencil eraser).</string>
+    <string name="abcde_d_desc">A spot may grow larger than 6 mm across, but melanoma can be smaller.</string>
     <string name="abcde_e_title">Evolving</string>
     <string name="abcde_e_desc">The spot is changing in size, shape, color, or begins to itch or bleed.</string>
     <string name="disclaimer_pill_text">Research &amp; educational screening aid only — not a medical diagnosis. Tap for details.</string>

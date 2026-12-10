@@ -165,7 +165,7 @@
     <string name="abcde_c_title">Warna (Color)</string>
     <string name="abcde_c_desc">Warna tidak merata antara cokelat, hitam, sawo matang, merah, putih, atau biru.</string>
     <string name="abcde_d_title">Diameter</string>
-    <string name="abcde_d_desc">Ukuran bintik lebih dari 6 mm (sekitar ukuran penghapus pensil).</string>
+    <string name="abcde_d_desc">Bercak dapat tumbuh lebih besar dari 6 mm, tetapi melanoma bisa lebih kecil.</string>
     <string name="abcde_e_title">Evolusi (Evolving)</string>
     <string name="abcde_e_desc">Bintik berubah ukuran, bentuk, warna, atau mulai terasa gatal maupun berdarah.</string>
     <string name="disclaimer_pill_text">Hanya alat bantu skrining riset &amp; edukasi — bukan diagnosis medis. Ketuk untuk detail.</string>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_learn">Belajar</string>
+    <string name="nav_models">Model</string>
+    <string name="nav_settings">Setelan</string>
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_language">Bahasa</string>
+    <string name="settings_about_title">Tentang Dekko</string>
+    <string name="settings_about_body">Pelajari prototipe riset ini dan keterbatasannya.</string>
+    <string name="settings_about_action">Baca pemberitahuan riset</string>
+    <string name="settings_research_link_body">Kelola pelaporan kesehatan aplikasi dan unggahan benchmark opsional di Pengaturan.</string>
+    <string name="settings_open">Buka pengaturan</string>
+    <string name="home_learn_title">Kenali kulit Anda</string>
+    <string name="home_learn_body">Pelajari tanda yang perlu diperhatikan dan cara kerja Dekko →</string>
+    <string name="home_models_title">Jelajahi model</string>
+    <string name="home_models_body">Lihat model riset dan perbedaannya →</string>
+    <string name="learn_title">Kenali kulit Anda</string>
+    <string name="learn_intro">Pengetahuan sederhana dapat membantu Anda memperhatikan perubahan dan berdiskusi dengan tenaga medis.</string>
+    <string name="learn_melanoma_title">Mengenal melanoma</string>
+    <string name="learn_melanoma_body">Melanoma adalah kanker yang bermula pada sel pembentuk pigmen. Melanoma dapat muncul sebagai bercak baru atau perubahan pada bercak yang sudah ada. Perubahan tidak selalu berarti kanker, tetapi dapat diperiksa oleh tenaga medis.</string>
+    <string name="learn_abcde_intro">Tanda ini membantu Anda memperhatikan perubahan, bukan untuk mendiagnosis bercak.</string>
+    <string name="learn_abcde_limit">Melanoma mungkin hanya memiliki satu atau dua tanda ini dan dapat berukuran kurang dari 6 mm. Periksakan bercak yang mengkhawatirkan meskipun tidak sesuai panduan ini.</string>
+    <string name="learn_advice_title">Kapan mencari bantuan</string>
+    <string name="learn_advice_body">Konsultasikan dengan tenaga medis jika ada bercak baru atau berubah, luka yang tidak sembuh, atau bercak yang berdarah, gatal, atau mengkhawatirkan. Kanker kulit dapat terjadi pada semua warna kulit dan muncul di telapak tangan, telapak kaki, atau sekitar kuku. Jangan menunggu hasil aplikasi sebelum mencari bantuan.</string>
+    <string name="learn_dekko_title">Cara kerja Dekko</string>
+    <string name="learn_dekko_body">Dekko menjalankan model riset di perangkat Anda dan menampilkan peta fokus dari area yang memengaruhi hasilnya. Model dilatih dengan gambar dermoskopi; foto biasa mungkin tidak sesuai. Peta dan hasil model tidak dapat mendiagnosis atau menyingkirkan kanker maupun menggantikan tenaga medis.</string>
+    <string name="learn_sources_title">Baca lebih lanjut</string>
+    <string name="learn_sources_note">Sumber ini dibuka di browser dan memerlukan koneksi internet.</string>
+    <string name="learn_source_nci">National Cancer Institute: tanda melanoma ↗</string>
+    <string name="learn_source_aad">American Academy of Dermatology: kulit berwarna lebih gelap ↗</string>
+    <string name="models_title">Jelajahi model</string>
+    <string name="models_intro">Model riset ini menganalisis gambar dermoskopi di perangkat Anda. Hasilnya bukan diagnosis medis.</string>
+    <string name="models_gallery_title">Pilih model</string>
+    <string name="models_gallery_intro">Unduh pilihan, lalu ketuk kartunya untuk memilih.</string>
+    <string name="models_small_description">Unduhan lebih kecil · %1$.1f MB</string>
+    <string name="models_large_description">Sensitivitas lebih tinggi pada dataset uji riset · %1$.1f MB</string>
+    <string name="models_v2_description">Model pembanding riset sebelumnya · %1$.1f MB</string>
+    <string name="models_selected">Dipilih</string>
+    <string name="models_installed">Terpasang · ketuk untuk memilih</string>
+    <string name="models_custom_selected">Model impor yang belum terverifikasi dipilih. Jangan mengandalkan hasilnya.</string>
+    <string name="models_custom_intro">Impor dan kelola model yang belum terverifikasi untuk riset.</string>
+    <string name="models_research_title">Bandingkan detail riset</string>
+    <string name="models_research_body">Jelajahi metrik dataset uji, benchmark perangkat, model impor, dan pengaturan pelaporan.</string>
+    <string name="models_open_research">Buka alat riset lanjutan</string>
+    <string name="models_back">Kembali ke model</string>
+</resources>

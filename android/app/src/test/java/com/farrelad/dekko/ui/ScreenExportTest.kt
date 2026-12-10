@@ -16,9 +16,12 @@ import com.farrelad.dekko.ml.DermaModel
 import com.farrelad.dekko.ml.InferenceResult
 import com.farrelad.dekko.ui.components.DermaNavigation
 import com.farrelad.dekko.ui.screens.HomeScreen
+import com.farrelad.dekko.ui.screens.LearnScreen
+import com.farrelad.dekko.ui.screens.ModelsScreen
 import com.farrelad.dekko.ui.screens.OnboardingScreen
 import com.farrelad.dekko.ui.screens.ResearchLabScreen
 import com.farrelad.dekko.ui.screens.ResultScreen
+import com.farrelad.dekko.ui.screens.SettingsScreen
 import com.farrelad.dekko.ui.state.CamViewMode
 import com.farrelad.dekko.ui.state.DermaScanUiState
 import com.farrelad.dekko.ui.state.DermaTab
@@ -49,6 +52,72 @@ class ScreenExportTest {
     val composeRule = createComposeRule()
 
     private val recordOptions = RoborazziOptions(taskType = RoborazziTaskType.Record)
+
+    @Test
+    fun exportLearnScreen() {
+        composeRule.setContent {
+            PreviewShell(activeTab = DermaTab.LEARN) { innerPadding ->
+                LearnScreen(contentPadding = innerPadding)
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage(
+            filePath = File(outputDir, "ui-learn.png").path,
+            roborazziOptions = recordOptions,
+        )
+    }
+
+    @Test
+    fun exportModelsScreen() {
+        composeRule.setContent {
+            PreviewShell(activeTab = DermaTab.LAB) { innerPadding ->
+                ModelsScreen(
+                    state = DermaScanUiState(),
+                    contentPadding = innerPadding,
+                    onSelectModel = {},
+                    onDownloadModel = {},
+                    onCancelDownload = {},
+                    onRemoveModel = {},
+                    onImportModel = {},
+                    onOpenAdvanced = {},
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage(
+            filePath = File(outputDir, "ui-models.png").path,
+            roborazziOptions = recordOptions,
+        )
+    }
+
+    @Test
+    fun exportSettingsScreen() {
+        composeRule.setContent {
+            PreviewShell(activeTab = DermaTab.SETTINGS) { innerPadding ->
+                SettingsScreen(contentPadding = innerPadding, onOpenDisclaimer = {})
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage(
+            filePath = File(outputDir, "ui-settings.png").path,
+            roborazziOptions = recordOptions,
+        )
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "in-w320dp-h640dp-xhdpi")
+    fun exportSettingsSmallIndonesian() {
+        composeRule.setContent {
+            PreviewShell(activeTab = DermaTab.SETTINGS) { innerPadding ->
+                SettingsScreen(contentPadding = innerPadding, onOpenDisclaimer = {})
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage(
+            filePath = File(outputDir, "ui-settings-small-id.png").path,
+            roborazziOptions = recordOptions,
+        )
+    }
 
     private val outputDir: File by lazy {
         // Keep generated screenshots in the build directory.

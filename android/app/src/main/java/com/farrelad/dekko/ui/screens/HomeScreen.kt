@@ -57,6 +57,7 @@ fun HomeScreen(
     onPickGallery: () -> Unit,
     onSelectSample: (Int) -> Unit,
     onOpenModels: () -> Unit,
+    onOpenLearn: () -> Unit = {},
     onOpenResult: () -> Unit = {},
     onOpenAbcdeGuide: () -> Unit,
     onOpenOnboarding: () -> Unit,
@@ -171,6 +172,22 @@ fun HomeScreen(
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
+                }
+            }
+        }
+        item {
+            Surface(onClick = onOpenLearn, color = DermaGreenSoft, shape = RoundedCornerShape(24.dp)) {
+                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.home_learn_title), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.home_learn_body), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+        item {
+            Surface(onClick = onOpenModels, color = DermaSurface, shape = RoundedCornerShape(24.dp)) {
+                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.home_models_title), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.home_models_body), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }

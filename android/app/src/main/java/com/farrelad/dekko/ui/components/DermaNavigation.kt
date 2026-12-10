@@ -19,9 +19,11 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.farrelad.dekko.R
 import com.farrelad.dekko.ui.state.DermaTab
@@ -57,8 +60,8 @@ fun DermaNavigation(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                listOf(DermaTab.HOME, DermaTab.LAB).forEachIndexed { index, tab ->
-                    if (index == 1) {
+                listOf(DermaTab.HOME, DermaTab.LEARN, DermaTab.LAB, DermaTab.SETTINGS).forEachIndexed { index, tab ->
+                    if (index == 2) {
                         Column(
                             modifier = Modifier.weight(1f),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -96,15 +99,21 @@ fun DermaNavigation(
                         )
                         Spacer(Modifier.height(4.dp))
                         Icon(
-                            if (tab == DermaTab.HOME) Icons.Outlined.Home else Icons.Outlined.Science,
+                            when (tab) {
+                                DermaTab.HOME -> Icons.Outlined.Home
+                                DermaTab.LEARN -> Icons.AutoMirrored.Outlined.MenuBook
+                                DermaTab.SETTINGS -> Icons.Outlined.Settings
+                                else -> Icons.Outlined.Science
+                            },
                             contentDescription = null,
                             tint = color,
                         )
                         Text(
-                            stringResource(tab.labelRes),
+                            stringResource(if (tab == DermaTab.LAB) R.string.nav_models else tab.labelRes),
                             style = MaterialTheme.typography.labelMedium,
                             color = color,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }
