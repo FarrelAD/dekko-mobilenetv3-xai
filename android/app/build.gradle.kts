@@ -91,11 +91,6 @@ android {
         compose = true
     }
 
-    androidResources {
-        // Keep ONNX models uncompressed in APK for fast memory-mapped / asset loading
-        noCompress += "onnx"
-    }
-
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
@@ -154,15 +149,7 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
 
-val sharedModelsDir = rootProject.layout.projectDirectory.dir("../shared/models")
 val sharedSamplesDir = rootProject.layout.projectDirectory.dir("../shared/samples")
-
-val syncSharedModels by tasks.registering(Copy::class) {
-    from(sharedModelsDir) {
-        include("*.onnx", "model_manifest.json")
-    }
-    into(layout.projectDirectory.dir("src/main/assets/models"))
-}
 
 val syncSharedSamples by tasks.registering(Copy::class) {
     from(sharedSamplesDir) {
@@ -172,5 +159,5 @@ val syncSharedSamples by tasks.registering(Copy::class) {
 }
 
 tasks.named("preBuild") {
-    dependsOn(syncSharedModels, syncSharedSamples)
+    dependsOn(syncSharedSamples)
 }

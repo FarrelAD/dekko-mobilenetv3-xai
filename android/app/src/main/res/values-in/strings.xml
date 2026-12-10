@@ -179,4 +179,22 @@
     <string name="error_benchmark_no_image">Tidak ada gambar untuk menjalankan benchmark.</string>
     <string name="error_benchmark_queue_failed">Benchmark gagal dimasukkan ke antrean unggah. Salin JSON untuk menyimpannya.</string>
     <string name="error_benchmark_failed">Benchmark gagal.</string>
+    <string name="error_model_not_installed">Belum ada model terpasang. Unduh model di Research Lab terlebih dahulu.</string>
+    <string name="error_model_integrity">Model yang diunduh gagal pemeriksaan integritas dan dibuang.</string>
+    <string name="error_model_download_failed">Unduhan model gagal. Periksa koneksi lalu coba lagi.</string>
+    <string name="error_model_import_failed">Berkas model ini tidak dapat diimpor.</string>
+    <string name="model_tag_unverified">Belum terverifikasi</string>
+    <string name="model_action_download">Unduh · %1$.1f MB</string>
+    <string name="model_action_remove">Hapus</string>
+    <string name="model_action_cancel">Batal</string>
+    <string name="model_action_import">Impor berkas .onnx</string>
+    <string name="model_action_replace">Ganti berkas</string>
+    <string name="model_downloading_format">Mengunduh… %1$d%%</string>
+    <string name="model_not_installed">Belum terpasang</string>
+    <string name="model_custom_title">Model impor</string>
+    <string name="model_custom_subtitle">Berkas .onnx apa pun dengan input 1×3×224×224 dan output logit + CAM. Tidak terverifikasi: hasil mungkin tidak andal.</string>
+    <string name="model_unverified_warning">Model impor belum terverifikasi. Jangan andalkan hasil ini.</string>
+    <string name="home_no_model_title">Belum ada model terpasang</string>
+    <string name="home_no_model_body">Model diunduh terpisah. Pasang satu untuk mulai menganalisis; inferensi lalu berjalan sepenuhnya di perangkat ini.</string>
+    <string name="home_no_model_cta">Dapatkan model</string>
 </resources>

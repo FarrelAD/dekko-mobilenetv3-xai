@@ -179,4 +179,22 @@
     <string name="error_benchmark_no_image">No image available to run benchmark.</string>
     <string name="error_benchmark_queue_failed">Benchmark could not be queued for upload. Copy its JSON to save it.</string>
     <string name="error_benchmark_failed">Benchmark failed.</string>
+    <string name="error_model_not_installed">No model installed. Download a model in Research Lab first.</string>
+    <string name="error_model_integrity">Downloaded model failed the integrity check and was discarded.</string>
+    <string name="error_model_download_failed">Model download failed. Check your connection and try again.</string>
+    <string name="error_model_import_failed">Could not import this model file.</string>
+    <string name="model_tag_unverified">Unverified</string>
+    <string name="model_action_download">Download · %1$.1f MB</string>
+    <string name="model_action_remove">Remove</string>
+    <string name="model_action_cancel">Cancel</string>
+    <string name="model_action_import">Import .onnx file</string>
+    <string name="model_action_replace">Replace file</string>
+    <string name="model_downloading_format">Downloading… %1$d%%</string>
+    <string name="model_not_installed">Not installed</string>
+    <string name="model_custom_title">Imported model</string>
+    <string name="model_custom_subtitle">Any .onnx with input 1×3×224×224 and logit + CAM outputs. Not verified: results may be unreliable.</string>
+    <string name="model_unverified_warning">Unverified imported model. Do not rely on these results.</string>
+    <string name="home_no_model_title">No model installed</string>
+    <string name="home_no_model_body">Models are downloaded separately. Install one to start analyzing; inference then runs fully on this device.</string>
+    <string name="home_no_model_cta">Get a model</string>
 </resources>
