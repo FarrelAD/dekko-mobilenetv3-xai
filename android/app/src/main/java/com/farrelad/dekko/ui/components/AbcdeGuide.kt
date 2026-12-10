@@ -23,8 +23,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.farrelad.dekko.R
 import com.farrelad.dekko.ui.theme.DermaBackground
 import com.farrelad.dekko.ui.theme.DermaBlue
 import com.farrelad.dekko.ui.theme.DermaSurfaceSoft
@@ -36,11 +38,11 @@ import com.farrelad.dekko.ui.theme.DermaTextSecondary
 fun AbcdeGuideSheet(onDismiss: () -> Unit) {
     val items =
         listOf(
-            Triple("A", "Asymmetry", "One half of the spot does not match the other half."),
-            Triple("B", "Border", "Edges are irregular, ragged, notched, or blurred."),
-            Triple("C", "Color", "Uneven shades of brown, black, tan, red, white, or blue."),
-            Triple("D", "Diameter", "Spot is larger than 6 mm across (about the size of a pencil eraser)."),
-            Triple("E", "Evolving", "The spot is changing in size, shape, color, or begins to itch or bleed."),
+            Triple("A", stringResource(R.string.abcde_a_title), stringResource(R.string.abcde_a_desc)),
+            Triple("B", stringResource(R.string.abcde_b_title), stringResource(R.string.abcde_b_desc)),
+            Triple("C", stringResource(R.string.abcde_c_title), stringResource(R.string.abcde_c_desc)),
+            Triple("D", stringResource(R.string.abcde_d_title), stringResource(R.string.abcde_d_desc)),
+            Triple("E", stringResource(R.string.abcde_e_title), stringResource(R.string.abcde_e_desc)),
         )
 
     ModalBottomSheet(
@@ -59,12 +61,12 @@ fun AbcdeGuideSheet(onDismiss: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "ABCDE Skin Check Guide",
+                text = stringResource(R.string.abcde_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = DermaTextPrimary,
             )
             Text(
-                text = "Dermatologists commonly look for these five visual signs when evaluating a mole or skin lesion:",
+                text = stringResource(R.string.abcde_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = DermaTextSecondary,
             )
@@ -114,7 +116,7 @@ fun AbcdeGuideSheet(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .height(50.dp),
             ) {
-                Text("Close Guide")
+                Text(stringResource(R.string.action_close_guide))
             }
         }
     }

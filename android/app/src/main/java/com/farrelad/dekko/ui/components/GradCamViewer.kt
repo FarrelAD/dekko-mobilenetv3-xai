@@ -34,12 +34,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.farrelad.dekko.R
 import com.farrelad.dekko.ml.CamRenderer
 import com.farrelad.dekko.ml.InferenceResult
 import com.farrelad.dekko.ui.state.CamViewMode
@@ -88,12 +90,12 @@ fun GradCamViewer(
                 }
                 Column {
                     Text(
-                        text = "AI Focus Map (Grad-CAM)",
+                        text = stringResource(R.string.cam_viewer_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = DermaTextPrimary,
                     )
                     Text(
-                        text = "See which skin areas guided this result",
+                        text = stringResource(R.string.cam_viewer_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = DermaTextSecondary,
                     )
@@ -124,10 +126,11 @@ fun GradCamViewer(
                                 .padding(vertical = 10.dp),
                     ) {
                         Text(
-                            text = mode.label,
+                            text = stringResource(mode.labelRes),
                             style = MaterialTheme.typography.labelMedium,
                             color = if (isSelected) DermaIndigoDark else DermaTextSecondary,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1,
                         )
                     }
                 }
@@ -143,7 +146,7 @@ fun GradCamViewer(
                     CamViewMode.OVERLAY -> {
                         Image(
                             bitmap = dynamicOverlay.asImageBitmap(),
-                            contentDescription = "Skin spot with AI Grad-CAM focus heatmap overlay",
+                            contentDescription = stringResource(R.string.cam_overlay_cd),
                             contentScale = ContentScale.Crop,
                             modifier =
                                 Modifier
@@ -156,7 +159,7 @@ fun GradCamViewer(
                     CamViewMode.ORIGINAL -> {
                         Image(
                             bitmap = result.roiBitmap.asImageBitmap(),
-                            contentDescription = "Original cropped skin spot photo",
+                            contentDescription = stringResource(R.string.cam_original_cd),
                             contentScale = ContentScale.Crop,
                             modifier =
                                 Modifier
@@ -178,7 +181,7 @@ fun GradCamViewer(
                             ) {
                                 Image(
                                     bitmap = result.roiBitmap.asImageBitmap(),
-                                    contentDescription = "Original photo",
+                                    contentDescription = stringResource(R.string.cam_side_original_cd),
                                     contentScale = ContentScale.Crop,
                                     modifier =
                                         Modifier
@@ -187,7 +190,7 @@ fun GradCamViewer(
                                             .clip(RoundedCornerShape(16.dp)),
                                 )
                                 Text(
-                                    text = "Original",
+                                    text = stringResource(R.string.cam_side_original_label),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = DermaTextSecondary,
                                 )
@@ -199,7 +202,7 @@ fun GradCamViewer(
                             ) {
                                 Image(
                                     bitmap = dynamicOverlay.asImageBitmap(),
-                                    contentDescription = "AI Focus Heatmap",
+                                    contentDescription = stringResource(R.string.cam_side_focus_cd),
                                     contentScale = ContentScale.Crop,
                                     modifier =
                                         Modifier
@@ -208,7 +211,7 @@ fun GradCamViewer(
                                             .clip(RoundedCornerShape(16.dp)),
                                 )
                                 Text(
-                                    text = "AI Focus",
+                                    text = stringResource(R.string.cam_side_focus_label),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = DermaIndigoDark,
                                 )
@@ -244,19 +247,19 @@ fun GradCamViewer(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = "Low AI Focus",
+                        text = stringResource(R.string.cam_legend_low),
                         style = MaterialTheme.typography.labelSmall,
                         color = DermaTextSecondary,
                     )
                     Text(
-                        text = "High AI Focus",
+                        text = stringResource(R.string.cam_legend_high),
                         style = MaterialTheme.typography.labelSmall,
                         color = DermaTextPrimary,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
                 Text(
-                    text = "Warmer colors indicate areas that influenced the model output. This map does not establish a diagnosis.",
+                    text = stringResource(R.string.cam_legend_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = DermaTextSecondary,
                 )
@@ -264,12 +267,13 @@ fun GradCamViewer(
 
             // Heatmap Opacity Control (only when heatmap is visible)
             if (viewMode != CamViewMode.ORIGINAL) {
+                val opacityDescription = stringResource(R.string.cam_opacity_cd)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        text = "Heatmap",
+                        text = stringResource(R.string.cam_opacity_label),
                         style = MaterialTheme.typography.labelMedium,
                         color = DermaTextSecondary,
                     )
@@ -284,7 +288,7 @@ fun GradCamViewer(
                                 activeTrackColor = DermaBlue,
                                 inactiveTrackColor = DermaSurfaceSoft,
                             ),
-                        modifier = Modifier.weight(1f).semantics { contentDescription = "Heatmap opacity" },
+                        modifier = Modifier.weight(1f).semantics { contentDescription = opacityDescription },
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(

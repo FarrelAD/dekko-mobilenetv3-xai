@@ -38,11 +38,13 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.farrelad.dekko.R
 import com.farrelad.dekko.ui.components.AbcdeGuideSheet
 import com.farrelad.dekko.ui.components.DermaNavigation
 import com.farrelad.dekko.ui.components.ResearchDisclaimerSheet
@@ -52,6 +54,7 @@ import com.farrelad.dekko.ui.screens.ResearchLabScreen
 import com.farrelad.dekko.ui.screens.ResultScreen
 import com.farrelad.dekko.ui.state.DermaScanViewModel
 import com.farrelad.dekko.ui.state.DermaTab
+import com.farrelad.dekko.ui.state.UiText
 import com.farrelad.dekko.ui.theme.DermaBackground
 import com.farrelad.dekko.ui.theme.DermaTextPrimary
 import kotlinx.coroutines.launch
@@ -69,10 +72,10 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
     var showDisclaimerSheet by rememberSaveable { mutableStateOf(false) }
     var showAbcdeSheet by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(state.errorMessage) {
-        val msg = state.errorMessage
-        if (msg != null) {
-            snackbarHostState.showSnackbar(msg)
+    val errorText = state.errorMessage?.asString()
+    LaunchedEffect(errorText) {
+        if (errorText != null) {
+            snackbarHostState.showSnackbar(errorText)
             viewModel.dismissError()
         }
     }
@@ -82,7 +85,7 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
             contract = ActivityResultContracts.GetContent(),
         ) { uri: Uri? ->
             if (uri != null) {
-                viewModel.analyzeUri(uri, "Gallery Photo")
+                viewModel.analyzeUri(uri, UiText.Resource(R.string.source_gallery_photo))
             }
         }
 
@@ -92,10 +95,12 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
         ) { success: Boolean ->
             val uri = pendingCameraUri
             if (success && uri != null) {
-                viewModel.analyzeUri(uri, "Camera Capture")
+                viewModel.analyzeUri(uri, UiText.Resource(R.string.source_camera_capture))
             }
         }
 
+    val cameraPermissionDeniedMessage = stringResource(R.string.error_camera_permission_denied)
+    val benchmarkCopiedMessage = stringResource(R.string.lab_benchmark_copied)
     val cameraPermissionLauncher =
         rememberLauncherForActivityResult(
             contract = ActivityResultContracts.RequestPermission(),
@@ -106,9 +111,7 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
                 cameraLauncher.launch(uri)
             } else {
                 scope.launch {
-                    snackbarHostState.showSnackbar(
-                        "Camera permission was denied. Choose an image or enable camera access in Settings.",
-                    )
+                    snackbarHostState.showSnackbar(cameraPermissionDeniedMessage)
                 }
             }
         }
@@ -199,7 +202,7 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
                             contentPadding = innerPadding,
                             onSelectModel = viewModel::selectModel,
                             onRunBenchmark = { viewModel.runBenchmark(runs = 20) },
-                            onCopied = { scope.launch { snackbarHostState.showSnackbar("Benchmark copied to clipboard") } },
+                            onCopied = { scope.launch { snackbarHostState.showSnackbar(benchmarkCopiedMessage) } },
                         )
                     }
                 }
@@ -214,18 +217,23 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
                     Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Text("Before you choose an image", style = MaterialTheme.typography.headlineSmall, color = DermaTextPrimary)
                     Text(
-                        "This research model was trained on dermoscopic images. Ordinary photos may not be suitable, " +
-                            "and results are not a diagnosis. Images are analyzed on this device.",
+                        stringResource(R.string.dialog_before_choose_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = DermaTextPrimary,
+                    )
+                    Text(
+                        stringResource(R.string.dialog_before_choose_body),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Button(onClick = {
                         val action = pendingImageAction
                         pendingImageAction = null
                         if (action == "camera") launchCamera() else galleryLauncher.launch("image/*")
-                    }, modifier = Modifier.fillMaxWidth()) { Text("Continue") }
-                    OutlinedButton(onClick = { pendingImageAction = null }, modifier = Modifier.fillMaxWidth()) { Text("Cancel") }
+                    }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_continue)) }
+                    OutlinedButton(onClick = { pendingImageAction = null }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
                 }
             }
         }

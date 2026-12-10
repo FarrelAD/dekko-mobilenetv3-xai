@@ -47,10 +47,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.farrelad.dekko.R
+import com.farrelad.dekko.ml.groundTruthLabelRes
 import com.farrelad.dekko.ui.components.DermaCard
 import com.farrelad.dekko.ui.components.DermaMascot
 import com.farrelad.dekko.ui.components.GradCamViewer
@@ -100,7 +102,7 @@ fun ResultScreen(
             ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item { TextButton(onClick = onBack) { Text("Back to home") } }
+        item { TextButton(onClick = onBack) { Text(stringResource(R.string.result_back_to_home)) } }
 
         // Screen Title
         item {
@@ -111,12 +113,12 @@ fun ResultScreen(
             ) {
                 Column {
                     Text(
-                        text = "Your result",
+                        text = stringResource(R.string.result_title),
                         style = MaterialTheme.typography.headlineMedium,
                         color = DermaTextPrimary,
                     )
                     Text(
-                        text = if (state.sourceTitle.isNotEmpty()) state.sourceTitle else "No image scanned yet",
+                        text = state.sourceTitle?.asString() ?: stringResource(R.string.result_no_image_yet),
                         style = MaterialTheme.typography.bodySmall,
                         color = DermaTextSecondary,
                     )
@@ -149,13 +151,13 @@ fun ResultScreen(
                         state.currentBitmap?.let { bitmap ->
                             Image(
                                 bitmap = bitmap.asImageBitmap(),
-                                contentDescription = "Selected image",
+                                contentDescription = stringResource(R.string.result_selected_image_cd),
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(16.dp)),
                             )
                         }
                         Text(
-                            text = "Analyzing image on your device...",
+                            text = stringResource(R.string.result_analyzing_msg),
                             style = MaterialTheme.typography.titleSmall,
                             color = DermaTextPrimary,
                         )
@@ -188,15 +190,13 @@ fun ResultScreen(
                     ) {
                         DermaMascot(modifier = Modifier.size(100.dp), pose = R.drawable.dermascan_curious)
                         Text(
-                            text = "No Skin Spot Scanned Yet",
+                            text = stringResource(R.string.result_empty_title),
                             style = MaterialTheme.typography.titleLarge,
                             color = DermaTextPrimary,
                             textAlign = TextAlign.Center,
                         )
                         Text(
-                            text =
-                                "Take a photo, upload from your gallery, or tap a bundled sample to see the " +
-                                    "AI screening result and Grad-CAM focus map.",
+                            text = stringResource(R.string.result_empty_body),
                             style = MaterialTheme.typography.bodyMedium,
                             color = DermaTextSecondary,
                             textAlign = TextAlign.Center,
@@ -217,7 +217,7 @@ fun ResultScreen(
                             ) {
                                 Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Camera")
+                                Text(stringResource(R.string.result_btn_camera))
                             }
                             OutlinedButton(
                                 onClick = onPickGallery,
@@ -229,7 +229,7 @@ fun ResultScreen(
                             ) {
                                 Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Gallery")
+                                Text(stringResource(R.string.result_btn_gallery))
                             }
                         }
 
@@ -241,7 +241,7 @@ fun ResultScreen(
                                     .fillMaxWidth()
                                     .height(48.dp),
                         ) {
-                            Text("Try a Demo Sample")
+                            Text(stringResource(R.string.result_btn_try_demo))
                         }
                     }
                 }
@@ -251,15 +251,10 @@ fun ResultScreen(
             val statusBg = if (isMalignant) DermaCoralSoft else DermaGreenSoft
             val statusFg = if (isMalignant) DermaCoralDark else DermaGreenDark
             val statusIcon = Icons.Outlined.WarningAmber
-            val statusHeadline = if (isMalignant) "Model output: malignant" else "Model output: benign"
-            val guidanceText =
-                if (isMalignant) {
-                    "This is a model output, not a diagnosis or a personal risk estimate. This " +
-                        "research prototype cannot determine whether a lesion is cancerous. Consult a qualified clinician about concerns."
-                } else {
-                    "This model output cannot rule out cancer and is not a diagnosis or personal risk estimate. For any " +
-                        "concern or change, consult a qualified clinician."
-                }
+            val statusHeadlineRes =
+                if (isMalignant) R.string.result_headline_malignant else R.string.result_headline_benign
+            val guidanceTextRes =
+                if (isMalignant) R.string.result_guidance_malignant else R.string.result_guidance_benign
 
             item { AnalyzedImageCard(res) }
 
@@ -287,7 +282,7 @@ fun ResultScreen(
                                     modifier = Modifier.size(18.dp),
                                 )
                                 Text(
-                                    text = statusHeadline,
+                                    text = stringResource(statusHeadlineRes),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = statusFg,
                                     fontWeight = FontWeight.Bold,
@@ -296,7 +291,11 @@ fun ResultScreen(
                         }
 
                         Text(
-                            text = "Model score for malignant class: ${String.format(Locale.US, "%.1f%%", res.pMalignant * 100f)}",
+                            text =
+                                stringResource(
+                                    R.string.result_malignant_score_format,
+                                    String.format(Locale.US, "%.1f%%", res.pMalignant * 100f),
+                                ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = DermaTextSecondary,
                         )
@@ -307,7 +306,7 @@ fun ResultScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
-                                text = guidanceText,
+                                text = stringResource(guidanceTextRes),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = DermaTextSecondary,
                                 modifier = Modifier.padding(14.dp),
@@ -320,9 +319,9 @@ fun ResultScreen(
             // 2. Interactive Grad-CAM XAI Viewer
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Where the model focused", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.result_where_focused_title), style = MaterialTheme.typography.titleLarge)
                     Text(
-                        "Highlighted areas show model attention; they do not prove what the lesion is.",
+                        stringResource(R.string.result_where_focused_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = DermaTextSecondary,
                     )
@@ -353,7 +352,7 @@ fun ResultScreen(
                     ) {
                         Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("New Scan")
+                        Text(stringResource(R.string.result_btn_new_scan))
                     }
                     OutlinedButton(
                         onClick = onOpenLab,
@@ -365,7 +364,7 @@ fun ResultScreen(
                     ) {
                         Icon(Icons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Switch Model")
+                        Text(stringResource(R.string.result_btn_switch_model))
                     }
                 }
             }
@@ -401,12 +400,19 @@ fun ResultScreen(
                             }
                             Column {
                                 Text(
-                                    text = "Technical & Research Details",
+                                    text = stringResource(R.string.result_tech_details_title),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = DermaTextPrimary,
                                 )
                                 Text(
-                                    text = if (showTechDetails) "Tap to hide raw metrics" else "Tap to inspect logit & latency",
+                                    text =
+                                        stringResource(
+                                            if (showTechDetails) {
+                                                R.string.result_tech_details_hide
+                                            } else {
+                                                R.string.result_tech_details_show
+                                            },
+                                        ),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = DermaTextSecondary,
                                 )
@@ -415,7 +421,14 @@ fun ResultScreen(
 
                         Icon(
                             imageVector = if (showTechDetails) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                            contentDescription = if (showTechDetails) "Collapse technical details" else "Expand technical details",
+                            contentDescription =
+                                stringResource(
+                                    if (showTechDetails) {
+                                        R.string.result_tech_details_collapse_cd
+                                    } else {
+                                        R.string.result_tech_details_expand_cd
+                                    },
+                                ),
                             tint = DermaTextSecondary,
                         )
                     }
@@ -426,16 +439,28 @@ fun ResultScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             HorizontalDivider(color = DermaBorder)
-                            TechMetricRow("Model", "${res.model.displayName} (${res.model.sizeMb} MB)")
-                            TechMetricRow("P(Malignant)", String.format(Locale.US, "%.2f%%", res.pMalignant * 100f))
-                            TechMetricRow("Raw Logit", String.format(Locale.US, "%.4f", res.logit))
-                            state.sourceGroundTruth?.let { gt ->
-                                TechMetricRow("Dataset Ground Truth", gt)
-                            }
-                            TechMetricRow("ONNX Inference", String.format(Locale.US, "%.2f ms", res.inferenceMs))
-                            TechMetricRow("Grad-CAM Render", String.format(Locale.US, "%.2f ms", res.camRenderMs))
+                            TechMetricRow(stringResource(R.string.result_tech_model), "${res.model.displayName} (${res.model.sizeMb} MB)")
                             TechMetricRow(
-                                "Preprocess + Total",
+                                stringResource(R.string.result_tech_p_malignant),
+                                String.format(Locale.US, "%.2f%%", res.pMalignant * 100f),
+                            )
+                            TechMetricRow(stringResource(R.string.result_tech_raw_logit), String.format(Locale.US, "%.4f", res.logit))
+                            state.sourceGroundTruth?.let { gt ->
+                                TechMetricRow(
+                                    stringResource(R.string.result_tech_ground_truth),
+                                    stringResource(groundTruthLabelRes(gt)),
+                                )
+                            }
+                            TechMetricRow(
+                                stringResource(R.string.result_tech_onnx_inference),
+                                String.format(Locale.US, "%.2f ms", res.inferenceMs),
+                            )
+                            TechMetricRow(
+                                stringResource(R.string.result_tech_gradcam_render),
+                                String.format(Locale.US, "%.2f ms", res.camRenderMs),
+                            )
+                            TechMetricRow(
+                                stringResource(R.string.result_tech_preprocess_total),
                                 String.format(Locale.US, "%.2f ms / %.2f ms", res.preprocessMs, res.totalMs),
                             )
                         }
@@ -478,15 +503,19 @@ private fun TechMetricRow(
 private fun AnalyzedImageCard(res: com.farrelad.dekko.ml.InferenceResult) {
     DermaCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Image analyzed", style = MaterialTheme.typography.titleMedium, color = DermaTextPrimary)
+            Text(
+                stringResource(R.string.result_image_analyzed_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = DermaTextPrimary,
+            )
             Image(
                 bitmap = res.roiBitmap.asImageBitmap(),
-                contentDescription = "Image crop analyzed by the model",
+                contentDescription = stringResource(R.string.result_image_analyzed_cd),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(16.dp)).background(DermaSurfaceSoft),
             )
             Text(
-                "The model analyzes a cropped and resized image.",
+                stringResource(R.string.result_image_analyzed_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = DermaTextSecondary,
             )

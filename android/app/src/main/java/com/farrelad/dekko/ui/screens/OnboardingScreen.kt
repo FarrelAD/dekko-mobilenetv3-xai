@@ -32,10 +32,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.farrelad.dekko.R
 import com.farrelad.dekko.ui.components.DermaWordmark
+import com.farrelad.dekko.ui.components.LanguageTogglePill
 import com.farrelad.dekko.ui.theme.DermaBackground
 import com.farrelad.dekko.ui.theme.DermaBlue
 import com.farrelad.dekko.ui.theme.DermaBlueSoft
@@ -44,28 +46,32 @@ import com.farrelad.dekko.ui.theme.DermaGreenSoft
 import com.farrelad.dekko.ui.theme.DermaTextPrimary
 import com.farrelad.dekko.ui.theme.DermaTextSecondary
 
-private data class WelcomePage(val title: String, val body: String, val pose: Int, val note: String)
+private data class WelcomePage(
+    val titleRes: Int,
+    val bodyRes: Int,
+    val pose: Int,
+    val noteRes: Int,
+)
 
 private val pages =
     listOf(
         WelcomePage(
-            "Meet Dekko: private skin check",
-            "Take a closer look at skin spot images privately on your phone. Start with an example, or choose your own.",
+            R.string.onboarding_page_1_title,
+            R.string.onboarding_page_1_body,
             R.drawable.dermascan_presenting,
-            "Image analysis runs on your device",
+            R.string.onboarding_page_1_note,
         ),
         WelcomePage(
-            "See the model’s focus",
-            "A colored map shows areas that influenced the output. It cannot explain everything the model learned.",
+            R.string.onboarding_page_2_title,
+            R.string.onboarding_page_2_body,
             R.drawable.dermascan_curious,
-            "Explore the original image and focus map",
+            R.string.onboarding_page_2_note,
         ),
         WelcomePage(
-            "Research, not diagnosis",
-            "This prototype was trained on dermoscopic images. Ordinary photos may not be suitable. " +
-                "A result cannot rule out cancer; consult a qualified clinician about concerns.",
+            R.string.onboarding_page_3_title,
+            R.string.onboarding_page_3_body,
             R.drawable.dermascan_gecko,
-            "For education and research only",
+            R.string.onboarding_page_3_note,
         ),
     )
 
@@ -83,7 +89,13 @@ fun OnboardingScreen(onFinished: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             DermaWordmark()
-            TextButton(onClick = onFinished) { Text("Skip") }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                LanguageTogglePill()
+                TextButton(onClick = onFinished) { Text(stringResource(R.string.action_skip)) }
+            }
         }
         Column(
             Modifier.weight(1f).widthIn(max = 680.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -97,18 +109,23 @@ fun OnboardingScreen(onFinished: () -> Unit) {
             }
             Spacer(Modifier.height(28.dp))
             Text(
-                "${page + 1} / ${pages.size}",
+                stringResource(R.string.onboarding_page_counter, page + 1, pages.size),
                 style = MaterialTheme.typography.labelLarge,
                 color = DermaBlue,
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.height(12.dp))
-            Text(current.title, style = MaterialTheme.typography.headlineMedium, color = DermaTextPrimary)
+            Text(stringResource(current.titleRes), style = MaterialTheme.typography.headlineMedium, color = DermaTextPrimary)
             Spacer(Modifier.height(12.dp))
-            Text(current.body, style = MaterialTheme.typography.bodyLarge, color = DermaTextSecondary)
+            Text(stringResource(current.bodyRes), style = MaterialTheme.typography.bodyLarge, color = DermaTextSecondary)
             Spacer(Modifier.height(20.dp))
             Surface(color = DermaGreenSoft, shape = RoundedCornerShape(16.dp)) {
-                Text(current.note, modifier = Modifier.padding(14.dp), style = MaterialTheme.typography.labelLarge, color = DermaGreenDark)
+                Text(
+                    stringResource(current.noteRes),
+                    modifier = Modifier.padding(14.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = DermaGreenDark,
+                )
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -117,10 +134,20 @@ fun OnboardingScreen(onFinished: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (page > 0) OutlinedButton(onClick = { page-- }, modifier = Modifier.heightIn(min = 52.dp)) { Text("Back") }
+            if (page > 0) {
+                OutlinedButton(onClick = { page-- }, modifier = Modifier.heightIn(min = 52.dp)) {
+                    Text(stringResource(R.string.action_back))
+                }
+            }
             Button(onClick = {
                 if (page == pages.lastIndex) onFinished() else page++
-            }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(if (page == pages.lastIndex) "Get started" else "Continue") }
+            }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                Text(
+                    stringResource(
+                        if (page == pages.lastIndex) R.string.action_get_started else R.string.action_continue,
+                    ),
+                )
+            }
         }
     }
 }

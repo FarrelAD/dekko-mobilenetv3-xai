@@ -1,6 +1,7 @@
 package com.farrelad.dekko.ui.screens
 
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -48,10 +49,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.farrelad.dekko.R
 import com.farrelad.dekko.ml.DermaModel
 import com.farrelad.dekko.telemetry.BenchmarkUpload
 import com.farrelad.dekko.ui.components.DermaCard
@@ -75,10 +78,12 @@ import com.google.firebase.perf.FirebasePerformance
 import kotlinx.coroutines.delay
 import java.util.Locale
 
-private enum class ComparisonMetric(val label: String) {
-    SENSITIVITY("Sensitivity"),
-    ROC_AUC("ROC-AUC"),
-    SIZE("Size (MB)"),
+private enum class ComparisonMetric(
+    @StringRes val labelRes: Int,
+) {
+    SENSITIVITY(R.string.metric_sensitivity),
+    ROC_AUC(R.string.metric_roc_auc),
+    SIZE(R.string.metric_size),
 }
 
 @Composable
@@ -122,12 +127,12 @@ fun ResearchLabScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "Research tools",
+                    text = stringResource(R.string.lab_title),
                     style = MaterialTheme.typography.headlineMedium,
                     color = DermaTextPrimary,
                 )
                 Text(
-                    text = "Choose a model, compare research metrics, and measure performance on this device.",
+                    text = stringResource(R.string.lab_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = DermaTextSecondary,
                 )
@@ -142,14 +147,13 @@ fun ResearchLabScreen(
             DermaCard(modifier = Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text(
-                        text = "Model comparison",
+                        text = stringResource(R.string.lab_comparison_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = DermaTextPrimary,
                     )
 
                     Text(
-                        "Sensitivity and AUC are measured on the held-out research dataset; " +
-                            "they do not describe performance on every image.",
+                        stringResource(R.string.lab_comparison_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = DermaTextSecondary,
                     )
@@ -169,12 +173,13 @@ fun ResearchLabScreen(
                             ) {
                                 Box(
                                     contentAlignment = Alignment.Center,
-                                    modifier = Modifier.padding(vertical = 8.dp),
+                                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
                                 ) {
                                     Text(
-                                        text = metric.label,
+                                        text = stringResource(metric.labelRes),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = if (selected) Color.White else DermaTextSecondary,
+                                        maxLines = 1,
                                     )
                                 }
                             }
@@ -243,12 +248,18 @@ fun ResearchLabScreen(
                         }
                         Column {
                             Text(
-                                text = "On-Device Speed Benchmark",
+                                text = stringResource(R.string.lab_benchmark_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = DermaTextPrimary,
                             )
                             Text(
-                                text = "${Build.MANUFACTURER} ${Build.MODEL} · ${Runtime.getRuntime().availableProcessors()} cores",
+                                text =
+                                    stringResource(
+                                        R.string.lab_benchmark_device_format,
+                                        Build.MANUFACTURER,
+                                        Build.MODEL,
+                                        Runtime.getRuntime().availableProcessors(),
+                                    ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = DermaTextSecondary,
                             )
@@ -270,9 +281,9 @@ fun ResearchLabScreen(
                         Text(
                             text =
                                 if (state.isBenchmarking) {
-                                    "Running 20× Speed Test..."
+                                    stringResource(R.string.lab_benchmark_running)
                                 } else {
-                                    "Run 20× Speed Test (${state.selectedModel.shortName})"
+                                    stringResource(R.string.lab_benchmark_run, state.selectedModel.shortName)
                                 },
                         )
                     }
@@ -297,14 +308,14 @@ fun ResearchLabScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 BenchmarkStatTile(
-                                    label = "Mean Latency",
+                                    label = stringResource(R.string.lab_stat_mean_latency),
                                     value = String.format(Locale.US, "%.2f ms", bm.meanMs),
                                     accentBg = DermaBlueSoft.copy(alpha = 0.6f),
                                     accentFg = DermaBlue,
                                     modifier = Modifier.weight(1f),
                                 )
                                 BenchmarkStatTile(
-                                    label = "Estimated runs/s",
+                                    label = stringResource(R.string.lab_stat_est_fps),
                                     value = String.format(Locale.US, "%.1f /s", bm.fps),
                                     accentBg = DermaGreenSoft.copy(alpha = 0.7f),
                                     accentFg = DermaGreenDark,
@@ -316,14 +327,14 @@ fun ResearchLabScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 BenchmarkStatTile(
-                                    label = "P95 Latency",
+                                    label = stringResource(R.string.lab_stat_p95_latency),
                                     value = String.format(Locale.US, "%.2f ms", bm.p95Ms),
                                     accentBg = DermaIndigoSoft.copy(alpha = 0.7f),
                                     accentFg = DermaIndigoDark,
                                     modifier = Modifier.weight(1f),
                                 )
                                 BenchmarkStatTile(
-                                    label = "PC CPU Baseline",
+                                    label = stringResource(R.string.lab_stat_pc_baseline),
                                     value = String.format(Locale.US, "%.2f ms", bm.model.pcCpuMs),
                                     accentBg = DermaSurfaceSoft,
                                     accentFg = DermaTextPrimary,
@@ -345,7 +356,7 @@ fun ResearchLabScreen(
                         ) {
                             Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Copy Benchmark JSON")
+                            Text(stringResource(R.string.lab_copy_benchmark_json))
                         }
                     }
                 }
@@ -355,20 +366,17 @@ fun ResearchLabScreen(
         item {
             DermaCard(modifier = Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("App health reporting", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.lab_health_title), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Share performance timings and crash reports to help improve the app. " +
-                            "Images, predictions and heatmaps are not included. Crash reports may contain device and diagnostic data. " +
-                            "After turning this off, restart the app to stop crash reporting.",
+                        stringResource(R.string.lab_health_desc_1),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(
-                        "Benchmark uploads include timing samples, device and app details. No images or predictions are sent. " +
-                            "Disabling pauses pending uploads; an upload already in progress may complete.",
+                        stringResource(R.string.lab_health_desc_2),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Upload benchmark results", modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.lab_upload_benchmarks_toggle), modifier = Modifier.weight(1f))
                         Switch(
                             colors =
                                 SwitchDefaults.colors(
@@ -383,9 +391,12 @@ fun ResearchLabScreen(
                             },
                         )
                     }
-                    Text("Pending benchmark uploads: $pendingBenchmarks", style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        stringResource(R.string.lab_pending_uploads_format, pendingBenchmarks),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Allow app health reporting", modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.lab_allow_health_toggle), modifier = Modifier.weight(1f))
                         Switch(
                             colors =
                                 SwitchDefaults.colors(
@@ -448,23 +459,23 @@ private fun ModelSelector(
     DermaCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                text = "Choose On-Device Model",
+                text = stringResource(R.string.lab_model_selector_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = DermaTextPrimary,
             )
             Text(
-                text = "Switching models immediately updates the active analysis.",
+                text = stringResource(R.string.lab_model_selector_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = DermaTextSecondary,
             )
 
             DermaModel.entries.forEach { model ->
                 val isSelected = model == state.selectedModel
-                val (tag, tagBg, tagFg) =
+                val (tagRes, tagBg, tagFg) =
                     when (model) {
-                        DermaModel.MOBILENET_V3_SMALL -> Triple("Fastest", DermaGreenSoft, DermaGreenDark)
-                        DermaModel.MOBILENET_V3_LARGE -> Triple("Higher sensitivity", DermaIndigoSoft, DermaIndigoDark)
-                        DermaModel.MOBILENET_V2 -> Triple("Baseline", DermaSkySoft, DermaSky)
+                        DermaModel.MOBILENET_V3_SMALL -> Triple(R.string.model_tag_fastest, DermaGreenSoft, DermaGreenDark)
+                        DermaModel.MOBILENET_V3_LARGE -> Triple(R.string.model_tag_higher_sensitivity, DermaIndigoSoft, DermaIndigoDark)
+                        DermaModel.MOBILENET_V2 -> Triple(R.string.model_tag_baseline, DermaSkySoft, DermaSky)
                     }
 
                 Surface(
@@ -501,7 +512,7 @@ private fun ModelSelector(
                                 )
                                 Surface(color = tagBg, shape = RoundedCornerShape(50)) {
                                     Text(
-                                        text = tag,
+                                        text = stringResource(tagRes),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = tagFg,
                                         fontWeight = FontWeight.Bold,
@@ -511,9 +522,8 @@ private fun ModelSelector(
                             }
                             Text(
                                 text =
-                                    String.format(
-                                        Locale.US,
-                                        "%.2f MB · Sensitivity %.1f%% · AUC %.3f",
+                                    stringResource(
+                                        R.string.model_stats_format,
                                         model.sizeMb,
                                         model.testSensitivityPct,
                                         model.testRocAuc,
@@ -526,7 +536,7 @@ private fun ModelSelector(
                         if (isSelected) {
                             Icon(
                                 imageVector = Icons.Outlined.CheckCircle,
-                                contentDescription = "Selected model",
+                                contentDescription = stringResource(R.string.model_selected_cd),
                                 tint = DermaBlue,
                                 modifier = Modifier.size(22.dp),
                             )

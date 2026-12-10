@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dekko</string>
+
+    <!-- Language switcher -->
+    <string name="language_en">EN</string>
+    <string name="language_id">ID</string>
+    <string name="language_switch_cd">Ganti bahasa</string>
+
+    <!-- Navigation & common actions -->
+    <string name="nav_home">Beranda</string>
+    <string name="nav_result">Hasil</string>
+    <string name="nav_research">Riset</string>
+    <string name="action_continue">Lanjut</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_back">Kembali</string>
+    <string name="action_skip">Lewati</string>
+    <string name="action_get_started">Mulai</string>
+    <string name="action_close_guide">Tutup Panduan</string>
+    <string name="action_got_it">Mengerti</string>
+    <string name="loading">Memuat…</string>
+
+    <!-- Classes & samples -->
+    <string name="label_benign">Jinak</string>
+    <string name="label_malignant">Ganas</string>
+    <string name="sample_malignant_1">Ganas 1</string>
+    <string name="sample_malignant_2">Ganas 2</string>
+    <string name="sample_benign_1">Jinak 1</string>
+    <string name="sample_benign_2">Jinak 2</string>
+    <string name="sample_ref_format">Ref: %1$s</string>
+    <string name="sample_thumbnail_cd">Sampel %1$s (%2$s)</string>
+    <string name="source_sample_format">HAM10000 · %1$s</string>
+    <string name="source_gallery_photo">Foto Galeri</string>
+    <string name="source_camera_capture">Foto Kamera</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_page_counter">%1$d / %2$d</string>
+    <string name="onboarding_page_1_title">Kenalan dengan Dekko: cek kulit privat</string>
+    <string name="onboarding_page_1_body">Amati foto bintik kulit secara privat langsung di ponsel Anda. Mulai dengan contoh bawaan, atau pilih gambar Anda sendiri.</string>
+    <string name="onboarding_page_1_note">Analisis gambar berjalan di perangkat Anda</string>
+    <string name="onboarding_page_2_title">Lihat fokus model</string>
+    <string name="onboarding_page_2_body">Peta berwarna menampilkan area yang memengaruhi hasil. Peta ini tidak dapat menjelaskan seluruh hal yang dipelajari model.</string>
+    <string name="onboarding_page_2_note">Jelajahi gambar asli dan peta fokus</string>
+    <string name="onboarding_page_3_title">Riset, bukan diagnosis</string>
+    <string name="onboarding_page_3_body">Prototipe ini dilatih menggunakan gambar dermoskopi. Foto biasa mungkin tidak sesuai. Hasilnya tidak dapat menyingkirkan kemungkinan kanker; konsultasikan keluhan Anda ke tenaga medis profesional.</string>
+    <string name="onboarding_page_3_note">Hanya untuk edukasi dan riset</string>
+
+    <!-- Home -->
+    <string name="home_about">Tentang</string>
+    <string name="home_hero_eyebrow">CEK KULIT PRIVAT DI PERANGKAT</string>
+    <string name="home_hero_title">Periksa gambar kulit</string>
+    <string name="home_hero_subtitle">Lihat cara model riset menganalisis gambar. Hasil ini bukan diagnosis medis.</string>
+    <string name="home_hero_dermoscopic_note">Model dilatih pada gambar dermoskopi; foto biasa mungkin kurang sesuai.</string>
+    <string name="home_btn_take_photo">Ambil foto</string>
+    <string name="home_btn_choose_image">Pilih gambar</string>
+    <string name="home_banner_analyzing">Analisis sedang berjalan</string>
+    <string name="home_banner_last_result">Lihat hasil terakhir</string>
+    <string name="home_banner_return">Kembali ke analisis Anda</string>
+    <string name="home_samples_title">Coba contoh</string>
+    <string name="home_samples_subtitle">Jelajahi gambar dermoskopi dari dataset riset.</string>
+    <string name="home_abcde_title">Kenali kulit Anda</string>
+    <string name="home_abcde_subtitle">Pelajari panduan ABCDE  →</string>
+    <string name="home_link_how_it_works">Cara kerja</string>
+    <string name="home_link_research_tools">Alat riset</string>
+    <string name="dialog_before_choose_title">Sebelum memilih gambar</string>
+    <string name="dialog_before_choose_body">Model riset ini dilatih menggunakan gambar dermoskopi. Foto biasa mungkin tidak sesuai, dan hasilnya bukan diagnosis. Gambar dianalisis langsung di perangkat ini.</string>
+    <string name="error_camera_permission_denied">Izin kamera ditolak. Pilih gambar dari galeri atau aktifkan akses kamera di Pengaturan.</string>
+
+    <!-- Result & Grad-CAM -->
+    <string name="result_back_to_home">Kembali ke beranda</string>
+    <string name="result_title">Hasil Anda</string>
+    <string name="result_no_image_yet">Belum ada gambar yang dipindai</string>
+    <string name="result_selected_image_cd">Gambar terpilih</string>
+    <string name="result_analyzing_msg">Menganalisis gambar di perangkat Anda…</string>
+    <string name="result_empty_title">Belum Ada Bintik Kulit Dipindai</string>
+    <string name="result_empty_body">Ambil foto, unggah dari galeri, atau pilih sampel bawaan untuk melihat hasil skrining AI dan peta fokus Grad-CAM.</string>
+    <string name="result_btn_camera">Kamera</string>
+    <string name="result_btn_gallery">Galeri</string>
+    <string name="result_btn_try_demo">Coba Sampel Demo</string>
+    <string name="result_headline_malignant">Output model: ganas</string>
+    <string name="result_headline_benign">Output model: jinak</string>
+    <string name="result_guidance_malignant">Ini adalah output model, bukan diagnosis atau perkiraan risiko pribadi. Prototipe riset ini tidak dapat menentukan apakah lesi bersifat kanker. Konsultasikan keluhan Anda ke tenaga medis profesional.</string>
+    <string name="result_guidance_benign">Output model ini tidak dapat menyingkirkan kemungkinan kanker dan bukan diagnosis atau perkiraan risiko pribadi. Jika ada keluhan atau perubahan, konsultasikan ke tenaga medis profesional.</string>
+    <string name="result_malignant_score_format">Skor model untuk kelas ganas: %1$s</string>
+    <string name="result_where_focused_title">Area fokus model</string>
+    <string name="result_where_focused_subtitle">Area yang disorot menunjukkan perhatian model; ini tidak membuktikan jenis lesi.</string>
+    <string name="result_btn_new_scan">Pindai Baru</string>
+    <string name="result_btn_switch_model">Ganti Model</string>
+    <string name="result_tech_details_title">Detail Teknis &amp; Riset</string>
+    <string name="result_tech_details_hide">Ketuk untuk sembunyikan metrik mentah</string>
+    <string name="result_tech_details_show">Ketuk untuk lihat logit &amp; latensi</string>
+    <string name="result_tech_details_collapse_cd">Tutup detail teknis</string>
+    <string name="result_tech_details_expand_cd">Buka detail teknis</string>
+    <string name="result_tech_model">Model</string>
+    <string name="result_tech_p_malignant">P(Ganas)</string>
+    <string name="result_tech_raw_logit">Logit Mentah</string>
+    <string name="result_tech_ground_truth">Label Asli Dataset</string>
+    <string name="result_tech_onnx_inference">Inferensi ONNX</string>
+    <string name="result_tech_gradcam_render">Render Grad-CAM</string>
+    <string name="result_tech_preprocess_total">Praproses + Total</string>
+    <string name="result_image_analyzed_title">Gambar yang dianalisis</string>
+    <string name="result_image_analyzed_cd">Potongan gambar yang dianalisis model</string>
+    <string name="result_image_analyzed_note">Model menganalisis gambar yang telah dipotong dan diubah ukurannya.</string>
+    <string name="confidence_ring_cd">Skor model %1$s, kelas uji %2$s</string>
+    <string name="confidence_ring_title">Skor model</string>
+    <string name="confidence_ring_malignant_class">Kelas ganas</string>
+    <string name="confidence_ring_benign_class">Kelas jinak</string>
+    <string name="cam_mode_overlay">Peta Panas</string>
+    <string name="cam_mode_original">Asli</string>
+    <string name="cam_mode_compare">Bandingkan</string>
+    <string name="cam_viewer_title">Peta Fokus AI (Grad-CAM)</string>
+    <string name="cam_viewer_subtitle">Lihat area kulit yang memandu hasil ini</string>
+    <string name="cam_overlay_cd">Bintik kulit dengan lapisan peta fokus Grad-CAM AI</string>
+    <string name="cam_original_cd">Foto asli potongan bintik kulit</string>
+    <string name="cam_side_original_cd">Foto asli</string>
+    <string name="cam_side_original_label">Asli</string>
+    <string name="cam_side_focus_cd">Peta Fokus AI</string>
+    <string name="cam_side_focus_label">Fokus AI</string>
+    <string name="cam_legend_low">Fokus AI Rendah</string>
+    <string name="cam_legend_high">Fokus AI Tinggi</string>
+    <string name="cam_legend_note">Warna lebih hangat menunjukkan area yang memengaruhi output model. Peta ini bukan diagnosis.</string>
+    <string name="cam_opacity_label">Peta Panas</string>
+    <string name="cam_opacity_cd">Opasitas peta panas</string>
+
+    <!-- Research Lab -->
+    <string name="lab_title">Alat riset</string>
+    <string name="lab_subtitle">Pilih model, bandingkan metrik riset, dan ukur performa di perangkat ini.</string>
+    <string name="lab_comparison_title">Perbandingan model</string>
+    <string name="lab_comparison_note">Sensitivitas dan AUC diukur pada dataset uji riset; angka ini tidak menggambarkan performa pada setiap gambar.</string>
+    <string name="metric_sensitivity">Sensitivitas</string>
+    <string name="metric_roc_auc">ROC-AUC</string>
+    <string name="metric_size">Ukuran (MB)</string>
+    <string name="lab_benchmark_title">Uji Kecepatan di Perangkat</string>
+    <string name="lab_benchmark_device_format">%1$s %2$s · %3$d inti</string>
+    <string name="lab_benchmark_running">Menjalankan Uji Kecepatan 20×…</string>
+    <string name="lab_benchmark_run">Jalankan Uji Kecepatan 20× (%1$s)</string>
+    <string name="lab_stat_mean_latency">Latensi Rata-rata</string>
+    <string name="lab_stat_est_fps">Estimasi proses/detik</string>
+    <string name="lab_stat_p95_latency">Latensi P95</string>
+    <string name="lab_stat_pc_baseline">Baseline CPU PC</string>
+    <string name="lab_copy_benchmark_json">Salin JSON Benchmark</string>
+    <string name="lab_benchmark_copied">Benchmark disalin ke papan klip</string>
+    <string name="lab_health_title">Pelaporan kesehatan aplikasi</string>
+    <string name="lab_health_desc_1">Bagikan catatan performa dan laporan kerusakan untuk membantu meningkatkan aplikasi. Gambar, prediksi, dan peta panas tidak disertakan. Laporan kerusakan dapat berisi data perangkat dan diagnostik. Setelah menonaktifkan ini, mulai ulang aplikasi untuk menghentikan pelaporan kerusakan.</string>
+    <string name="lab_health_desc_2">Unggahan benchmark mencakup sampel waktu serta detail perangkat dan aplikasi. Tidak ada gambar atau prediksi yang dikirim. Menonaktifkan akan menjeda unggahan tertunda; unggahan yang sedang berjalan mungkin tetap selesai.</string>
+    <string name="lab_upload_benchmarks_toggle">Unggah hasil benchmark</string>
+    <string name="lab_pending_uploads_format">Unggahan benchmark tertunda: %1$d</string>
+    <string name="lab_allow_health_toggle">Izinkan pelaporan kesehatan aplikasi</string>
+    <string name="lab_model_selector_title">Pilih Model di Perangkat</string>
+    <string name="lab_model_selector_subtitle">Mengganti model langsung memperbarui analisis aktif.</string>
+    <string name="model_tag_fastest">Tercepat</string>
+    <string name="model_tag_higher_sensitivity">Sensitivitas lebih tinggi</string>
+    <string name="model_tag_baseline">Dasar</string>
+    <string name="model_stats_format">%1$.2f MB · Sensitivitas %2$.1f%% · AUC %3$.3f</string>
+    <string name="model_selected_cd">Model terpilih</string>
+
+    <!-- ABCDE Guide & Disclaimer -->
+    <string name="abcde_title">Panduan Cek Kulit ABCDE</string>
+    <string name="abcde_subtitle">Dokter kulit umumnya memperhatikan lima tanda visual berikut saat mengevaluasi tahi lalat atau lesi kulit:</string>
+    <string name="abcde_a_title">Asimetri</string>
+    <string name="abcde_a_desc">Satu sisi bintik tidak simetris dengan sisi lainnya.</string>
+    <string name="abcde_b_title">Batas (Border)</string>
+    <string name="abcde_b_desc">Tepinya tidak beraturan, bergerigi, berlekuk, atau kabur.</string>
+    <string name="abcde_c_title">Warna (Color)</string>
+    <string name="abcde_c_desc">Warna tidak merata antara cokelat, hitam, sawo matang, merah, putih, atau biru.</string>
+    <string name="abcde_d_title">Diameter</string>
+    <string name="abcde_d_desc">Ukuran bintik lebih dari 6 mm (sekitar ukuran penghapus pensil).</string>
+    <string name="abcde_e_title">Evolusi (Evolving)</string>
+    <string name="abcde_e_desc">Bintik berubah ukuran, bentuk, warna, atau mulai terasa gatal maupun berdarah.</string>
+    <string name="disclaimer_pill_text">Hanya alat bantu skrining riset &amp; edukasi — bukan diagnosis medis. Ketuk untuk detail.</string>
+    <string name="disclaimer_sheet_title">Pemberitahuan Riset Penting</string>
+    <string name="disclaimer_sheet_lead">Dekko adalah prototipe riset Explainable AI di perangkat (MobileNetV3 + Grad-CAM) yang dilatih menggunakan dataset dermatologi HAM10000.</string>
+    <string name="disclaimer_sheet_bullets">• Dirancang untuk demonstrasi edukasi dan riset computer vision.\n• BUKAN alat medis tersertifikasi dan tidak dapat menggantikan dokter spesialis kulit.\n• Analisis gambar berjalan di ponsel Anda. Pelaporan benchmark dan kesehatan aplikasi bersifat opsional dan dapat mengirim data diagnostik.</string>
+
+    <!-- ViewModel Errors -->
+    <string name="error_load_sample">Gagal memuat gambar sampel.</string>
+    <string name="error_decode_image">Gagal memproses gambar yang dipilih.</string>
+    <string name="error_analysis_failed">Analisis di perangkat gagal.</string>
+    <string name="error_benchmark_no_image">Tidak ada gambar untuk menjalankan benchmark.</string>
+    <string name="error_benchmark_queue_failed">Benchmark gagal dimasukkan ke antrean unggah. Salin JSON untuk menyimpannya.</string>
+    <string name="error_benchmark_failed">Benchmark gagal.</string>
+</resources>

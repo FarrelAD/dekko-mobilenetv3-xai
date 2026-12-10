@@ -30,10 +30,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.farrelad.dekko.R
 import com.farrelad.dekko.ui.theme.DermaBlue
 import com.farrelad.dekko.ui.theme.DermaBorder
 import com.farrelad.dekko.ui.theme.DermaCoralDark
@@ -108,12 +110,12 @@ fun HeroQuickAction(
 fun SampleThumbnailCard(
     title: String,
     groundTruth: String,
+    isMalignant: Boolean,
     bitmap: Bitmap?,
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isMalignant = groundTruth.equals("Malignant", ignoreCase = true)
     val badgeBg = if (isMalignant) DermaCoralSoft else DermaGreenSoft
     val badgeFg = if (isMalignant) DermaCoralDark else DermaGreenDark
 
@@ -144,13 +146,13 @@ fun SampleThumbnailCard(
                 if (bitmap != null) {
                     Image(
                         bitmap = bitmap.asImageBitmap(),
-                        contentDescription = "$title sample ($groundTruth)",
+                        contentDescription = stringResource(R.string.sample_thumbnail_cd, title, groundTruth),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else {
                     Text(
-                        text = "Loading...",
+                        text = stringResource(R.string.loading),
                         style = MaterialTheme.typography.labelSmall,
                         color = DermaTextSecondary,
                     )
@@ -170,7 +172,7 @@ fun SampleThumbnailCard(
                     shape = RoundedCornerShape(50),
                 ) {
                     Text(
-                        text = "Ref: $groundTruth",
+                        text = stringResource(R.string.sample_ref_format, groundTruth),
                         style = MaterialTheme.typography.labelSmall,
                         color = badgeFg,
                         fontWeight = FontWeight.SemiBold,

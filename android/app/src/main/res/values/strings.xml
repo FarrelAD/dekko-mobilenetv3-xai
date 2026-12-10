@@ -1,3 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Dekko</string>
+
+    <!-- Language switcher -->
+    <string name="language_en">EN</string>
+    <string name="language_id">ID</string>
+    <string name="language_switch_cd">Switch language</string>
+
+    <!-- Navigation & common actions -->
+    <string name="nav_home">Home</string>
+    <string name="nav_result">Result</string>
+    <string name="nav_research">Research</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_back">Back</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_get_started">Get started</string>
+    <string name="action_close_guide">Close Guide</string>
+    <string name="action_got_it">Got It</string>
+    <string name="loading">Loading…</string>
+
+    <!-- Classes & samples -->
+    <string name="label_benign">Benign</string>
+    <string name="label_malignant">Malignant</string>
+    <string name="sample_malignant_1">Malignant 1</string>
+    <string name="sample_malignant_2">Malignant 2</string>
+    <string name="sample_benign_1">Benign 1</string>
+    <string name="sample_benign_2">Benign 2</string>
+    <string name="sample_ref_format">Ref: %1$s</string>
+    <string name="sample_thumbnail_cd">%1$s sample (%2$s)</string>
+    <string name="source_sample_format">HAM10000 · %1$s</string>
+    <string name="source_gallery_photo">Gallery Photo</string>
+    <string name="source_camera_capture">Camera Capture</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_page_counter">%1$d / %2$d</string>
+    <string name="onboarding_page_1_title">Meet Dekko: private skin check</string>
+    <string name="onboarding_page_1_body">Take a closer look at skin spot images privately on your phone. Start with an example, or choose your own.</string>
+    <string name="onboarding_page_1_note">Image analysis runs on your device</string>
+    <string name="onboarding_page_2_title">See the model’s focus</string>
+    <string name="onboarding_page_2_body">A colored map shows areas that influenced the output. It cannot explain everything the model learned.</string>
+    <string name="onboarding_page_2_note">Explore the original image and focus map</string>
+    <string name="onboarding_page_3_title">Research, not diagnosis</string>
+    <string name="onboarding_page_3_body">This prototype was trained on dermoscopic images. Ordinary photos may not be suitable. A result cannot rule out cancer; consult a qualified clinician about concerns.</string>
+    <string name="onboarding_page_3_note">For education and research only</string>
+
+    <!-- Home -->
+    <string name="home_about">About</string>
+    <string name="home_hero_eyebrow">PRIVATE, ON-DEVICE SKIN CHECK</string>
+    <string name="home_hero_title">Explore a skin image</string>
+    <string name="home_hero_subtitle">See how a research model looks at an image. Your result is not a diagnosis.</string>
+    <string name="home_hero_dermoscopic_note">The model was trained on dermoscopic images; ordinary photos may not be suitable.</string>
+    <string name="home_btn_take_photo">Take a photo</string>
+    <string name="home_btn_choose_image">Choose an image</string>
+    <string name="home_banner_analyzing">Analysis in progress</string>
+    <string name="home_banner_last_result">View last result</string>
+    <string name="home_banner_return">Return to your analysis</string>
+    <string name="home_samples_title">Try an example</string>
+    <string name="home_samples_subtitle">Explore dermoscopic images from the research dataset.</string>
+    <string name="home_abcde_title">Get to know your skin</string>
+    <string name="home_abcde_subtitle">Explore the ABCDE guide  →</string>
+    <string name="home_link_how_it_works">How it works</string>
+    <string name="home_link_research_tools">Research tools</string>
+    <string name="dialog_before_choose_title">Before you choose an image</string>
+    <string name="dialog_before_choose_body">This research model was trained on dermoscopic images. Ordinary photos may not be suitable, and results are not a diagnosis. Images are analyzed on this device.</string>
+    <string name="error_camera_permission_denied">Camera permission was denied. Choose an image or enable camera access in Settings.</string>
+
+    <!-- Result & Grad-CAM -->
+    <string name="result_back_to_home">Back to home</string>
+    <string name="result_title">Your result</string>
+    <string name="result_no_image_yet">No image scanned yet</string>
+    <string name="result_selected_image_cd">Selected image</string>
+    <string name="result_analyzing_msg">Analyzing image on your device…</string>
+    <string name="result_empty_title">No Skin Spot Scanned Yet</string>
+    <string name="result_empty_body">Take a photo, upload from your gallery, or tap a bundled sample to see the AI screening result and Grad-CAM focus map.</string>
+    <string name="result_btn_camera">Camera</string>
+    <string name="result_btn_gallery">Gallery</string>
+    <string name="result_btn_try_demo">Try a Demo Sample</string>
+    <string name="result_headline_malignant">Model output: malignant</string>
+    <string name="result_headline_benign">Model output: benign</string>
+    <string name="result_guidance_malignant">This is a model output, not a diagnosis or a personal risk estimate. This research prototype cannot determine whether a lesion is cancerous. Consult a qualified clinician about concerns.</string>
+    <string name="result_guidance_benign">This model output cannot rule out cancer and is not a diagnosis or personal risk estimate. For any concern or change, consult a qualified clinician.</string>
+    <string name="result_malignant_score_format">Model score for malignant class: %1$s</string>
+    <string name="result_where_focused_title">Where the model focused</string>
+    <string name="result_where_focused_subtitle">Highlighted areas show model attention; they do not prove what the lesion is.</string>
+    <string name="result_btn_new_scan">New Scan</string>
+    <string name="result_btn_switch_model">Switch Model</string>
+    <string name="result_tech_details_title">Technical &amp; Research Details</string>
+    <string name="result_tech_details_hide">Tap to hide raw metrics</string>
+    <string name="result_tech_details_show">Tap to inspect logit &amp; latency</string>
+    <string name="result_tech_details_collapse_cd">Collapse technical details</string>
+    <string name="result_tech_details_expand_cd">Expand technical details</string>
+    <string name="result_tech_model">Model</string>
+    <string name="result_tech_p_malignant">P(Malignant)</string>
+    <string name="result_tech_raw_logit">Raw Logit</string>
+    <string name="result_tech_ground_truth">Dataset Ground Truth</string>
+    <string name="result_tech_onnx_inference">ONNX Inference</string>
+    <string name="result_tech_gradcam_render">Grad-CAM Render</string>
+    <string name="result_tech_preprocess_total">Preprocess + Total</string>
+    <string name="result_image_analyzed_title">Image analyzed</string>
+    <string name="result_image_analyzed_cd">Image crop analyzed by the model</string>
+    <string name="result_image_analyzed_note">The model analyzes a cropped and resized image.</string>
+    <string name="confidence_ring_cd">Model score %1$s, %2$s test class</string>
+    <string name="confidence_ring_title">Model score</string>
+    <string name="confidence_ring_malignant_class">Malignant class</string>
+    <string name="confidence_ring_benign_class">Benign class</string>
+    <string name="cam_mode_overlay">Heatmap</string>
+    <string name="cam_mode_original">Original</string>
+    <string name="cam_mode_compare">Compare</string>
+    <string name="cam_viewer_title">AI Focus Map (Grad-CAM)</string>
+    <string name="cam_viewer_subtitle">See which skin areas guided this result</string>
+    <string name="cam_overlay_cd">Skin spot with AI Grad-CAM focus heatmap overlay</string>
+    <string name="cam_original_cd">Original cropped skin spot photo</string>
+    <string name="cam_side_original_cd">Original photo</string>
+    <string name="cam_side_original_label">Original</string>
+    <string name="cam_side_focus_cd">AI Focus Heatmap</string>
+    <string name="cam_side_focus_label">AI Focus</string>
+    <string name="cam_legend_low">Low AI Focus</string>
+    <string name="cam_legend_high">High AI Focus</string>
+    <string name="cam_legend_note">Warmer colors indicate areas that influenced the model output. This map does not establish a diagnosis.</string>
+    <string name="cam_opacity_label">Heatmap</string>
+    <string name="cam_opacity_cd">Heatmap opacity</string>
+
+    <!-- Research Lab -->
+    <string name="lab_title">Research tools</string>
+    <string name="lab_subtitle">Choose a model, compare research metrics, and measure performance on this device.</string>
+    <string name="lab_comparison_title">Model comparison</string>
+    <string name="lab_comparison_note">Sensitivity and AUC are measured on the held-out research dataset; they do not describe performance on every image.</string>
+    <string name="metric_sensitivity">Sensitivity</string>
+    <string name="metric_roc_auc">ROC-AUC</string>
+    <string name="metric_size">Size (MB)</string>
+    <string name="lab_benchmark_title">On-Device Speed Benchmark</string>
+    <string name="lab_benchmark_device_format">%1$s %2$s · %3$d cores</string>
+    <string name="lab_benchmark_running">Running 20× Speed Test…</string>
+    <string name="lab_benchmark_run">Run 20× Speed Test (%1$s)</string>
+    <string name="lab_stat_mean_latency">Mean Latency</string>
+    <string name="lab_stat_est_fps">Estimated runs/s</string>
+    <string name="lab_stat_p95_latency">P95 Latency</string>
+    <string name="lab_stat_pc_baseline">PC CPU Baseline</string>
+    <string name="lab_copy_benchmark_json">Copy Benchmark JSON</string>
+    <string name="lab_benchmark_copied">Benchmark copied to clipboard</string>
+    <string name="lab_health_title">App health reporting</string>
+    <string name="lab_health_desc_1">Share performance timings and crash reports to help improve the app. Images, predictions and heatmaps are not included. Crash reports may contain device and diagnostic data. After turning this off, restart the app to stop crash reporting.</string>
+    <string name="lab_health_desc_2">Benchmark uploads include timing samples, device and app details. No images or predictions are sent. Disabling pauses pending uploads; an upload already in progress may complete.</string>
+    <string name="lab_upload_benchmarks_toggle">Upload benchmark results</string>
+    <string name="lab_pending_uploads_format">Pending benchmark uploads: %1$d</string>
+    <string name="lab_allow_health_toggle">Allow app health reporting</string>
+    <string name="lab_model_selector_title">Choose On-Device Model</string>
+    <string name="lab_model_selector_subtitle">Switching models immediately updates the active analysis.</string>
+    <string name="model_tag_fastest">Fastest</string>
+    <string name="model_tag_higher_sensitivity">Higher sensitivity</string>
+    <string name="model_tag_baseline">Baseline</string>
+    <string name="model_stats_format">%1$.2f MB · Sensitivity %2$.1f%% · AUC %3$.3f</string>
+    <string name="model_selected_cd">Selected model</string>
+
+    <!-- ABCDE Guide & Disclaimer -->
+    <string name="abcde_title">ABCDE Skin Check Guide</string>
+    <string name="abcde_subtitle">Dermatologists commonly look for these five visual signs when evaluating a mole or skin lesion:</string>
+    <string name="abcde_a_title">Asymmetry</string>
+    <string name="abcde_a_desc">One half of the spot does not match the other half.</string>
+    <string name="abcde_b_title">Border</string>
+    <string name="abcde_b_desc">Edges are irregular, ragged, notched, or blurred.</string>
+    <string name="abcde_c_title">Color</string>
+    <string name="abcde_c_desc">Uneven shades of brown, black, tan, red, white, or blue.</string>
+    <string name="abcde_d_title">Diameter</string>
+    <string name="abcde_d_desc">Spot is larger than 6 mm across (about the size of a pencil eraser).</string>
+    <string name="abcde_e_title">Evolving</string>
+    <string name="abcde_e_desc">The spot is changing in size, shape, color, or begins to itch or bleed.</string>
+    <string name="disclaimer_pill_text">Research &amp; educational screening aid only — not a medical diagnosis. Tap for details.</string>
+    <string name="disclaimer_sheet_title">Important Research Notice</string>
+    <string name="disclaimer_sheet_lead">Dekko is an on-device Explainable AI (MobileNetV3 + Grad-CAM) research prototype trained on the HAM10000 dermatology dataset.</string>
+    <string name="disclaimer_sheet_bullets">• It is designed for educational demonstrations and computer-vision research.\n• It is NOT a certified medical device and cannot replace a licensed dermatologist.\n• Image analysis runs on your phone. Optional benchmark and app health reporting can send diagnostic data.</string>
+
+    <!-- ViewModel Errors -->
+    <string name="error_load_sample">Could not load sample image.</string>
+    <string name="error_decode_image">Could not decode the selected image.</string>
+    <string name="error_analysis_failed">On-device analysis failed.</string>
+    <string name="error_benchmark_no_image">No image available to run benchmark.</string>
+    <string name="error_benchmark_queue_failed">Benchmark could not be queued for upload. Copy its JSON to save it.</string>
+    <string name="error_benchmark_failed">Benchmark failed.</string>
 </resources>

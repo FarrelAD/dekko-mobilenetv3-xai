@@ -26,11 +26,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.farrelad.dekko.R
 import com.farrelad.dekko.ml.BUNDLED_SAMPLES
 import com.farrelad.dekko.ui.components.DermaMascot
 import com.farrelad.dekko.ui.components.DermaWordmark
+import com.farrelad.dekko.ui.components.LanguageTogglePill
 import com.farrelad.dekko.ui.components.ResearchDisclaimerPill
 import com.farrelad.dekko.ui.components.SampleThumbnailCard
 import com.farrelad.dekko.ui.state.DermaScanUiState
@@ -71,7 +73,13 @@ fun HomeScreen(
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 DermaWordmark()
-                TextButton(onClick = onOpenDisclaimer) { Text("About") }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    LanguageTogglePill()
+                    TextButton(onClick = onOpenDisclaimer) { Text(stringResource(R.string.home_about)) }
+                }
             }
         }
         item {
@@ -79,19 +87,27 @@ fun HomeScreen(
                 Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("PRIVATE, ON-DEVICE SKIN CHECK", style = MaterialTheme.typography.labelSmall, color = DermaMintSoft)
+                            Text(
+                                stringResource(R.string.home_hero_eyebrow),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = DermaMintSoft,
+                            )
                             Spacer(Modifier.height(10.dp))
-                            Text("Explore a skin image", style = MaterialTheme.typography.headlineMedium, color = Color.White)
+                            Text(
+                                stringResource(R.string.home_hero_title),
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = Color.White,
+                            )
                         }
                         DermaMascot(Modifier.size(92.dp), pose = R.drawable.dermascan_presenting)
                     }
                     Text(
-                        "See how a research model looks at an image. Your result is not a diagnosis.",
+                        stringResource(R.string.home_hero_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White,
                     )
                     Text(
-                        "The model was trained on dermoscopic images; ordinary photos may not be suitable.",
+                        stringResource(R.string.home_hero_dermoscopic_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.White,
                     )
@@ -100,14 +116,14 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = DermaMintSoft, contentColor = DermaTextPrimary),
                     ) {
-                        Text("Take a photo")
+                        Text(stringResource(R.string.home_btn_take_photo))
                     }
                     OutlinedButton(
                         onClick = onPickGallery,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
                     ) {
-                        Text("Choose an image")
+                        Text(stringResource(R.string.home_btn_choose_image))
                     }
                 }
             }
@@ -118,11 +134,13 @@ fun HomeScreen(
                 Surface(onClick = onOpenResult, color = DermaGreenSoft, shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            if (state.isAnalyzing) "Analysis in progress" else "View last result",
+                            stringResource(
+                                if (state.isAnalyzing) R.string.home_banner_analyzing else R.string.home_banner_last_result,
+                            ),
                             style = MaterialTheme.typography.titleLarge,
                         )
                         Text(
-                            if (state.sourceTitle.isNotEmpty()) state.sourceTitle else "Return to your analysis",
+                            state.sourceTitle?.asString() ?: stringResource(R.string.home_banner_return),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
@@ -131,9 +149,9 @@ fun HomeScreen(
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Try an example", style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.home_samples_title), style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    "Explore dermoscopic images from the research dataset.",
+                    stringResource(R.string.home_samples_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = DermaTextSecondary,
                 )
@@ -148,8 +166,9 @@ fun HomeScreen(
                             state.sampleThumbnails.getOrNull(
                                 index,
                             ),
-                        title = sample.name,
-                        groundTruth = sample.label,
+                        title = stringResource(sample.nameRes),
+                        groundTruth = stringResource(sample.labelRes),
+                        isMalignant = sample.label.equals("Malignant", ignoreCase = true),
                         isSelected = state.selectedSampleIdx == index,
                         onClick = {
                             onSelectSample(index)
@@ -167,15 +186,15 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(Modifier.padding(20.dp)) {
-                    Text("Get to know your skin", style = MaterialTheme.typography.titleLarge)
-                    Text("Explore the ABCDE guide  →", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.home_abcde_title), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.home_abcde_subtitle), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = onOpenOnboarding) { Text("How it works") }
-                TextButton(onClick = onOpenModels) { Text("Research tools") }
+                TextButton(onClick = onOpenOnboarding) { Text(stringResource(R.string.home_link_how_it_works)) }
+                TextButton(onClick = onOpenModels) { Text(stringResource(R.string.home_link_research_tools)) }
             }
         }
     }
