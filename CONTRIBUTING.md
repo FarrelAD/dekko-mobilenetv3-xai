@@ -22,7 +22,7 @@ Thank you for your interest in contributing to **DermaScan**!
 3. Work on the lane for the main subproject being changed. Use `main` for changes that span Android and ML or primarily affect shared infrastructure, documentation, or repository configuration. Avoid creating short-lived branches for routine work.
 4. Merge completed lane work into `main` through a pull request. When a lane needs newer integration changes, merge `main` into that lane. Coordinate cross-subproject work on `main` so both lanes can pick it up.
 5. Pull requests trigger [.github/workflows/ci.yml](.github/workflows/ci.yml), which automatically detects changed paths:
-   - Changes under `ml/` or `shared/` run **ML pytest** (Python 3.12–3.14).
+   - Changes under `ml/` or `shared/` run **ML pytest** (Python 3.14).
    - Changes under `android/` or `shared/` run **Android Unit Tests** (`./gradlew testDebugUnitTest`).
    - Docs-only changes skip heavy test suites while still reporting `CI Gate`.
 
@@ -31,7 +31,7 @@ Thank you for your interest in contributing to **DermaScan**!
 ## Local Development Setup
 
 ### Python / ML (`ml/`)
-Requires [`uv`](https://docs.astral.sh/uv/) and Python 3.12–3.14:
+Requires [`uv`](https://docs.astral.sh/uv/) and Python 3.14:
 
 ```powershell
 cd ml

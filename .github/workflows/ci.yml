@@ -33,18 +33,13 @@ jobs:
               - '.github/workflows/ci.yml'
 
   ml-test:
-    name: ML pytest (Python ${{ matrix.python-version }})
+    name: ML pytest (Python 3.14)
     needs: changes
     if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' || needs.changes.outputs.ml == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ml
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.12", "3.13", "3.14"]
-
     steps:
       - uses: actions/checkout@v7
 
@@ -53,7 +48,7 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: ml/uv.lock
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.14"
 
       - name: Install dependencies
         run: uv sync --frozen --extra dev
