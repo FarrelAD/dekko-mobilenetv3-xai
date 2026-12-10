@@ -111,7 +111,7 @@ fun ResultScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.result_title),
                         style = MaterialTheme.typography.headlineMedium,
@@ -290,16 +290,6 @@ fun ResultScreen(
                             }
                         }
 
-                        Text(
-                            text =
-                                stringResource(
-                                    R.string.result_malignant_score_format,
-                                    String.format(Locale.US, "%.1f%%", res.pMalignant * 100f),
-                                ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DermaTextSecondary,
-                        )
-
                         Surface(
                             color = DermaSurfaceSoft,
                             shape = RoundedCornerShape(16.dp),
@@ -312,6 +302,15 @@ fun ResultScreen(
                                 modifier = Modifier.padding(14.dp),
                             )
                         }
+                        Text(
+                            text =
+                                stringResource(
+                                    R.string.result_malignant_score_format,
+                                    String.format(Locale.US, "%.1f%%", res.pMalignant * 100f),
+                                ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = DermaTextSecondary,
+                        )
                     }
                 }
             }

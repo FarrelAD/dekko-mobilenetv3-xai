@@ -35,6 +35,8 @@ enum class DermaTab(
     @StringRes val labelRes: Int,
 ) {
     HOME(R.string.nav_home),
+    LEARN(R.string.nav_learn),
+    SETTINGS(R.string.nav_settings),
     ANALYSIS(R.string.nav_result),
     LAB(R.string.nav_research),
 }

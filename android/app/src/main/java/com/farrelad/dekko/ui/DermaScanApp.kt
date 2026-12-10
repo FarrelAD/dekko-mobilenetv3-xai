@@ -49,9 +49,12 @@ import com.farrelad.dekko.ui.components.AbcdeGuideSheet
 import com.farrelad.dekko.ui.components.DermaNavigation
 import com.farrelad.dekko.ui.components.ResearchDisclaimerSheet
 import com.farrelad.dekko.ui.screens.HomeScreen
+import com.farrelad.dekko.ui.screens.LearnScreen
+import com.farrelad.dekko.ui.screens.ModelsScreen
 import com.farrelad.dekko.ui.screens.OnboardingScreen
 import com.farrelad.dekko.ui.screens.ResearchLabScreen
 import com.farrelad.dekko.ui.screens.ResultScreen
+import com.farrelad.dekko.ui.screens.SettingsScreen
 import com.farrelad.dekko.ui.state.DermaScanViewModel
 import com.farrelad.dekko.ui.state.DermaTab
 import com.farrelad.dekko.ui.state.UiText
@@ -71,6 +74,9 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
     var pendingImageAction by rememberSaveable { mutableStateOf<String?>(null) }
     var showDisclaimerSheet by rememberSaveable { mutableStateOf(false) }
     var showAbcdeSheet by rememberSaveable { mutableStateOf(false) }
+    var showAdvancedResearch by rememberSaveable { mutableStateOf(false) }
+    var modelsOpenedFromResult by rememberSaveable { mutableStateOf(false) }
+    var settingsOpenedFromResearch by rememberSaveable { mutableStateOf(false) }
 
     val errorText = state.errorMessage?.asString()
     LaunchedEffect(errorText) {
@@ -136,7 +142,20 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
         return
     }
 
-    BackHandler(enabled = state.activeTab != DermaTab.HOME) { viewModel.selectTab(DermaTab.HOME) }
+    BackHandler(enabled = state.activeTab != DermaTab.HOME) {
+        if (state.activeTab == DermaTab.SETTINGS && settingsOpenedFromResearch) {
+            settingsOpenedFromResearch = false
+            showAdvancedResearch = true
+            viewModel.selectTab(DermaTab.LAB)
+        } else if (state.activeTab == DermaTab.LAB && showAdvancedResearch) {
+            showAdvancedResearch = false
+        } else if (state.activeTab == DermaTab.LAB && modelsOpenedFromResult) {
+            modelsOpenedFromResult = false
+            viewModel.selectTab(DermaTab.ANALYSIS)
+        } else {
+            viewModel.selectTab(DermaTab.HOME)
+        }
+    }
 
     val tabStateHolder = rememberSaveableStateHolder()
 
@@ -155,7 +174,16 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
         },
         bottomBar = {
             if (state.activeTab != DermaTab.ANALYSIS) {
-                DermaNavigation(active = state.activeTab, onSelect = viewModel::selectTab)
+                DermaNavigation(
+                    active = state.activeTab,
+                    onSelect = {
+                        showAdvancedResearch = false
+                        modelsOpenedFromResult = false
+                        settingsOpenedFromResearch = false
+                        viewModel.selectTab(it)
+                    },
+                    onTakePhoto = { pendingImageAction = "camera" },
+                )
             }
         },
     ) { innerPadding ->
@@ -173,7 +201,12 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
                             onTakePhoto = { pendingImageAction = "camera" },
                             onPickGallery = { pendingImageAction = "gallery" },
                             onSelectSample = viewModel::analyzeSample,
-                            onOpenModels = { viewModel.selectTab(DermaTab.LAB) },
+                            onOpenModels = {
+                                showAdvancedResearch = false
+                                modelsOpenedFromResult = false
+                                viewModel.selectTab(DermaTab.LAB)
+                            },
+                            onOpenLearn = { viewModel.selectTab(DermaTab.LEARN) },
                             onOpenResult = { viewModel.selectTab(DermaTab.ANALYSIS) },
                             onOpenAbcdeGuide = { showAbcdeSheet = true },
                             onOpenOnboarding = viewModel::openOnboarding,
@@ -189,26 +222,58 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
                             onPickGallery = { pendingImageAction = "gallery" },
                             onTryFirstSample = { viewModel.analyzeSample(0) },
                             onBack = { viewModel.selectTab(DermaTab.HOME) },
-                            onOpenLab = { viewModel.selectTab(DermaTab.LAB) },
+                            onOpenLab = {
+                                showAdvancedResearch = false
+                                modelsOpenedFromResult = true
+                                viewModel.selectTab(DermaTab.LAB)
+                            },
                             onOpenDisclaimer = { showDisclaimerSheet = true },
                             onViewModeChange = viewModel::setCamViewMode,
                             onAlphaChange = viewModel::setOverlayAlpha,
                         )
                     }
 
-                    DermaTab.LAB -> {
-                        ResearchLabScreen(
-                            state = state,
+                    DermaTab.LEARN -> {
+                        LearnScreen(contentPadding = innerPadding)
+                    }
+
+                    DermaTab.SETTINGS -> {
+                        SettingsScreen(
                             contentPadding = innerPadding,
-                            onSelectModel = viewModel::selectModel,
-                            onRunBenchmark = { viewModel.runBenchmark(runs = 20) },
-                            onDownloadModel = viewModel::downloadModel,
-                            onCancelDownload = viewModel::cancelDownload,
-                            onRemoveModel = viewModel::removeModel,
-                            onImportModel = viewModel::importModel,
-                            onCopied = { scope.launch { snackbarHostState.showSnackbar(benchmarkCopiedMessage) } },
+                            onOpenDisclaimer = { showDisclaimerSheet = true },
                         )
                     }
+
+                    DermaTab.LAB ->
+                        if (!showAdvancedResearch) {
+                            ModelsScreen(
+                                state = state,
+                                contentPadding = innerPadding,
+                                onSelectModel = viewModel::selectModel,
+                                onDownloadModel = viewModel::downloadModel,
+                                onCancelDownload = viewModel::cancelDownload,
+                                onRemoveModel = viewModel::removeModel,
+                                onImportModel = viewModel::importModel,
+                                onOpenAdvanced = { showAdvancedResearch = true },
+                            )
+                        } else {
+                            ResearchLabScreen(
+                                state = state,
+                                contentPadding = innerPadding,
+                                onSelectModel = viewModel::selectModel,
+                                onRunBenchmark = { viewModel.runBenchmark(runs = 20) },
+                                onDownloadModel = viewModel::downloadModel,
+                                onCancelDownload = viewModel::cancelDownload,
+                                onRemoveModel = viewModel::removeModel,
+                                onImportModel = viewModel::importModel,
+                                onCopied = { scope.launch { snackbarHostState.showSnackbar(benchmarkCopiedMessage) } },
+                                onBack = { showAdvancedResearch = false },
+                                onOpenSettings = {
+                                    settingsOpenedFromResearch = true
+                                    viewModel.selectTab(DermaTab.SETTINGS)
+                                },
+                            )
+                        }
                 }
             }
         }

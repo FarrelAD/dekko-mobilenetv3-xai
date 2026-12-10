@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_learn">Learn</string>
+    <string name="nav_models">Models</string>
+    <string name="nav_settings">Settings</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_about_title">About Dekko</string>
+    <string name="settings_about_body">Learn about this research prototype and its limitations.</string>
+    <string name="settings_about_action">Read the research notice</string>
+    <string name="settings_research_link_body">Manage optional app health reporting and benchmark uploads in Settings.</string>
+    <string name="settings_open">Open settings</string>
+    <string name="home_learn_title">Learn about your skin</string>
+    <string name="home_learn_body">Explore signs to notice and how Dekko works →</string>
+    <string name="home_models_title">Explore the models</string>
+    <string name="home_models_body">See the research models and their differences →</string>
+    <string name="learn_title">Learn about your skin</string>
+    <string name="learn_intro">A little knowledge can help you notice changes and prepare for a conversation with a clinician.</string>
+    <string name="learn_melanoma_title">Understanding melanoma</string>
+    <string name="learn_melanoma_body">Melanoma is a cancer that begins in pigment-producing cells. It can appear as a new spot or a change to an existing one. Changes do not always mean cancer, but a clinician can assess them.</string>
+    <string name="learn_abcde_intro">These signs can help you notice changes. They are not a checklist for diagnosing a spot.</string>
+    <string name="learn_abcde_limit">Melanoma can have only one or two of these signs and can be smaller than 6 mm. A spot that concerns you deserves attention even if it does not match this guide.</string>
+    <string name="learn_advice_title">When to seek advice</string>
+    <string name="learn_advice_body">Talk to a qualified clinician about a new or changing spot, a sore that does not heal, or a spot that bleeds, itches, or concerns you. Skin cancer can affect any skin tone and may appear on palms, soles, or around nails. Do not wait for an app result before seeking advice.</string>
+    <string name="learn_dekko_title">How Dekko works</string>
+    <string name="learn_dekko_body">Dekko runs a research model on your device and shows a focus map of areas that influenced its output. The model was trained on dermoscopic images; ordinary photos may not be suitable. The map and model output cannot diagnose or rule out cancer or replace a clinician.</string>
+    <string name="learn_sources_title">Read more</string>
+    <string name="learn_sources_note">These sources open in your browser and require an internet connection.</string>
+    <string name="learn_source_nci">National Cancer Institute: melanoma signs ↗</string>
+    <string name="learn_source_aad">American Academy of Dermatology: darker skin tones ↗</string>
+    <string name="models_title">Explore the models</string>
+    <string name="models_intro">These research models look at dermoscopic images on your device. Their outputs are not medical diagnoses.</string>
+    <string name="models_gallery_title">Choose a model</string>
+    <string name="models_gallery_intro">Download an option, then tap its card to select it.</string>
+    <string name="models_small_description">Smaller download · %1$.1f MB</string>
+    <string name="models_large_description">Higher sensitivity on the research test dataset · %1$.1f MB</string>
+    <string name="models_v2_description">Earlier research baseline · %1$.1f MB</string>
+    <string name="models_selected">Selected</string>
+    <string name="models_installed">Installed · tap to select</string>
+    <string name="models_custom_selected">An unverified imported model is selected. Do not rely on its results.</string>
+    <string name="models_custom_intro">Import and manage an unverified model for research.</string>
+    <string name="models_research_title">Compare research details</string>
+    <string name="models_research_body">Explore test-dataset metrics, device benchmarks, imported models, and reporting settings.</string>
+    <string name="models_open_research">Open advanced research tools</string>
+    <string name="models_back">Back to models</string>
+</resources>
