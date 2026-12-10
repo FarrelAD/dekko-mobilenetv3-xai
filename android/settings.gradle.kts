@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "DermaScan"
+rootProject.name = "Dekko"
 include(":app")

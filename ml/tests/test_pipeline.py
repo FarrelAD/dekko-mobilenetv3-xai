@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 from PIL import Image, ImageDraw
 
-from dermascan.export import export_android_bundle
-from dermascan.modeling.evaluate import compute_clinical_metrics, evaluate_checkpoint
-from dermascan.modeling.train import train_two_stage
+from dekko.export import export_android_bundle
+from dekko.modeling.evaluate import compute_clinical_metrics, evaluate_checkpoint
+from dekko.modeling.train import train_two_stage
 
 
 def _make_lesion(dark: bool) -> Image.Image:

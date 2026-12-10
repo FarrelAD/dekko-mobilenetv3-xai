@@ -1,4 +1,4 @@
-"""DermaScan: Interactive Streamlit Studio for MobileNetV3 + Grad-CAM Skin Cancer XAI."""
+"""Dekko: Interactive Streamlit Studio for MobileNetV3 + Grad-CAM Skin Check XAI."""
 
 from __future__ import annotations
 
@@ -10,21 +10,21 @@ import numpy as np
 import streamlit as st
 from PIL import Image
 
-from dermascan.config import CHECKPOINTS_DIR, SHARED_MODELS_DIR, SHARED_SAMPLES_DIR
-from dermascan.modeling.evaluate import create_onnx_session, predict_onnx_xai
-from dermascan.modeling.models import (
+from dekko.config import CHECKPOINTS_DIR, SHARED_MODELS_DIR, SHARED_SAMPLES_DIR
+from dekko.modeling.evaluate import create_onnx_session, predict_onnx_xai
+from dekko.modeling.models import (
     ARCH_DISPLAY_NAMES,
     SUPPORTED_ARCHS,
     ModelArch,
     load_checkpoint,
 )
-from dermascan.xai.gradcam import (
+from dekko.xai.gradcam import (
     compare_cam_maps,
     compute_pytorch_gradcam,
     overlay_gradcam,
     render_xai_comparison_panel,
 )
-from dermascan.xai.visualize import (
+from dekko.xai.visualize import (
     render_visualization_strip,
     run_visualization_pipeline,
     to_rgb_array,
@@ -221,12 +221,12 @@ def render_benchmark_charts(rows: list[dict]) -> plt.Figure:
 
 def main() -> None:
     st.set_page_config(
-        page_title="DermaScan — MobileNetV3 + Grad-CAM XAI Studio",
+        page_title="Dekko — Private, On-Device Skin Check Studio",
         page_icon="🔬",
         layout="wide",
     )
 
-    st.title("🔬 DermaScan: MobileNetV3 + Grad-CAM On-Device XAI Studio")
+    st.title("🔬 Dekko: MobileNetV3 + Grad-CAM On-Device XAI Studio")
     st.caption(
         "On-device early skin cancer (melanoma) detection using MobileNetV3, true Grad-CAM, "
         "zero-backprop dual-output Android ONNX CAM, and quantitative XAI evaluation."
@@ -251,7 +251,7 @@ def main() -> None:
     with tab_xai:
         if not archs:
             st.info(
-                f"No checkpoints found in `{CHECKPOINTS_DIR}`. Run `uv run dermascan train --arch all`."
+                f"No checkpoints found in `{CHECKPOINTS_DIR}`. Run `uv run dekko train --arch all`."
             )
         else:
             c_left, c_right = st.columns([1, 1.45], gap="large")
@@ -365,7 +365,7 @@ def main() -> None:
             if (CHECKPOINTS_DIR / f"{a}_eval.json").exists()
         }
         if not eval_files:
-            st.info("Run `uv run dermascan benchmark` to generate evaluation reports.")
+            st.info("Run `uv run dekko benchmark` to generate evaluation reports.")
         else:
             ev_arch = st.selectbox(
                 "Evaluated Architecture",
@@ -412,7 +412,7 @@ def main() -> None:
         comp_p = CHECKPOINTS_DIR / "comparison_report.json"
         if not comp_p.exists():
             st.info(
-                "Run `uv run dermascan benchmark` to populate the clinical + XAI + latency comparison."
+                "Run `uv run dekko benchmark` to populate the clinical + XAI + latency comparison."
             )
         else:
             rows = json.loads(comp_p.read_text(encoding="utf-8"))
@@ -456,7 +456,7 @@ def main() -> None:
             st.json(json.loads(manifest_p.read_text(encoding="utf-8")))
         else:
             st.info(
-                "Run `uv run dermascan export-android --arch all` to generate the Android bundle manifest."
+                "Run `uv run dekko export-android --arch all` to generate the Android bundle manifest."
             )
 
 

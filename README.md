@@ -1,6 +1,6 @@
-<img src="docs/branding/dermascan-mark.svg" alt="DermaScan app logo" width="112" align="right">
+<img src="docs/branding/dermascan-mark.svg" alt="Dekko app logo" width="112" align="right">
 
-# DermaScan: On-Device MobileNetV3 + Grad-CAM for Early Skin Cancer Detection
+# Dekko: Private, On-Device Skin Check (MobileNetV3 + Grad-CAM)
 
 [![Python 3.12–3.14](https://img.shields.io/badge/python-3.12%E2%80%933.14-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.8-ee4c2c.svg)](https://pytorch.org/)
@@ -31,9 +31,9 @@ Because the binary head uses `GlobalAveragePooling2D -> Linear(C, 1)`, computing
 
 See [DESIGN.md](DESIGN.md) for the visual identity, Compose tokens, component patterns, and accessibility guidance.
 
-<img src="docs/branding/dermascan-gecko.png" alt="DermaScan’s friendly gecko mascot" width="140" align="right">
+<img src="docs/branding/dermascan-gecko.png" alt="Dekko’s friendly gecko mascot" width="140" align="right">
 
-The DermaScan logo and gecko mascot bring a friendly identity to the app’s onboarding and analysis experience.
+The Dekko logo and gecko mascot bring a friendly identity to the app’s onboarding and analysis experience.
 
 The Android app performs inference offline via **ONNX Runtime Mobile** with a focused analysis workspace, interactive Grad-CAM heatmaps, and a dedicated Research Lab for model comparison and on-device benchmarking. Choose an image or a research example on Home to start analysis; return to Home to reopen the latest result during the current session:
 
@@ -163,9 +163,9 @@ A Windows emulator launcher is available at `android/run-research-emulator.ps1` 
 
 No Android Studio or build setup required—download the pre-built APK directly on your Android phone (Android 8.0+):
 
-1. Open [**GitHub Releases (Latest)**](https://github.com/FarrelAD/dermascan-mobilenetv3-xai/releases/latest) and download `DermaScan-v*-release.apk`.
+1. Open [**GitHub Releases (Latest)**](https://github.com/FarrelAD/dermascan-mobilenetv3-xai/releases/latest) and download `Dekko-v*-release.apk`.
 2. Tap the downloaded `.apk` file and allow **"Install unknown apps"** from your browser if prompted.
-3. Open **DermaScan** and test immediately offline using the built-in **Quick Demo Cases** (`benign_1`, `benign_2`, `malignant_1`, `malignant_2`) or your own dermoscopic image.
+3. Open **Dekko** and test immediately offline using the built-in **Quick Demo Cases** (`benign_1`, `benign_2`, `malignant_1`, `malignant_2`) or your own dermoscopic image.
 
 ### Building & Publishing a Release APK (Maintainers)
 
@@ -179,8 +179,8 @@ Copy-Item keystore.properties.example keystore.properties  # fill in your passwo
 .\gradlew.bat assembleRelease
 
 # 3. Publish to GitHub Releases (using GitHub CLI)
-gh release create v1.0.0 app\build\outputs\apk\release\DermaScan-v1.0.0-release.apk `
-  --title "DermaScan v1.0.0 (Demo APK)" `
+gh release create v1.0.0 app\build\outputs\apk\release\Dekko-v1.0.0-release.apk `
+  --title "Dekko v1.0.0 (Demo APK)" `
   --notes "Offline Android demo APK with MobileNetV2, MobileNetV3-Small, and MobileNetV3-Large ONNX models + Grad-CAM XAI."
 ```
 
@@ -191,7 +191,7 @@ For local USB debugging (`adb`):
 ```powershell
 cd android
 .\gradlew.bat assembleDebug
-adb install -r app\build\outputs\apk\debug\DermaScan-v1.0.0-debug.apk
+adb install -r app\build\outputs\apk\debug\Dekko-v1.0.0-debug.apk
 ```
 
 ---

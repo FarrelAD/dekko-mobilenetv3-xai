@@ -36,21 +36,21 @@ val hasReleaseSigning =
         !releaseKeyPassword.isNullOrBlank()
 
 android {
-    namespace = "com.dermascan.app"
+    namespace = "com.farrelad.dekko"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.dermascan.app"
+        applicationId = "com.farrelad.dekko"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.2.0"
+        versionCode = 8
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     base {
-        archivesName.set("DermaScan-v${defaultConfig.versionName}")
+        archivesName.set("Dekko-v${defaultConfig.versionName}")
     }
 
     signingConfigs {

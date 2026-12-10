@@ -86,6 +86,6 @@ jobs:
           else
             gh release create "$RELEASE_TAG" "$APK_PATH" \
               --repo "${{ github.repository }}" \
-              --title "DermaScan $RELEASE_TAG (Demo APK)" \
+              --title "Dekko $RELEASE_TAG (Demo APK)" \
               --generate-notes
           fi

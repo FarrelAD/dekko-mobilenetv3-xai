@@ -1,5 +1,5 @@
 ---
-name: DermaScan
+name: Dekko
 version: "alpha"
 description: A warm, clear visual identity for an educational skin-image research prototype.
 colors:
@@ -53,13 +53,13 @@ motion:
   focus-map-transition: { duration: 220ms }
 ---
 
-# DermaScan design system
+# Dekko design system
 
 ## Overview
 
-DermaScan is a research and educational prototype for exploring skin images with an on-device model. Its identity is friendly and curious, with calm, direct treatment of results. Use the gecko and rounded forms to make exploration approachable; keep model output, limitations, and next steps clear and serious. Never imply that the app diagnoses cancer or replaces a clinician.
+Dekko is a private, on-device skin check prototype for exploring skin images with an offline model. Its identity is friendly and curious, with calm, direct treatment of results. Use the gecko and rounded forms to make exploration approachable; keep model output, limitations, and next steps clear and serious. Never imply that the app diagnoses cancer or replaces a clinician.
 
-The Android implementation in [theme](android/app/src/main/java/com/dermascan/app/ui/theme/) and [components](android/app/src/main/java/com/dermascan/app/ui/components/) is the source of truth for what ships. This file describes the current light theme and guidance for future work. When changing design values or patterns, update this document and the corresponding Compose code together.
+The Android implementation in [theme](android/app/src/main/java/com/farrelad/dekko/ui/theme/) and [components](android/app/src/main/java/com/farrelad/dekko/ui/components/) is the source of truth for what ships. This file describes the current light theme and guidance for future work. When changing design values or patterns, update this document and the corresponding Compose code together.
 
 The specification uses `px` because its dimensions are CSS-style values. The numeric typography values represent Android **sp**, while rounded values represent **dp**; they are not physical pixels or automatic conversion instructions. Respect Android density and user font scaling. Android's `FontFamily.SansSerif` resolves to the device system sans-serif; no custom font is bundled.
 
@@ -71,7 +71,7 @@ Use the token names above for the Compose styles in `Type.kt`: display and headl
 
 ## Brand and imagery
 
-The [D mark](docs/branding/dermascan-mark.svg) uses cream and mint on blue and is mirrored by the Android launcher foreground and monochrome assets. The in-app wordmark combines that mark with “DermaScan XAI”. Preserve proportions and allow breathing room; do not crop the mark or place it on a low-contrast background. Check launcher masks and small sizes when changing the icon.
+The [D mark](docs/branding/dermascan-mark.svg) uses cream and mint on blue and is mirrored by the Android launcher foreground and monochrome assets. The in-app wordmark combines that mark with “Dekko”. Preserve proportions and allow breathing room; do not crop the mark or place it on a low-contrast background. Check launcher masks and small sizes when changing the icon.
 
 Use the [gecko](docs/branding/dermascan-gecko.png) and [pose guidance](docs/branding/mascot-poses/README.md) for introductions, learning, and empty states. Keep transparent backgrounds and proportions intact. Never use celebratory or reassuring expressions to suggest a medical assessment. Sample lesion images are research examples and should be labeled as such.
 
