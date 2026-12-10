@@ -2,7 +2,7 @@
 
 # Dekko: Private, On-Device Skin Check (MobileNetV3 + Grad-CAM)
 
-[![Python 3.12–3.14](https://img.shields.io/badge/python-3.12%E2%80%933.14-blue.svg)](https://www.python.org/)
+[![Python 3.14](https://img.shields.io/badge/python-3.14-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.8-ee4c2c.svg)](https://pytorch.org/)
 [![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-Mobile_Ready-005ced.svg)](https://onnxruntime.ai/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -106,7 +106,7 @@ dermascan-mobilenetv3-xai/
 
 ## Quickstart
 
-Requires [`uv`](https://docs.astral.sh/uv/) (Python 3.12–3.14 supported; 3.14 pinned via `ml/.python-version`).
+Requires [`uv`](https://docs.astral.sh/uv/) and Python 3.14 (selected via `ml/.python-version`).
 
 ```powershell
 cd ml
@@ -117,7 +117,7 @@ uv sync --extra dev
 # 2. Run automated tests (verifies Grad-CAM vs On-Device ONNX CAM parity > 0.999)
 uv run pytest -v
 
-# 2b. (Optional) Run multi-Python test matrix (3.12, 3.13, 3.14) & probe 3.15 readiness
+# 2b. (Optional) Run tests with tox and probe Python 3.15 readiness
 uvx --with tox-uv tox
 uvx --with tox-uv tox -e probe-py315
 
