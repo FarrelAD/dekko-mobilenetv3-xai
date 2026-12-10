@@ -1,3 +1,5 @@
 <resources>
-    <style name="Theme.Dekko" parent="Theme.AppCompat.Light.NoActionBar" />
+    <style name="Theme.Dekko" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/derma_background</item>
+    </style>
 </resources>
