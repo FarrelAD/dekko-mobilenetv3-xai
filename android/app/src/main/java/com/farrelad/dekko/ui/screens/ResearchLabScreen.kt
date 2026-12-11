@@ -24,14 +24,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Eco
-import androidx.compose.material.icons.outlined.LocalFlorist
-import androidx.compose.material.icons.outlined.Memory
-import androidx.compose.material.icons.outlined.Spa
-import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Eco
+import androidx.compose.material.icons.rounded.LocalFlorist
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -67,14 +67,11 @@ import com.farrelad.dekko.ui.theme.DermaAmberDark
 import com.farrelad.dekko.ui.theme.DermaAmberSoft
 import com.farrelad.dekko.ui.theme.DermaBackground
 import com.farrelad.dekko.ui.theme.DermaBlue
+import com.farrelad.dekko.ui.theme.DermaBlueDeep
 import com.farrelad.dekko.ui.theme.DermaBlueSoft
 import com.farrelad.dekko.ui.theme.DermaBorder
 import com.farrelad.dekko.ui.theme.DermaGreenDark
 import com.farrelad.dekko.ui.theme.DermaGreenSoft
-import com.farrelad.dekko.ui.theme.DermaIndigoDark
-import com.farrelad.dekko.ui.theme.DermaIndigoSoft
-import com.farrelad.dekko.ui.theme.DermaSky
-import com.farrelad.dekko.ui.theme.DermaSkySoft
 import com.farrelad.dekko.ui.theme.DermaSurfaceSoft
 import com.farrelad.dekko.ui.theme.DermaTextPrimary
 import com.farrelad.dekko.ui.theme.DermaTextSecondary
@@ -122,7 +119,7 @@ fun ResearchLabScreen(
         // Header
         item {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.models_back), tint = DermaBlue)
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.models_back), tint = DermaBlue)
             }
         }
         item {
@@ -240,7 +237,7 @@ fun ResearchLabScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Outlined.Speed,
+                                    imageVector = Icons.Rounded.Speed,
                                     contentDescription = null,
                                     tint = DermaBlue,
                                     modifier = Modifier.size(20.dp),
@@ -277,7 +274,7 @@ fun ResearchLabScreen(
                                 .fillMaxWidth()
                                 .height(50.dp),
                     ) {
-                        Icon(Icons.Outlined.Memory, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Memory, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text =
@@ -330,8 +327,8 @@ fun ResearchLabScreen(
                                 BenchmarkStatTile(
                                     label = stringResource(R.string.lab_stat_p95_latency),
                                     value = String.format(Locale.US, "%.2f ms", bm.p95Ms),
-                                    accentBg = DermaIndigoSoft.copy(alpha = 0.7f),
-                                    accentFg = DermaIndigoDark,
+                                    accentBg = DermaBlueSoft,
+                                    accentFg = DermaBlueDeep,
                                     modifier = Modifier.weight(1f),
                                 )
                                 BenchmarkStatTile(
@@ -355,7 +352,7 @@ fun ResearchLabScreen(
                                     .fillMaxWidth()
                                     .heightIn(min = 48.dp),
                         ) {
-                            Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.lab_copy_benchmark_json))
                         }
@@ -432,8 +429,8 @@ internal fun ModelSelector(
                 val (tagRes, tagBg, tagFg) =
                     when (model) {
                         DermaModel.MOBILENET_V3_SMALL -> Triple(R.string.model_tag_fastest, DermaGreenSoft, DermaGreenDark)
-                        DermaModel.MOBILENET_V3_LARGE -> Triple(R.string.model_tag_higher_sensitivity, DermaIndigoSoft, DermaIndigoDark)
-                        DermaModel.MOBILENET_V2 -> Triple(R.string.model_tag_baseline, DermaSkySoft, DermaSky)
+                        DermaModel.MOBILENET_V3_LARGE -> Triple(R.string.model_tag_higher_sensitivity, DermaBlueSoft, DermaBlueDeep)
+                        DermaModel.MOBILENET_V2 -> Triple(R.string.model_tag_baseline, DermaSurfaceSoft, DermaTextPrimary)
                         DermaModel.CUSTOM -> Triple(R.string.model_tag_unverified, DermaAmberSoft, DermaAmberDark)
                     }
 
@@ -469,9 +466,9 @@ internal fun ModelSelector(
                                         Icon(
                                             imageVector =
                                                 when (model) {
-                                                    DermaModel.MOBILENET_V3_SMALL -> Icons.Outlined.Eco
-                                                    DermaModel.MOBILENET_V3_LARGE -> Icons.Outlined.LocalFlorist
-                                                    else -> Icons.Outlined.Spa
+                                                    DermaModel.MOBILENET_V3_SMALL -> Icons.Rounded.Eco
+                                                    DermaModel.MOBILENET_V3_LARGE -> Icons.Rounded.LocalFlorist
+                                                    else -> Icons.Rounded.Spa
                                                 },
                                             contentDescription = null,
                                             tint = tagFg,
@@ -525,7 +522,7 @@ internal fun ModelSelector(
 
                             if (isSelected) {
                                 Icon(
-                                    imageVector = Icons.Outlined.CheckCircle,
+                                    imageVector = Icons.Rounded.CheckCircle,
                                     contentDescription = stringResource(R.string.model_selected_cd),
                                     tint = DermaBlue,
                                     modifier = Modifier.size(22.dp),

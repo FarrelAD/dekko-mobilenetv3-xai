@@ -5,10 +5,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeUp
 import com.farrelad.dekko.ml.DermaModel
 import com.farrelad.dekko.ui.screens.LearnScreen
 import com.farrelad.dekko.ui.screens.ModelsScreen
@@ -74,10 +78,13 @@ class LearningAndModelsTest {
         }
         composeRule.onNodeWithText("MobileNetV3-Large").performScrollTo().performClick()
         assertEquals(DermaModel.MOBILENET_V3_LARGE, selection)
+        composeRule.onNodeWithTag("models_pager").performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+        composeRule.onAllNodes(hasScrollAction())[0].performTouchInput { swipeUp() }
+        composeRule.waitForIdle()
         composeRule.onNodeWithText("Download · 8.5 MB").performScrollTo().performClick()
         assertEquals(DermaModel.MOBILENET_V2, download)
-        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Open advanced research tools"))
-        composeRule.onNodeWithText("Open advanced research tools").performClick()
+        composeRule.onNodeWithText("Open advanced research tools").performScrollTo().performClick()
         assertTrue(advancedOpened)
     }
 }

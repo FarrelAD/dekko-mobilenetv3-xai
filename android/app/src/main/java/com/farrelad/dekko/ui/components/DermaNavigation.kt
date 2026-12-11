@@ -12,18 +12,17 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.CameraAlt
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Science
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,7 +32,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -56,14 +57,14 @@ fun DermaNavigation(
         HorizontalDivider(color = DermaBorder)
         Box(Modifier.fillMaxWidth().navigationBarsPadding(), contentAlignment = Alignment.Center) {
             Row(
-                modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth().selectableGroup().padding(vertical = 4.dp),
+                modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth().selectableGroup(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 listOf(DermaTab.HOME, DermaTab.LEARN, DermaTab.LAB, DermaTab.SETTINGS).forEachIndexed { index, tab ->
                     if (index == 2) {
                         Column(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).padding(vertical = 4.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             IconButton(
@@ -71,7 +72,7 @@ fun DermaNavigation(
                                 modifier = Modifier.size(48.dp).clip(CircleShape).background(DermaBlue),
                             ) {
                                 Icon(
-                                    Icons.Outlined.CameraAlt,
+                                    Icons.Rounded.CameraAlt,
                                     contentDescription = stringResource(R.string.home_btn_take_photo),
                                     tint = DermaSurface,
                                 )
@@ -85,25 +86,40 @@ fun DermaNavigation(
                     }
                     val selected = tab == active
                     val color = if (selected) DermaBlue else DermaTextSecondary
+                    val activeWash =
+                        if (selected) {
+                            Brush.verticalGradient(
+                                colors = listOf(DermaBlue.copy(alpha = 0.14f), Color.Transparent),
+                            )
+                        } else {
+                            SolidColor(Color.Transparent)
+                        }
                     Column(
                         modifier =
-                            Modifier.weight(1f).heightIn(min = 64.dp)
+                            Modifier.weight(1f)
+                                .heightIn(min = 68.dp)
+                                .background(activeWash)
                                 .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) })
-                                .padding(horizontal = 4.dp, vertical = 4.dp),
+                                .padding(bottom = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
+                        verticalArrangement = Arrangement.Top,
                     ) {
                         Box(
-                            Modifier.width(32.dp).height(3.dp)
-                                .background(if (selected) DermaBlue else Color.Transparent, RoundedCornerShape(50)),
+                            Modifier
+                                .fillMaxWidth(0.72f)
+                                .height(3.5.dp)
+                                .background(
+                                    if (selected) DermaBlue else Color.Transparent,
+                                    RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp),
+                                ),
                         )
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(6.dp))
                         Icon(
                             when (tab) {
-                                DermaTab.HOME -> Icons.Outlined.Home
-                                DermaTab.LEARN -> Icons.AutoMirrored.Outlined.MenuBook
-                                DermaTab.SETTINGS -> Icons.Outlined.Settings
-                                else -> Icons.Outlined.Science
+                                DermaTab.HOME -> Icons.Rounded.Home
+                                DermaTab.LEARN -> Icons.AutoMirrored.Rounded.MenuBook
+                                DermaTab.SETTINGS -> Icons.Rounded.Settings
+                                else -> Icons.Rounded.Science
                             },
                             contentDescription = null,
                             tint = color,
