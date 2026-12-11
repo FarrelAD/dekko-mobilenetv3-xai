@@ -113,7 +113,7 @@ def _measure_pytorch_cpu_latency(model: torch.nn.Module, warmup: int = 5, runs: 
 def export_android_onnx(
     checkpoint_path: str | Path,
     export_dir: str | Path = SHARED_MODELS_DIR,
-    opset_version: int = 17,
+    opset_version: int = 18,
     benchmark_runs: int = 20,
 ) -> AndroidOnnxExport:
     """Export a trained checkpoint to dual-output FP32 ONNX (`logit`, `cam_map`) for Android."""
@@ -135,20 +135,21 @@ def export_android_onnx(
             wrapper,
             (dummy_input,),
             str(onnx_path),
-            export_params=True,
             opset_version=opset_version,
-            do_constant_folding=True,
             input_names=["input"],
             output_names=["logit", "cam_map"],
-            dynamic_axes={
-                "input": {0: "batch_size"},
-                "logit": {0: "batch_size"},
-                "cam_map": {0: "batch_size"},
-            },
-            dynamo=False,
+            dynamic_shapes=({0: torch.export.Dim("batch_size", min=1)},),
+            dynamo=True,
+            external_data=False,
         )
 
-    onnx.checker.check_model(str(onnx_path))
+    exported_model = onnx.load(str(onnx_path))
+    actual_opset = next(op.version for op in exported_model.opset_import if not op.domain)
+    if actual_opset != opset_version:
+        raise ValueError(
+            f"Requested ONNX opset {opset_version}, but the exporter produced {actual_opset}."
+        )
+    onnx.checker.check_model(exported_model)
 
     # Verify both probability parity and exact Grad-CAM vs On-Device ONNX CAM equivalence
     rng = np.random.default_rng(42)
