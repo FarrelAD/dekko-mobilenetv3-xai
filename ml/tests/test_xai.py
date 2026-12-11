@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+import onnx
 import torch
 from PIL import Image, ImageDraw
 
@@ -39,6 +40,12 @@ def test_gradcam_and_ondevice_onnx_cam_exact_parity(tmp_path: Path) -> None:
     assert exp.max_prob_diff < 1e-4
     assert exp.cam_cosine_similarity > 0.999
 
+    exported = onnx.load(exp.onnx_path)
+    assert exported.ir_version <= 10  # Android uses ONNX Runtime 1.20.
+    assert [(op.domain, op.version) for op in exported.opset_import if not op.domain] == [("", 18)]
+    assert [item.name for item in exported.graph.input] == ["input"]
+    assert [item.name for item in exported.graph.output] == ["logit", "cam_map"]
+
     img = _synthetic_lesion()
     pt_gcam = compute_pytorch_gradcam(model, img)
     assert pt_gcam.cam_map.shape == (224, 224)
@@ -47,6 +54,8 @@ def test_gradcam_and_ondevice_onnx_cam_exact_parity(tmp_path: Path) -> None:
     assert pt_gcam.overlay_rgb.shape == (224, 224, 3)
 
     sess = create_onnx_session(exp.onnx_path)
+    batch_outputs = sess.run(None, {"input": np.zeros((2, 3, 224, 224), dtype=np.float32)})
+    assert all(output.shape[0] == 2 for output in batch_outputs)
     ox_res = predict_onnx_xai(img, sess, arch="mobilenet_v3_small")
     assert ox_res.cam_map is not None
 
