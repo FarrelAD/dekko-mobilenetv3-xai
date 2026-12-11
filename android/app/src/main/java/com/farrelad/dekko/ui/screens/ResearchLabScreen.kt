@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Eco
@@ -34,6 +35,7 @@ import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -98,7 +100,6 @@ fun ResearchLabScreen(
     onRemoveModel: (DermaModel) -> Unit = {},
     onImportModel: (Uri) -> Unit = {},
     onBack: () -> Unit = {},
-    onOpenSettings: () -> Unit = {},
 ) {
     val clipboard = LocalClipboardManager.current
     var selectedMetric by rememberSaveable { mutableStateOf(ComparisonMetric.SENSITIVITY) }
@@ -119,7 +120,11 @@ fun ResearchLabScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // Header
-        item { TextButton(onClick = onBack) { Text(stringResource(R.string.models_back)) } }
+        item {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.models_back), tint = DermaBlue)
+            }
+        }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
@@ -355,15 +360,6 @@ fun ResearchLabScreen(
                             Text(stringResource(R.string.lab_copy_benchmark_json))
                         }
                     }
-                }
-            }
-        }
-        item {
-            DermaCard(modifier = Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.lab_health_title), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.settings_research_link_body), style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.settings_open)) }
                 }
             }
         }

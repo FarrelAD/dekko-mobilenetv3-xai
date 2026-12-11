@@ -60,7 +60,7 @@
     <string name="home_samples_title">Try an example</string>
     <string name="home_samples_subtitle">Start with a dermoscopic image from the research dataset.</string>
     <string name="home_abcde_title">Get to know your skin</string>
-    <string name="home_abcde_subtitle">Explore the ABCDE guide  →</string>
+    <string name="home_abcde_subtitle">Explore the ABCDE guide</string>
     <string name="home_link_how_it_works">How it works</string>
     <string name="home_link_research_tools">Research tools</string>
     <string name="dialog_before_choose_title">Before you choose an image</string>

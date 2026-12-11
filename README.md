@@ -185,12 +185,12 @@ Copy-Item keystore.properties.example keystore.properties  # fill in your passwo
 .\gradlew.bat assembleRelease
 
 # 3. Publish to GitHub Releases (using GitHub CLI)
-gh release create v1.6.0 app\build\outputs\apk\release\Dekko-v1.6.0-release.apk `
-  --title "Dekko v1.6.0 (Demo APK)" `
+gh release create v1.6.1 app\build\outputs\apk\release\Dekko-v1.6.1-release.apk `
+  --title "Dekko v1.6.1 (Demo APK)" `
   --notes-file RELEASE_NOTES.md
 ```
 
-Or use the automated [GitHub Actions release workflow](.github/workflows/release.yml) by uploading your exported `shared/models/*.onnx` files once to a `models-v1` GitHub Release, adding `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in **Settings → Secrets and variables → Actions**, and pushing the release tag from the approved `main` commit (e.g., `git tag v1.6.0` followed by `git push origin v1.6.0`).
+Or use the automated [GitHub Actions release workflow](.github/workflows/release.yml) by uploading your exported `shared/models/*.onnx` files once to a `models-v1` GitHub Release, adding `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in **Settings → Secrets and variables → Actions**, and pushing the release tag from the approved `main` commit (e.g., `git tag v1.6.1` followed by `git push origin v1.6.1`).
 
 For local USB debugging (`adb`):
 

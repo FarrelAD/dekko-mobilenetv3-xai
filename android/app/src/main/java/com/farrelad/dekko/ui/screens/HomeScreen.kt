@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -28,6 +29,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -176,20 +178,20 @@ fun HomeScreen(
             }
         }
         item {
-            Surface(onClick = onOpenLearn, color = DermaGreenSoft, shape = RoundedCornerShape(24.dp)) {
-                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.home_learn_title), style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(R.string.home_learn_body), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
+            HomeShortcutCard(
+                title = stringResource(R.string.home_learn_title),
+                subtitle = stringResource(R.string.home_learn_body),
+                color = DermaGreenSoft,
+                onClick = onOpenLearn,
+            )
         }
         item {
-            Surface(onClick = onOpenModels, color = DermaSurface, shape = RoundedCornerShape(24.dp)) {
-                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.home_models_title), style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(R.string.home_models_body), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
+            HomeShortcutCard(
+                title = stringResource(R.string.home_models_title),
+                subtitle = stringResource(R.string.home_models_body),
+                color = DermaSurface,
+                onClick = onOpenModels,
+            )
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -223,23 +225,40 @@ fun HomeScreen(
             }
         }
         item {
-            Surface(
-                onClick = onOpenAbcdeGuide,
+            HomeShortcutCard(
+                title = stringResource(R.string.home_abcde_title),
+                subtitle = stringResource(R.string.home_abcde_subtitle),
                 color = DermaGreenSoft,
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(Modifier.padding(20.dp)) {
-                    Text(stringResource(R.string.home_abcde_title), style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(R.string.home_abcde_subtitle), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
+                onClick = onOpenAbcdeGuide,
+            )
         }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(onClick = onOpenOnboarding) { Text(stringResource(R.string.home_link_how_it_works)) }
                 TextButton(onClick = onOpenModels) { Text(stringResource(R.string.home_link_research_tools)) }
             }
+        }
+    }
+}
+
+@Composable
+private fun HomeShortcutCard(
+    title: String,
+    subtitle: String,
+    color: Color,
+    onClick: () -> Unit,
+) {
+    Surface(onClick = onClick, color = color, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(20.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, style = MaterialTheme.typography.titleLarge)
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium)
+            }
+            Icon(Icons.AutoMirrored.Outlined.ArrowForward, contentDescription = null, tint = DermaBlue)
         }
     }
 }
