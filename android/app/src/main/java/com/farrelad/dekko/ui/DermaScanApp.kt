@@ -76,7 +76,6 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
     var showAbcdeSheet by rememberSaveable { mutableStateOf(false) }
     var showAdvancedResearch by rememberSaveable { mutableStateOf(false) }
     var modelsOpenedFromResult by rememberSaveable { mutableStateOf(false) }
-    var settingsOpenedFromResearch by rememberSaveable { mutableStateOf(false) }
 
     val errorText = state.errorMessage?.asString()
     LaunchedEffect(errorText) {
@@ -143,11 +142,7 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
     }
 
     BackHandler(enabled = state.activeTab != DermaTab.HOME) {
-        if (state.activeTab == DermaTab.SETTINGS && settingsOpenedFromResearch) {
-            settingsOpenedFromResearch = false
-            showAdvancedResearch = true
-            viewModel.selectTab(DermaTab.LAB)
-        } else if (state.activeTab == DermaTab.LAB && showAdvancedResearch) {
+        if (state.activeTab == DermaTab.LAB && showAdvancedResearch) {
             showAdvancedResearch = false
         } else if (state.activeTab == DermaTab.LAB && modelsOpenedFromResult) {
             modelsOpenedFromResult = false
@@ -179,7 +174,6 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
                     onSelect = {
                         showAdvancedResearch = false
                         modelsOpenedFromResult = false
-                        settingsOpenedFromResearch = false
                         viewModel.selectTab(it)
                     },
                     onTakePhoto = { pendingImageAction = "camera" },
@@ -268,10 +262,6 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
                                 onImportModel = viewModel::importModel,
                                 onCopied = { scope.launch { snackbarHostState.showSnackbar(benchmarkCopiedMessage) } },
                                 onBack = { showAdvancedResearch = false },
-                                onOpenSettings = {
-                                    settingsOpenedFromResearch = true
-                                    viewModel.selectTab(DermaTab.SETTINGS)
-                                },
                             )
                         }
                 }

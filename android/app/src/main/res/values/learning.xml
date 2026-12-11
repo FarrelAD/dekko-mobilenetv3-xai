@@ -8,12 +8,10 @@
     <string name="settings_about_title">About Dekko</string>
     <string name="settings_about_body">Learn about this research prototype and its limitations.</string>
     <string name="settings_about_action">Read the research notice</string>
-    <string name="settings_research_link_body">Manage optional app health reporting and benchmark uploads in Settings.</string>
-    <string name="settings_open">Open settings</string>
     <string name="home_learn_title">Learn about your skin</string>
-    <string name="home_learn_body">Explore signs to notice and how Dekko works →</string>
+    <string name="home_learn_body">Explore signs to notice and how Dekko works</string>
     <string name="home_models_title">Explore the models</string>
-    <string name="home_models_body">See the research models and their differences →</string>
+    <string name="home_models_body">See the research models and their differences</string>
     <string name="learn_title">Learn about your skin</string>
     <string name="learn_intro">A little knowledge can help you notice changes and prepare for a conversation with a clinician.</string>
     <string name="learn_melanoma_title">Understanding melanoma</string>
@@ -26,8 +24,8 @@
     <string name="learn_dekko_body">Dekko runs a research model on your device and shows a focus map of areas that influenced its output. The model was trained on dermoscopic images; ordinary photos may not be suitable. The map and model output cannot diagnose or rule out cancer or replace a clinician.</string>
     <string name="learn_sources_title">Read more</string>
     <string name="learn_sources_note">These sources open in your browser and require an internet connection.</string>
-    <string name="learn_source_nci">National Cancer Institute: melanoma signs ↗</string>
-    <string name="learn_source_aad">American Academy of Dermatology: darker skin tones ↗</string>
+    <string name="learn_source_nci">National Cancer Institute: melanoma signs</string>
+    <string name="learn_source_aad">American Academy of Dermatology: darker skin tones</string>
     <string name="models_title">Explore the models</string>
     <string name="models_intro">These research models look at dermoscopic images on your device. Their outputs are not medical diagnoses.</string>
     <string name="models_gallery_title">Choose a model</string>

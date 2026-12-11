@@ -60,7 +60,7 @@
     <string name="home_samples_title">Coba contoh</string>
     <string name="home_samples_subtitle">Mulai dengan gambar dermoskopi dari dataset riset.</string>
     <string name="home_abcde_title">Kenali kulit Anda</string>
-    <string name="home_abcde_subtitle">Pelajari panduan ABCDE  →</string>
+    <string name="home_abcde_subtitle">Pelajari panduan ABCDE</string>
     <string name="home_link_how_it_works">Cara kerja</string>
     <string name="home_link_research_tools">Alat riset</string>
     <string name="dialog_before_choose_title">Sebelum memilih gambar</string>
@@ -106,22 +106,22 @@
     <string name="confidence_ring_title">Skor model</string>
     <string name="confidence_ring_malignant_class">Kelas ganas</string>
     <string name="confidence_ring_benign_class">Kelas jinak</string>
-    <string name="cam_mode_overlay">Peta Panas</string>
+    <string name="cam_mode_overlay">Heatmap</string>
     <string name="cam_mode_original">Asli</string>
     <string name="cam_mode_compare">Bandingkan</string>
     <string name="cam_viewer_title">Peta fokus</string>
     <string name="cam_viewer_subtitle">Jelajahi area yang memengaruhi model</string>
-    <string name="cam_overlay_cd">Bintik kulit dengan lapisan peta fokus Grad-CAM AI</string>
+    <string name="cam_overlay_cd">Bintik kulit dengan lapisan heatmap fokus Grad-CAM AI</string>
     <string name="cam_original_cd">Foto asli potongan bintik kulit</string>
     <string name="cam_side_original_cd">Foto asli</string>
     <string name="cam_side_original_label">Asli</string>
-    <string name="cam_side_focus_cd">Peta Fokus AI</string>
+    <string name="cam_side_focus_cd">Heatmap fokus AI</string>
     <string name="cam_side_focus_label">Fokus AI</string>
     <string name="cam_legend_low">Fokus AI Rendah</string>
     <string name="cam_legend_high">Fokus AI Tinggi</string>
     <string name="cam_legend_note">Warna lebih hangat menunjukkan area yang memengaruhi output model. Peta ini bukan diagnosis.</string>
-    <string name="cam_opacity_label">Peta Panas</string>
-    <string name="cam_opacity_cd">Opasitas peta panas</string>
+    <string name="cam_opacity_label">Heatmap</string>
+    <string name="cam_opacity_cd">Opasitas heatmap</string>
 
     <!-- Research Lab -->
     <string name="lab_title">Alat riset</string>
@@ -142,7 +142,7 @@
     <string name="lab_copy_benchmark_json">Salin JSON Benchmark</string>
     <string name="lab_benchmark_copied">Benchmark disalin ke papan klip</string>
     <string name="lab_health_title">Pelaporan kesehatan aplikasi</string>
-    <string name="lab_health_desc_1">Bagikan catatan performa dan laporan kerusakan untuk membantu meningkatkan aplikasi. Gambar, prediksi, dan peta panas tidak disertakan. Laporan kerusakan dapat berisi data perangkat dan diagnostik. Setelah menonaktifkan ini, mulai ulang aplikasi untuk menghentikan pelaporan kerusakan.</string>
+    <string name="lab_health_desc_1">Bagikan catatan performa dan laporan kerusakan untuk membantu meningkatkan aplikasi. Gambar, prediksi, dan heatmap tidak disertakan. Laporan kerusakan dapat berisi data perangkat dan diagnostik. Setelah menonaktifkan ini, mulai ulang aplikasi untuk menghentikan pelaporan kerusakan.</string>
     <string name="lab_health_desc_2">Unggahan benchmark mencakup sampel waktu serta detail perangkat dan aplikasi. Tidak ada gambar atau prediksi yang dikirim. Menonaktifkan akan menjeda unggahan tertunda; unggahan yang sedang berjalan mungkin tetap selesai.</string>
     <string name="lab_upload_benchmarks_toggle">Unggah hasil benchmark</string>
     <string name="lab_pending_uploads_format">Unggahan benchmark tertunda: %1$d</string>

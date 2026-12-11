@@ -6,13 +6,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.CropFree
 import androidx.compose.material.icons.outlined.Eco
@@ -118,10 +121,14 @@ fun LearnScreen(contentPadding: PaddingValues) {
                 Text(stringResource(R.string.learn_sources_title), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.learn_sources_note), style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = { uriHandler.openUri("https://www.cancer.gov/types/skin/melanoma-photos") }) {
-                    Text(stringResource(R.string.learn_source_nci))
+                    Text(stringResource(R.string.learn_source_nci), modifier = Modifier.weight(1f, fill = false))
+                    Spacer(Modifier.width(8.dp))
+                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
                 TextButton(onClick = { uriHandler.openUri("https://www.aad.org/public/diseases/skin-cancer/darker-skin-tones") }) {
-                    Text(stringResource(R.string.learn_source_aad))
+                    Text(stringResource(R.string.learn_source_aad), modifier = Modifier.weight(1f, fill = false))
+                    Spacer(Modifier.width(8.dp))
+                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
             }
         }

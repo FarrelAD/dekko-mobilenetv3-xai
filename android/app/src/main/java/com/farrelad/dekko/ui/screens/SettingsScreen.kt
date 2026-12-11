@@ -3,6 +3,7 @@ package com.farrelad.dekko.ui.screens
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -70,9 +71,26 @@ fun SettingsScreen(
         item { Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium) }
         item {
             DermaCard(modifier = Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.titleMedium)
-                    LanguageTogglePill()
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    if (maxWidth < 230.dp || LocalConfiguration.current.fontScale >= 1.3f) {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.titleMedium)
+                            LanguageTogglePill(minimumTouchTarget = true)
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            Text(
+                                stringResource(R.string.settings_language),
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.weight(1f),
+                            )
+                            LanguageTogglePill(minimumTouchTarget = true)
+                        }
+                    }
                 }
             }
         }
