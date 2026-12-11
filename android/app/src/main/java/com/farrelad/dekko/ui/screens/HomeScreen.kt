@@ -15,8 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -37,7 +37,6 @@ import com.farrelad.dekko.R
 import com.farrelad.dekko.ml.BUNDLED_SAMPLES
 import com.farrelad.dekko.ui.components.DermaMascot
 import com.farrelad.dekko.ui.components.DermaWordmark
-import com.farrelad.dekko.ui.components.LanguageTogglePill
 import com.farrelad.dekko.ui.components.ResearchDisclaimerPill
 import com.farrelad.dekko.ui.components.SampleThumbnailCard
 import com.farrelad.dekko.ui.state.DermaScanUiState
@@ -82,18 +81,12 @@ fun HomeScreen(
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 DermaWordmark()
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    LanguageTogglePill()
-                    IconButton(onClick = onOpenDisclaimer) {
-                        Icon(
-                            imageVector = Icons.Outlined.Info,
-                            contentDescription = stringResource(R.string.home_about),
-                            tint = DermaBlue,
-                        )
-                    }
+                IconButton(onClick = onOpenDisclaimer) {
+                    Icon(
+                        imageVector = Icons.Rounded.Info,
+                        contentDescription = stringResource(R.string.home_about),
+                        tint = DermaBlue,
+                    )
                 }
             }
         }
@@ -258,7 +251,7 @@ private fun HomeShortcutCard(
                 Text(title, style = MaterialTheme.typography.titleLarge)
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium)
             }
-            Icon(Icons.AutoMirrored.Outlined.ArrowForward, contentDescription = null, tint = DermaBlue)
+            Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = DermaBlue)
         }
     }
 }

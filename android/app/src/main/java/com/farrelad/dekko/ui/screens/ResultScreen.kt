@@ -19,14 +19,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.CameraAlt
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material.icons.outlined.Science
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -106,7 +106,7 @@ fun ResultScreen(
         item {
             IconButton(onClick = onBack) {
                 Icon(
-                    Icons.AutoMirrored.Outlined.ArrowBack,
+                    Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = stringResource(R.string.result_back_to_home),
                     tint = DermaBlue,
                 )
@@ -224,7 +224,7 @@ fun ResultScreen(
                                         .weight(1f)
                                         .height(48.dp),
                             ) {
-                                Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(stringResource(R.string.result_btn_camera))
                             }
@@ -236,7 +236,7 @@ fun ResultScreen(
                                         .weight(1f)
                                         .height(48.dp),
                             ) {
-                                Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(stringResource(R.string.result_btn_gallery))
                             }
@@ -259,7 +259,7 @@ fun ResultScreen(
             val isMalignant = res.predictedLabel.equals("Malignant", ignoreCase = true)
             val statusBg = if (isMalignant) DermaCoralSoft else DermaGreenSoft
             val statusFg = if (isMalignant) DermaCoralDark else DermaGreenDark
-            val statusIcon = Icons.Outlined.WarningAmber
+            val statusIcon = Icons.Rounded.WarningAmber
             val statusHeadlineRes =
                 if (isMalignant) R.string.result_headline_malignant else R.string.result_headline_benign
             val guidanceTextRes =
@@ -358,7 +358,7 @@ fun ResultScreen(
                                 .weight(1f)
                                 .height(50.dp),
                     ) {
-                        Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.result_btn_new_scan))
                     }
@@ -370,7 +370,7 @@ fun ResultScreen(
                                 .weight(1f)
                                 .height(50.dp),
                     ) {
-                        Icon(Icons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.result_btn_switch_model))
                     }
@@ -399,7 +399,7 @@ fun ResultScreen(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = Icons.Outlined.Science,
+                                        imageVector = Icons.Rounded.Science,
                                         contentDescription = null,
                                         tint = DermaBlue,
                                         modifier = Modifier.size(18.dp),
@@ -428,7 +428,7 @@ fun ResultScreen(
                         }
 
                         Icon(
-                            imageVector = if (showTechDetails) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                            imageVector = if (showTechDetails) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                             contentDescription =
                                 stringResource(
                                     if (showTechDetails) {

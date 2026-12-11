@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -46,9 +46,8 @@ import com.farrelad.dekko.ml.CamRenderer
 import com.farrelad.dekko.ml.InferenceResult
 import com.farrelad.dekko.ui.state.CamViewMode
 import com.farrelad.dekko.ui.theme.DermaBlue
-import com.farrelad.dekko.ui.theme.DermaIndigo
-import com.farrelad.dekko.ui.theme.DermaIndigoDark
-import com.farrelad.dekko.ui.theme.DermaIndigoSoft
+import com.farrelad.dekko.ui.theme.DermaBlueDeep
+import com.farrelad.dekko.ui.theme.DermaBlueSoft
 import com.farrelad.dekko.ui.theme.DermaSurfaceSoft
 import com.farrelad.dekko.ui.theme.DermaTextPrimary
 import com.farrelad.dekko.ui.theme.DermaTextSecondary
@@ -75,15 +74,15 @@ fun GradCamViewer(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Surface(
-                    color = DermaIndigoSoft,
+                    color = DermaBlueSoft,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.size(38.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.Outlined.Visibility,
+                            imageVector = Icons.Rounded.Visibility,
                             contentDescription = null,
-                            tint = DermaIndigo,
+                            tint = DermaBlue,
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -120,7 +119,7 @@ fun GradCamViewer(
                             Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (isSelected) DermaIndigoSoft else Color.Transparent)
+                                .background(if (isSelected) DermaBlueSoft else Color.Transparent)
                                 .clickable(role = Role.Tab) { onViewModeChange(mode) }
                                 .semantics { selected = isSelected }
                                 .padding(vertical = 10.dp),
@@ -128,7 +127,7 @@ fun GradCamViewer(
                         Text(
                             text = stringResource(mode.labelRes),
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (isSelected) DermaIndigoDark else DermaTextSecondary,
+                            color = if (isSelected) DermaBlueDeep else DermaTextSecondary,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1,
                         )
@@ -213,7 +212,7 @@ fun GradCamViewer(
                                 Text(
                                     text = stringResource(R.string.cam_side_focus_label),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = DermaIndigoDark,
+                                    color = DermaBlueDeep,
                                 )
                             }
                         }

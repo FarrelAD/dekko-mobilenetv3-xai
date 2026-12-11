@@ -198,4 +198,9 @@
     <string name="home_no_model_title">Belum ada model terpasang</string>
     <string name="home_no_model_body">Model diunduh terpisah. Pasang satu untuk mulai menganalisis; inferensi lalu berjalan sepenuhnya di perangkat ini.</string>
     <string name="home_no_model_cta">Dapatkan model</string>
+    <string name="model_spec_sensitivity">Sensitivitas</string>
+    <string name="model_spec_roc_auc">ROC-AUC</string>
+    <string name="model_spec_speed">Kecepatan</string>
+    <string name="model_spec_size">Ukuran</string>
+    <string name="model_action_use">Gunakan model</string>
 </resources>

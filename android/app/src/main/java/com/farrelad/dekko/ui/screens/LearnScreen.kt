@@ -15,13 +15,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.Contrast
-import androidx.compose.material.icons.outlined.CropFree
-import androidx.compose.material.icons.outlined.Eco
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Contrast
+import androidx.compose.material.icons.rounded.CropFree
+import androidx.compose.material.icons.rounded.Eco
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -69,7 +69,7 @@ fun LearnScreen(contentPadding: PaddingValues) {
         item {
             Surface(color = DermaGreenSoft, shape = RoundedCornerShape(24.dp)) {
                 Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Outlined.Eco, contentDescription = null, tint = DermaBlue, modifier = Modifier.size(28.dp))
+                    Icon(Icons.Rounded.Eco, contentDescription = null, tint = DermaBlue, modifier = Modifier.size(28.dp))
                     Text(stringResource(R.string.learn_title), style = MaterialTheme.typography.headlineMedium)
                     Text(stringResource(R.string.learn_intro), style = MaterialTheme.typography.bodyMedium)
                 }
@@ -92,11 +92,11 @@ fun LearnScreen(contentPadding: PaddingValues) {
                                     Icon(
                                         imageVector =
                                             when (index) {
-                                                0 -> Icons.Outlined.Contrast
-                                                1 -> Icons.Outlined.CropFree
-                                                2 -> Icons.Outlined.Palette
-                                                3 -> Icons.Outlined.Straighten
-                                                else -> Icons.Outlined.History
+                                                0 -> Icons.Rounded.Contrast
+                                                1 -> Icons.Rounded.CropFree
+                                                2 -> Icons.Rounded.Palette
+                                                3 -> Icons.Rounded.Straighten
+                                                else -> Icons.Rounded.History
                                             },
                                         contentDescription = null,
                                         tint = DermaBlue,
@@ -123,12 +123,12 @@ fun LearnScreen(contentPadding: PaddingValues) {
                 TextButton(onClick = { uriHandler.openUri("https://www.cancer.gov/types/skin/melanoma-photos") }) {
                     Text(stringResource(R.string.learn_source_nci), modifier = Modifier.weight(1f, fill = false))
                     Spacer(Modifier.width(8.dp))
-                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
                 TextButton(onClick = { uriHandler.openUri("https://www.aad.org/public/diseases/skin-cancer/darker-skin-tones") }) {
                     Text(stringResource(R.string.learn_source_aad), modifier = Modifier.weight(1f, fill = false))
                     Spacer(Modifier.width(8.dp))
-                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
             }
         }

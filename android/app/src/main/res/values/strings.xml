@@ -198,4 +198,9 @@
     <string name="home_no_model_title">No model installed</string>
     <string name="home_no_model_body">Models are downloaded separately. Install one to start analyzing; inference then runs fully on this device.</string>
     <string name="home_no_model_cta">Get a model</string>
+    <string name="model_spec_sensitivity">Sensitivity</string>
+    <string name="model_spec_roc_auc">ROC-AUC</string>
+    <string name="model_spec_speed">Speed</string>
+    <string name="model_spec_size">Size</string>
+    <string name="model_action_use">Use model</string>
 </resources>
