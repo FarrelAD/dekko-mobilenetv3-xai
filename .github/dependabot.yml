@@ -30,6 +30,9 @@ updates:
       - dependency-name: 'com.android.application'
         update-types:
           ['version-update:semver-major', 'version-update:semver-minor']
+      # Keep Gradle wrapper on 8.x to match AGP 8.7.3
+      - dependency-name: 'gradle-wrapper'
+        update-types: ['version-update:semver-major']
       - dependency-name: 'org.jetbrains.kotlin.*'
         update-types:
           ['version-update:semver-major', 'version-update:semver-minor']
