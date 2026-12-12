@@ -36,6 +36,10 @@ updates:
       - dependency-name: 'com.microsoft.onnxruntime:onnxruntime-android'
         update-types:
           ['version-update:semver-major', 'version-update:semver-minor']
+      # roborazzi 1.81.0 requires Kotlin 2.3 metadata (project uses Kotlin 2.0.21)
+      - dependency-name: 'io.github.takahirom.roborazzi:*'
+        update-types:
+          ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'com.google.firebase:firebase-bom'
         update-types: ['version-update:semver-major']
       - dependency-name: 'androidx.compose:compose-bom'
