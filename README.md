@@ -207,9 +207,9 @@ adb install -r app\build\outputs\apk\debug\Dekko-v1.7.0-debug.apk
 If you build on this repository for academic research, please cite:
 
 ```bibtex
-@misc{dinata2026dermascan,
+@misc{dinata2026dekko,
   author = {Farrel Augusta Dinata},
-  title  = {DermaScan: Implementation and Optimization of MobileNetV3 with Grad-CAM for On-Device Skin Cancer Early Detection},
+  title  = {Dekko: Implementation and Optimization of MobileNetV3 with Grad-CAM for On-Device Skin Cancer Early Detection},
   year   = {2026},
   school = {Politeknik Negeri Malang}
 }
