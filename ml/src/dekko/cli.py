@@ -1,4 +1,4 @@
-"""Command-line interface for DermaScan (MobileNetV3 + Grad-CAM + Android ONNX)."""
+"""Command-line interface for Dekko (MobileNetV3 + Grad-CAM + Android ONNX)."""
 
 from __future__ import annotations
 
@@ -213,7 +213,7 @@ def _cmd_benchmark(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="dekko",
-        description="DermaScan: On-device MobileNetV3 + Grad-CAM XAI for melanoma dermoscopic analysis.",
+        description="Dekko: On-device MobileNetV3 + Grad-CAM XAI for melanoma dermoscopic analysis.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

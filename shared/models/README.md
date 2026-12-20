@@ -6,7 +6,7 @@ This directory holds the exported **dual-output FP32 ONNX models** (`<arch>_xai.
 
 ```powershell
 cd ml
-uv run dermascan export-android --arch all --sync-android
+uv run dekko export-android --arch all --sync-android
 ```
 
 This generates (locally, `.gitignore`d due to binary size):

@@ -17,16 +17,9 @@ colors:
   coral: "#E11D48"
   coral-soft: "#FFE4E6"
   coral-dark: "#9F1239"
-  indigo: "#7C3AED"
-  indigo-soft: "#EDE9FE"
-  indigo-dark: "#5B21B6"
-  mint: "#10B981"
-  mint-soft: "#BCE9D1"
   amber: "#D97706"
   amber-soft: "#FEF3C7"
   amber-dark: "#92400E"
-  sky: "#0284C7"
-  sky-soft: "#E0F2FE"
   text-primary: "#0F172A"
   text-secondary: "#475569"
   text-muted: "#64748B"
@@ -65,7 +58,7 @@ The specification uses `px` because its dimensions are CSS-style values. The num
 
 ## Colors and typography
 
-Warm cream is the canvas, white is the main card surface, and dark navy carries primary text. Blue anchors the brand and key actions; mint marks selected navigation and welcoming actions. Use the soft colors for supporting surfaces, with dark text that remains legible. Coral and green distinguish model classes, but labels and explanations must carry meaning independently of color. Indigo supports the focus-map controls; amber highlights research notices. The actual semantic mappings live in `Theme.kt`.
+Warm cream is the canvas, white is the main card surface, and dark navy carries primary text. Clinical blue anchors the brand, primary actions, selected navigation, and focus-map controls. Use the soft colors for supporting surfaces, with dark text that remains legible. Coral and green distinguish model classes, while labels and explanations carry meaning independently of color. Amber highlights research notices and unverified-model cautions. The actual semantic mappings live in `Theme.kt`.
 
 Use the token names above for the Compose styles in `Type.kt`: display and headline for major hierarchy, titles for sections, body for explanations, and labels for controls. Prefer the existing styles over ad hoc sizes; ensure text can wrap and scale. Small labels are not a substitute for readable explanatory text.
 
@@ -79,7 +72,7 @@ Use the [gecko](docs/branding/dermascan-gecko.png) and [pose guidance](docs/bran
 
 The Compose shape scale is 12, 18, 24, and 28 dp. Common cards use a 24 dp radius, 18 dp internal padding, a subtle border and elevation. The home hero uses a 30 dp radius and 24 dp padding. Spacing varies by context rather than being a fully tokenized scale; 4, 8, 12, 16, 20, and 24 dp recur throughout.
 
-Home prioritizes camera and gallery actions with a research notice and labeled example images. Its actions have a 52 dp minimum height. The Home and Research bottom navigation uses a dark rounded container, mint selected item, icon plus label, and navigation-bar insets; its items have a 52 dp minimum height. Selection must remain visible and exposed to accessibility services. Use Material interaction primitives with visible feedback and preserve predictable back behavior.
+Home prioritizes camera and gallery actions with a research notice and labeled example images. Its actions have a 52 dp minimum height. The bottom navigation bar uses a white `DermaSurface` container with a top border divider, navigation-bar insets, rounded Material icons, four tabs (Home, Learn, Models, Settings) at a 68 dp minimum height, and a center circular clinical-blue Camera action button; the active tab uses clinical blue with a 3.5 dp top indicator bar and a subtle vertical gradient wash. Selection must remain visible and exposed to accessibility services. Use Material interaction primitives with visible feedback and preserve predictable back behavior.
 
 Analysis opens as a focused workspace without the bottom navigation; Back returns to Home, which offers the current session result when available. Onboarding presents short, revisitable steps with a skip option. Explain that ordinary photos may not suit a model trained on dermoscopic images before camera or gallery selection. Results show the analyzed crop, model output, limitations, and focus map; percentages are model scores, not personal risk estimates. A heatmap indicates areas influencing an output, not proof of a diagnosis. The research area groups model selection, dataset metrics, benchmarking and optional reporting; explain what data is shared and retain opt-in controls.
 
@@ -91,7 +84,7 @@ Compose small, focused pieces into screen sections. Keep colors, type, and shape
 
 ## Overlays and feedback
 
-Image suitability uses a cream, rounded dialog with stacked primary and secondary actions; the research notice and ABCDE guide use rounded cream sheets over a navy scrim. Keep the dismissal and system Back behavior, allow long content to scroll, and preserve the research limitations. Use the branded dark snackbar for brief app-owned feedback. Research switches use mint tracks and dark green thumbs; the heatmap slider uses blue with an accessible opacity label. Keep system-owned permission prompts, camera apps, and pickers unchanged.
+Image suitability uses a cream, rounded dialog with stacked primary and secondary actions; the research notice and ABCDE guide use rounded cream sheets over a navy scrim. Keep the dismissal and system Back behavior, allow long content to scroll, and preserve the research limitations. Use the branded dark snackbar for brief app-owned feedback. Research switches use soft green tracks and dark green thumbs; the heatmap slider uses blue with an accessible opacity label. Keep system-owned permission prompts, camera apps, and pickers unchanged.
 
 ## Adaptation, accessibility and motion
 

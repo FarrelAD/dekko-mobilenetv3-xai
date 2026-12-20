@@ -1,4 +1,4 @@
-"""Centralized repository and artifact paths for DermaScan."""
+"""Centralized repository and artifact paths for Dekko."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""DermaScan: On-device MobileNetV3 + Grad-CAM XAI for dermoscopic skin cancer detection."""
+"""Dekko: On-device MobileNetV3 + Grad-CAM XAI for dermoscopic skin cancer detection."""
 
 from dekko.data import (
     CLASS_NAMES,
