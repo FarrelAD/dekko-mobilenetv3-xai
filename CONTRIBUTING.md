@@ -1,8 +1,8 @@
-# Contributing to DermaScan
+# Contributing to Dekko
 
-Thank you for your interest in contributing to **DermaScan**!
+Thank you for your interest in contributing to **Dekko**!
 
-> **Medical Disclaimer:** DermaScan is an academic research and educational proof-of-concept project. It is **not** a certified medical device.
+> **Medical Disclaimer:** Dekko is an academic research and educational proof-of-concept project. It is **not** a certified medical device.
 
 ---
 
@@ -46,7 +46,7 @@ To export dual-output ONNX models and sync them into `android/app/src/main/asset
 
 ```powershell
 cd ml
-uv run dermascan export-android --arch all --sync-android
+uv run dekko export-android --arch all --sync-android
 ```
 
 ### Android (`android/`)
@@ -81,5 +81,5 @@ Gradle syncs `shared/samples/` into `android/app/src/main/assets/` during `preBu
 
 - Run `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`, and `uv run pytest -v` (if `ml/` or `shared/` changed).
 - Run `.\gradlew.bat ktlintCheck detekt lintDebug testDebugUnitTest` (if `android/` or `shared/` changed).
-- If you modify the ONNX input/output tensor contract, update `shared/models/README.md` and `android/app/src/main/java/com/dermascan/app/ml/`.
+- If you modify the ONNX input/output tensor contract, update `shared/models/README.md` and `android/app/src/main/java/com/farrelad/dekko/ml/`.
 - Use clear, descriptive commit messages (e.g., `feat(ml): ...`, `fix(android): ...`, `docs: ...`).

@@ -80,7 +80,7 @@ Trained on **NVIDIA GeForce RTX 4050 Laptop GPU** (2-stage transfer learning wit
 ## Project Structure
 
 ```text
-dermascan-mobilenetv3-xai/
+dekko-mobilenetv3-xai/
 ├── docs/
 │   ├── branding/                  # App logo and gecko mascot
 │   └── images/                    # UI & architecture design references
@@ -90,7 +90,7 @@ dermascan-mobilenetv3-xai/
 ├── ml/                            # Python research, training, XAI & ONNX export workspace
 │   ├── pyproject.toml             # uv package config (CPU PyTorch default; CUDA 12.6 documented)
 │   ├── apps/streamlit_studio.py   # 4-tab Streamlit Research Studio
-│   ├── src/dermascan/
+│   ├── src/dekko/
 │   │   ├── config.py              # Centralized repo/data/artifact/shared paths
 │   │   ├── data.py                # Stratified 7-class HAM10000 preparation & lazy DataLoaders
 │   │   ├── modeling/
@@ -101,7 +101,7 @@ dermascan-mobilenetv3-xai/
 │   │   │   ├── gradcam.py         # True Grad-CAM + quantitative XAI stability & faithfulness metrics
 │   │   │   └── visualize.py       # 5-stage OpenCV dermoscopic visual aid
 │   │   ├── export.py              # Android dual-output ONNX export, asset sync & unified benchmark
-│   │   └── cli.py                 # `dermascan` CLI
+│   │   └── cli.py                 # `dekko` CLI
 │   └── tests/                     # Automated pytest suite
 └── android/                       # Offline Kotlin + Jetpack Compose ONNX Runtime Mobile app
 ```
@@ -126,19 +126,19 @@ uvx --with tox-uv tox
 uvx --with tox-uv tox -e probe-py315
 
 # 3. Prepare stratified 224x224 HAM10000 binary dataset (~45 MB on disk)
-uv run dermascan prepare
+uv run dekko prepare
 
 # 4. Train MobileNetV2, MobileNetV3-Small, and MobileNetV3-Large
-uv run dermascan train --arch all
+uv run dekko train --arch all
 
 # 5. Export Android dual-output ONNX bundle + run clinical, XAI, and CPU latency benchmarks
-uv run dermascan benchmark --runs 20 --xai-samples 40
+uv run dekko benchmark --runs 20 --xai-samples 40
 
 # 6. Export & sync ONNX models + sample images directly into android/app/src/main/assets/
-uv run dermascan export-android --arch all --sync-android
+uv run dekko export-android --arch all --sync-android
 
 # 7. Predict a dermoscopic image with Grad-CAM & On-Device CAM visualization
-uv run dermascan predict ../shared/samples/malignant_1.jpg --arch mobilenet_v3_large --save-viz artifacts/sample_xai.png
+uv run dekko predict ../shared/samples/malignant_1.jpg --arch mobilenet_v3_large --save-viz artifacts/sample_xai.png
 
 # 8. Launch the 4-tab Streamlit Research Studio
 uv run streamlit run apps/streamlit_studio.py
@@ -169,7 +169,7 @@ A Windows emulator launcher is available at `android/run-research-emulator.ps1` 
 
 No Android Studio or build setup required—download the pre-built APK directly on your Android phone (Android 8.0+):
 
-1. Open [**GitHub Releases (Latest)**](https://github.com/FarrelAD/dermascan-mobilenetv3-xai/releases/latest) and download `Dekko-v*-release.apk`.
+1. Open [**GitHub Releases (Latest)**](https://github.com/FarrelAD/dekko-mobilenetv3-xai/releases/latest) and download `Dekko-v*-release.apk`.
 2. Tap the downloaded `.apk` file and allow **"Install unknown apps"** from your browser if prompted.
 3. Open **Dekko** and download a model from **Models**. Once it is installed, explore the bundled dermoscopic examples or choose your own image; analysis runs offline.
 
@@ -185,19 +185,19 @@ Copy-Item keystore.properties.example keystore.properties  # fill in your passwo
 .\gradlew.bat assembleRelease
 
 # 3. Publish to GitHub Releases (using GitHub CLI)
-gh release create v1.6.1 app\build\outputs\apk\release\Dekko-v1.6.1-release.apk `
-  --title "Dekko v1.6.1 (Demo APK)" `
+gh release create v1.7.0 app\build\outputs\apk\release\Dekko-v1.7.0-release.apk `
+  --title "Dekko v1.7.0 (Demo APK)" `
   --notes-file RELEASE_NOTES.md
 ```
 
-Or use the automated [GitHub Actions release workflow](.github/workflows/release.yml) by uploading your exported `shared/models/*.onnx` files once to a `models-v1` GitHub Release, adding `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in **Settings → Secrets and variables → Actions**, and pushing the release tag from the approved `main` commit (e.g., `git tag v1.6.1` followed by `git push origin v1.6.1`).
+Or use the automated [GitHub Actions release workflow](.github/workflows/release.yml) by uploading your exported `shared/models/*.onnx` files once to a `models-v1` GitHub Release, adding `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in **Settings → Secrets and variables → Actions**, and pushing the release tag from the approved `main` commit (e.g., `git tag v1.7.0` followed by `git push origin v1.7.0`).
 
 For local USB debugging (`adb`):
 
 ```powershell
 cd android
 .\gradlew.bat assembleDebug
-adb install -r app\build\outputs\apk\debug\Dekko-v1.0.0-debug.apk
+adb install -r app\build\outputs\apk\debug\Dekko-v1.7.0-debug.apk
 ```
 
 ---
