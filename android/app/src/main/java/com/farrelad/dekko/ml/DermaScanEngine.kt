@@ -6,11 +6,29 @@ import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.Build
-import com.google.firebase.perf.FirebasePerformance
 import org.json.JSONArray
 import org.json.JSONObject
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import kotlin.math.ceil
+
+interface StageTracer {
+    fun <T> trace(
+        stageName: String,
+        operation: () -> T,
+    ): T
+
+    companion object {
+        val NOOP =
+            object : StageTracer {
+                override fun <T> trace(
+                    stageName: String,
+                    operation: () -> T,
+                ): T = operation()
+            }
+    }
+}
 
 data class InferenceResult(
     val model: DermaModel,
@@ -80,20 +98,27 @@ internal fun benchmarkPercentiles(samples: List<Double>): Pair<Double, Double> {
     return median to p95
 }
 
-class DermaScanEngine(private val context: Context) : AutoCloseable {
-    private val env: OrtEnvironment = OrtEnvironment.getEnvironment()
+class DermaScanEngine(
+    private val context: Context,
+    private val store: ModelStore = ModelStore(context),
+    private val tracer: StageTracer = StageTracer.NOOP,
+) : AutoCloseable {
+    private val env: OrtEnvironment by lazy { OrtEnvironment.getEnvironment() }
     private var currentModel: DermaModel? = null
     private var session: OrtSession? = null
+    private var inputName: String = DEFAULT_INPUT_NAME
     private var lastLoadMs: Double = 0.0
-    private val store = ModelStore(context)
+
+    private val pixelBuffer = IntArray(CamRenderer.INPUT_SIZE * CamRenderer.INPUT_SIZE)
+    private var directFloatBuffer: FloatBuffer? = null
+    private var reusableTensor: OnnxTensor? = null
+    private var reusableInputs: Map<String, OnnxTensor>? = null
 
     /** Drops the loaded session when its model file is removed or replaced. */
     @Synchronized
     fun release(model: DermaModel) {
         if (currentModel == model) {
-            session?.close()
-            session = null
-            currentModel = null
+            closeSessionAndBuffers()
         }
     }
 
@@ -102,43 +127,59 @@ class DermaScanEngine(private val context: Context) : AutoCloseable {
         if (currentModel == model && session != null) {
             return 0.0
         }
-        session?.close()
-        session = null
+        closeSessionAndBuffers()
 
         val t0 = System.nanoTime()
         val modelFile = store.fileFor(model)
         if (!modelFile.isFile) throw ModelNotInstalledException(model)
-        val opts =
-            OrtSession.SessionOptions().apply {
-                setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
-                setIntraOpNumThreads(minOf(4, Runtime.getRuntime().availableProcessors()))
+        val threads = minOf(DEFAULT_THREADS, Runtime.getRuntime().availableProcessors()).coerceAtLeast(1)
+        val opts = buildSessionOptions(threads)
+        val loadedSession =
+            try {
+                env.createSession(modelFile.absolutePath, opts)
+            } finally {
+                opts.close()
             }
-        session = env.createSession(modelFile.absolutePath, opts)
+        session = loadedSession
+        inputName = loadedSession.inputNames.firstOrNull() ?: DEFAULT_INPUT_NAME
         currentModel = model
-        lastLoadMs = (System.nanoTime() - t0) / 1_000_000.0
+        lastLoadMs = (System.nanoTime() - t0) / NANOS_PER_MS
         return lastLoadMs
     }
 
-    private inline fun <T> traceStage(
-        name: String,
-        operation: () -> T,
-    ): T {
-        val enabled =
-            context.getSharedPreferences("telemetry", Context.MODE_PRIVATE)
-                .getBoolean("health_enabled", false)
-        val trace =
-            if (enabled) {
-                runCatching {
-                    FirebasePerformance.getInstance().newTrace(name).apply { start() }
-                }.getOrNull()
-            } else {
-                null
-            }
-        return try {
-            operation()
-        } finally {
-            runCatching { trace?.stop() }
+    private fun buildSessionOptions(threads: Int): OrtSession.SessionOptions =
+        OrtSession.SessionOptions().apply {
+            setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+            setIntraOpNumThreads(threads)
+            setInterOpNumThreads(1)
+            runCatching { addXnnpack(mapOf("intra_op_num_threads" to threads.toString())) }
         }
+
+    private fun ensureReusableInputs(): Pair<FloatBuffer, Map<String, OnnxTensor>> {
+        val existingBuf = directFloatBuffer
+        val existingInputs = reusableInputs
+        if (existingBuf != null && existingInputs != null) {
+            return existingBuf to existingInputs
+        }
+        reusableTensor?.close()
+        val floatBuf =
+            ByteBuffer
+                .allocateDirect(INPUT_ELEMENTS * FLOAT_BYTES)
+                .order(ByteOrder.nativeOrder())
+                .asFloatBuffer()
+        val shape =
+            longArrayOf(
+                1L,
+                CamRenderer.CHANNELS.toLong(),
+                CamRenderer.INPUT_SIZE.toLong(),
+                CamRenderer.INPUT_SIZE.toLong(),
+            )
+        val tensor = OnnxTensor.createTensor(env, floatBuf, shape)
+        val inputs = mapOf(inputName to tensor)
+        directFloatBuffer = floatBuf
+        reusableTensor = tensor
+        reusableInputs = inputs
+        return floatBuf to inputs
     }
 
     @Synchronized
@@ -152,17 +193,16 @@ class DermaScanEngine(private val context: Context) : AutoCloseable {
             if (currentModel == model && session != null) {
                 0.0
             } else {
-                traceStage("model_load") { ensureModelLoaded(model) }
+                tracer.trace("model_load") { ensureModelLoaded(model) }
             }
         val activeSession = checkNotNull(session)
 
         val prepStart = System.nanoTime()
-        val prepTrace =
-            traceStage("image_preprocessing") {
-                val roiBitmap = CamRenderer.resizeTo224(sourceBitmap)
-                val pixels = IntArray(CamRenderer.INPUT_SIZE * CamRenderer.INPUT_SIZE)
-                roiBitmap.getPixels(
-                    pixels,
+        val (roiBitmap, inputs) =
+            tracer.trace("image_preprocessing") {
+                val roi = CamRenderer.resizeTo224(sourceBitmap)
+                roi.getPixels(
+                    pixelBuffer,
                     0,
                     CamRenderer.INPUT_SIZE,
                     0,
@@ -170,25 +210,23 @@ class DermaScanEngine(private val context: Context) : AutoCloseable {
                     CamRenderer.INPUT_SIZE,
                     CamRenderer.INPUT_SIZE,
                 )
-                val nchw = CamRenderer.argbPixelsToNchw(pixels)
-                val shape = longArrayOf(1, 3, CamRenderer.INPUT_SIZE.toLong(), CamRenderer.INPUT_SIZE.toLong())
-                val inputTensor = OnnxTensor.createTensor(env, FloatBuffer.wrap(nchw), shape)
-                roiBitmap to inputTensor
+                val (floatBuf, reusable) = ensureReusableInputs()
+                CamRenderer.fillNchwBuffer(pixelBuffer, floatBuf)
+                roi to reusable
             }
-        val (roiBitmap, inputTensor) = prepTrace
-        val preprocessMs = (System.nanoTime() - prepStart) / 1_000_000.0
+        val preprocessMs = (System.nanoTime() - prepStart) / NANOS_PER_MS
 
         val infStart = System.nanoTime()
-        val (logit, cam7x7) = traceStage("onnx_inference") { runInferenceSession(activeSession, inputTensor) }
-        val inferenceMs = (System.nanoTime() - infStart) / 1_000_000.0
+        val (logit, cam7x7) = tracer.trace("onnx_inference") { runInferenceSession(activeSession, inputs) }
+        val inferenceMs = (System.nanoTime() - infStart) / NANOS_PER_MS
 
         val camStart = System.nanoTime()
-        val overlay = traceStage("gradcam_render") { CamRenderer.createOverlayBitmap(roiBitmap, cam7x7, overlayAlpha) }
-        val camRenderMs = (System.nanoTime() - camStart) / 1_000_000.0
+        val overlay = tracer.trace("gradcam_render") { CamRenderer.createOverlayBitmap(roiBitmap, cam7x7, overlayAlpha) }
+        val camRenderMs = (System.nanoTime() - camStart) / NANOS_PER_MS
 
         val pMalignant = CamRenderer.sigmoid(logit)
         val label = if (pMalignant >= 0.5f) "Malignant" else "Benign"
-        val totalMs = (System.nanoTime() - totalStart) / 1_000_000.0
+        val totalMs = (System.nanoTime() - totalStart) / NANOS_PER_MS
 
         return InferenceResult(
             model = model,
@@ -208,23 +246,21 @@ class DermaScanEngine(private val context: Context) : AutoCloseable {
 
     private fun runInferenceSession(
         activeSession: OrtSession,
-        inputTensor: OnnxTensor,
+        inputs: Map<String, OnnxTensor>,
     ): Pair<Float, FloatArray> {
         val cam7x7 = FloatArray(CamRenderer.CAM_SIZE * CamRenderer.CAM_SIZE)
-        inputTensor.use { tensor ->
-            activeSession.run(mapOf("input" to tensor)).use { outputs ->
-                @Suppress("UNCHECKED_CAST")
-                val logitArr = outputs[0].value as Array<FloatArray>
-                val logit = logitArr[0][0]
+        activeSession.run(inputs).use { outputs ->
+            @Suppress("UNCHECKED_CAST")
+            val logitArr = outputs[0].value as Array<FloatArray>
+            val logit = logitArr[0][0]
 
-                @Suppress("UNCHECKED_CAST")
-                val camTensor = outputs[1].value as Array<Array<Array<FloatArray>>>
-                val cam2d = camTensor[0][0]
-                for (r in 0 until CamRenderer.CAM_SIZE) {
-                    cam2d[r].copyInto(cam7x7, destinationOffset = r * CamRenderer.CAM_SIZE)
-                }
-                return logit to cam7x7
+            @Suppress("UNCHECKED_CAST")
+            val camTensor = outputs[1].value as Array<Array<Array<FloatArray>>>
+            val cam2d = camTensor[0][0]
+            for (r in 0 until CamRenderer.CAM_SIZE) {
+                cam2d[r].copyInto(cam7x7, destinationOffset = r * CamRenderer.CAM_SIZE)
             }
+            return logit to cam7x7
         }
     }
 
@@ -240,9 +276,8 @@ class DermaScanEngine(private val context: Context) : AutoCloseable {
         val activeSession = checkNotNull(session)
 
         val roiBitmap = CamRenderer.resizeTo224(sourceBitmap)
-        val pixels = IntArray(CamRenderer.INPUT_SIZE * CamRenderer.INPUT_SIZE)
         roiBitmap.getPixels(
-            pixels,
+            pixelBuffer,
             0,
             CamRenderer.INPUT_SIZE,
             0,
@@ -250,46 +285,64 @@ class DermaScanEngine(private val context: Context) : AutoCloseable {
             CamRenderer.INPUT_SIZE,
             CamRenderer.INPUT_SIZE,
         )
-        val nchw = CamRenderer.argbPixelsToNchw(pixels)
-        val shape = longArrayOf(1, 3, CamRenderer.INPUT_SIZE.toLong(), CamRenderer.INPUT_SIZE.toLong())
-
-        OnnxTensor.createTensor(env, FloatBuffer.wrap(nchw), shape).use { tensor ->
-            repeat(warmupRuns) {
-                activeSession.run(mapOf("input" to tensor)).close()
-            }
-            val timings = DoubleArray(runs)
-            for (i in 0 until runs) {
-                val t0 = System.nanoTime()
-                activeSession.run(mapOf("input" to tensor)).close()
-                timings[i] = (System.nanoTime() - t0) / 1_000_000.0
-            }
-            val mean = timings.average()
-            val (median, p95) = benchmarkPercentiles(timings.toList())
-            val min = timings.minOrNull()!!
-
-            return BenchmarkSummary(
-                model = model,
-                runs = runs,
-                meanMs = mean,
-                medianMs = median,
-                minMs = min,
-                p95Ms = p95,
-                fps = if (mean > 0.0) 1000.0 / mean else 0.0,
-                deviceName = "${Build.MANUFACTURER} ${Build.MODEL}".trim(),
-                androidVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
-                abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown",
-                cpuCores = Runtime.getRuntime().availableProcessors(),
-                samplesMs = timings.toList(),
-                warmupRuns = warmupRuns,
-                appVersion = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "unknown",
-                timestampUtc = java.time.Instant.now().toString(),
-            )
+        if (roiBitmap !== sourceBitmap) {
+            roiBitmap.recycle()
         }
+        val (floatBuf, inputs) = ensureReusableInputs()
+        CamRenderer.fillNchwBuffer(pixelBuffer, floatBuf)
+
+        repeat(warmupRuns) {
+            activeSession.run(inputs).close()
+        }
+        val timings = DoubleArray(runs)
+        for (i in 0 until runs) {
+            val t0 = System.nanoTime()
+            activeSession.run(inputs).close()
+            timings[i] = (System.nanoTime() - t0) / NANOS_PER_MS
+        }
+        val mean = timings.average()
+        val (median, p95) = benchmarkPercentiles(timings.toList())
+        val min = timings.minOrNull()!!
+
+        return BenchmarkSummary(
+            model = model,
+            runs = runs,
+            meanMs = mean,
+            medianMs = median,
+            minMs = min,
+            p95Ms = p95,
+            fps = if (mean > 0.0) 1000.0 / mean else 0.0,
+            deviceName = "${Build.MANUFACTURER} ${Build.MODEL}".trim(),
+            androidVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+            abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown",
+            cpuCores = Runtime.getRuntime().availableProcessors(),
+            samplesMs = timings.toList(),
+            warmupRuns = warmupRuns,
+            appVersion = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "unknown",
+            timestampUtc = java.time.Instant.now().toString(),
+        )
+    }
+
+    private fun closeSessionAndBuffers() {
+        reusableTensor?.close()
+        reusableTensor = null
+        reusableInputs = null
+        directFloatBuffer = null
+        session?.close()
+        session = null
+        currentModel = null
     }
 
     override fun close() {
-        session?.close()
-        session = null
+        closeSessionAndBuffers()
         env.close()
+    }
+
+    private companion object {
+        const val DEFAULT_INPUT_NAME = "input"
+        const val DEFAULT_THREADS = 4
+        const val FLOAT_BYTES = 4
+        const val INPUT_ELEMENTS = CamRenderer.CHANNELS * CamRenderer.INPUT_SIZE * CamRenderer.INPUT_SIZE
+        const val NANOS_PER_MS = 1_000_000.0
     }
 }

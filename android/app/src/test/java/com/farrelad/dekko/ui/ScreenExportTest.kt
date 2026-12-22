@@ -28,6 +28,7 @@ import com.farrelad.dekko.ui.state.DermaTab
 import com.farrelad.dekko.ui.state.UiText
 import com.farrelad.dekko.ui.theme.DermaBackground
 import com.farrelad.dekko.ui.theme.DermaScanTheme
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.RoborazziTaskType
@@ -44,6 +45,7 @@ import java.io.File
  * Headless screenshot exporter for visual review.
  * Run: `.\gradlew.bat testDebugUnitTest -Droborazzi.test.record=true` inside `android/`.
  */
+@OptIn(ExperimentalRoborazziApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = RobolectricDeviceQualifiers.Pixel7)

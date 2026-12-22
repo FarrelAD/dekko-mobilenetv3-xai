@@ -14,6 +14,7 @@ import com.google.android.gms.tasks.Tasks
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreSettings
+import com.google.firebase.firestore.MemoryCacheSettings
 import org.json.JSONObject
 import java.io.File
 import java.util.UUID
@@ -71,7 +72,7 @@ object BenchmarkUpload {
         FirebaseFirestore.getInstance("research").apply {
             firestoreSettings =
                 FirebaseFirestoreSettings.Builder()
-                    .setPersistenceEnabled(false)
+                    .setLocalCacheSettings(MemoryCacheSettings.newBuilder().build())
                     .build()
         }
     }
