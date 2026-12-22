@@ -1,6 +1,17 @@
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.FileSystemOperations
+import org.gradle.api.tasks.CacheableTask
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.FileInputStream
 import java.util.Properties
+import javax.inject.Inject
 
 plugins {
     alias(libs.plugins.android.application)
@@ -116,6 +127,7 @@ android {
 }
 
 kotlin {
+    jvmToolchain(17)
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
         allWarningsAsErrors.set(true)
@@ -173,16 +185,46 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
-val sharedSamplesDir = rootProject.layout.projectDirectory.dir("../shared/samples")
+@CacheableTask
+abstract class SyncSamplesTask : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sourceFiles: ConfigurableFileCollection
 
-val syncSharedSamples =
-    tasks.register<Copy>("syncSharedSamples") {
-        from(sharedSamplesDir) {
-            include("*.jpg", "*.jpeg", "*.png", "*.webp")
-        }
-        into(layout.projectDirectory.dir("src/main/assets/samples"))
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @get:Inject
+    abstract val fileSystemOperations: FileSystemOperations
+
+    init {
+        group = "build"
+        description = "Syncs shared sample lesion images into generated Android assets."
     }
 
-tasks.named("preBuild") {
-    dependsOn(syncSharedSamples)
+    @TaskAction
+    fun sync() {
+        val targetDir = outputDir.dir("samples").get().asFile
+        fileSystemOperations.sync {
+            from(sourceFiles)
+            into(targetDir)
+        }
+    }
+}
+
+val sharedSamplesDir = rootProject.layout.projectDirectory.dir("../shared/samples")
+
+androidComponents {
+    onVariants { variant ->
+        val capitalizedVariant = variant.name.replaceFirstChar { it.uppercaseChar() }
+        val syncTask =
+            tasks.register<SyncSamplesTask>("sync${capitalizedVariant}Samples") {
+                sourceFiles.from(
+                    sharedSamplesDir.asFileTree.matching {
+                        include("*.jpg", "*.jpeg", "*.png", "*.webp")
+                    },
+                )
+            }
+        variant.sources.assets?.addGeneratedSourceDirectory(syncTask, SyncSamplesTask::outputDir)
+    }
 }
