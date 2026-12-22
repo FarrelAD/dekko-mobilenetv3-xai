@@ -71,20 +71,25 @@ jobs:
         if: always()
         run: rm -f android/release.jks
 
-      - name: Publish APK to GitHub Release
+      - name: Publish APKs to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          APK_PATH=$(find android/app/build/outputs/apk/release -maxdepth 1 -name "*.apk" ! -name "*-unsigned.apk" | head -n 1)
-          if [[ -z "$APK_PATH" ]]; then
-            echo "::error::Signed release APK not found."
+          mapfile -t APK_PATHS < <(find android/app/build/outputs/apk/release -maxdepth 1 -name "*.apk" ! -name "*-unsigned.apk" | sort)
+          if [[ ${#APK_PATHS[@]} -eq 0 ]]; then
+            echo "::error::Signed release APKs not found."
             exit 1
           fi
           if gh release view "$RELEASE_TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" "$APK_PATH" --repo "${{ github.repository }}" --clobber
+            gh release upload "$RELEASE_TAG" "${APK_PATHS[@]}" --repo "${{ github.repository }}" --clobber
+          elif [[ -f android/RELEASE_NOTES.md ]]; then
+            gh release create "$RELEASE_TAG" "${APK_PATHS[@]}" \
+              --repo "${{ github.repository }}" \
+              --title "Dekko $RELEASE_TAG (Demo APK)" \
+              --notes-file android/RELEASE_NOTES.md
           else
-            gh release create "$RELEASE_TAG" "$APK_PATH" \
+            gh release create "$RELEASE_TAG" "${APK_PATHS[@]}" \
               --repo "${{ github.repository }}" \
               --title "Dekko $RELEASE_TAG (Demo APK)" \
               --generate-notes
