@@ -168,6 +168,20 @@
       "source": "google/skills",
       "sourceType": "github"
     },
+    "gradle-best-practices": {
+      "commit": "02d98d4ed55c422fd718aa909aa0c2fab3519c83",
+      "computedHash": "4d7858023d2adf43a1fb2f0c818447df2c37a2a9bbef64d3d84db117cb702e80",
+      "skillPath": "skills/gradle-best-practices/SKILL.md",
+      "source": "gradle/gradle-skills",
+      "sourceType": "github"
+    },
+    "gradle-wrapper-upgrade": {
+      "commit": "02d98d4ed55c422fd718aa909aa0c2fab3519c83",
+      "computedHash": "e1dd42ffc7bf959d1dace4054be7ff8c974c0ce1bd51919b929aa44a7a619480",
+      "skillPath": "skills/gradle-wrapper-upgrade/SKILL.md",
+      "source": "gradle/gradle-skills",
+      "sourceType": "github"
+    },
     "jetpack-compose-performance": {
       "commit": "34c494c3338b336e14c8b7af7f64da7c119a7884",
       "computedHash": "22e1854b3bd77e3619c1ccc72137bc13b338b474839e8e81409707933411b61a",
