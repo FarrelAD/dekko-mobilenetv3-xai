@@ -1,35 +1,39 @@
 package com.farrelad.dekko.ui.state
 
-import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.ImageDecoder
 import android.net.Uri
-import android.os.Build
 import androidx.annotation.StringRes
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.farrelad.dekko.R
 import com.farrelad.dekko.ml.BUNDLED_SAMPLES
 import com.farrelad.dekko.ml.BenchmarkSummary
 import com.farrelad.dekko.ml.DermaModel
 import com.farrelad.dekko.ml.DermaScanEngine
+import com.farrelad.dekko.ml.ImageDecoderUtil
 import com.farrelad.dekko.ml.InferenceResult
 import com.farrelad.dekko.ml.ModelIntegrityException
 import com.farrelad.dekko.ml.ModelNotInstalledException
 import com.farrelad.dekko.ml.ModelStore
 import com.farrelad.dekko.ml.ModelValidationException
+import com.farrelad.dekko.ml.StageTracer
 import com.farrelad.dekko.telemetry.BenchmarkUpload
 import com.google.firebase.perf.FirebasePerformance
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.Executors
 
 enum class DermaTab(
     @StringRes val labelRes: Int,
@@ -70,31 +74,118 @@ data class DermaScanUiState(
     val errorMessage: UiText? = null,
 )
 
+/** Platform services needed by [DermaScanViewModel], abstracted for JVM unit testing. */
+interface DermaEnvironment {
+    fun isOnboardingDone(): Boolean
+
+    fun markOnboardingDone()
+
+    fun loadSampleBitmap(assetPath: String): Bitmap?
+
+    fun decodeUriBitmap(uri: Uri): Bitmap?
+
+    fun schedulePendingUploads()
+
+    fun isBenchmarkUploadEnabled(): Boolean
+
+    fun enqueueBenchmarkUpload(summary: BenchmarkSummary): Boolean
+
+    fun <T> trace(
+        stageName: String,
+        operation: () -> T,
+    ): T
+}
+
+private class AndroidDermaEnvironment(
+    context: Context,
+) : DermaEnvironment {
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val telemetryPrefs = appContext.getSharedPreferences(TELEMETRY_PREFS, Context.MODE_PRIVATE)
+
+    override fun isOnboardingDone(): Boolean = prefs.getBoolean(KEY_ONBOARDING_DONE, false)
+
+    override fun markOnboardingDone() {
+        prefs.edit().putBoolean(KEY_ONBOARDING_DONE, true).apply()
+    }
+
+    @Suppress("SwallowedException", "TooGenericExceptionCaught")
+    override fun loadSampleBitmap(assetPath: String): Bitmap? =
+        runCatching {
+            appContext.assets.open(assetPath).use { BitmapFactory.decodeStream(it) }
+        }.getOrNull()
+
+    override fun decodeUriBitmap(uri: Uri): Bitmap? = ImageDecoderUtil.decodeUriBitmap(appContext, uri)
+
+    override fun schedulePendingUploads() {
+        BenchmarkUpload.schedulePending(appContext)
+    }
+
+    override fun isBenchmarkUploadEnabled(): Boolean = BenchmarkUpload.enabled(appContext)
+
+    override fun enqueueBenchmarkUpload(summary: BenchmarkSummary): Boolean =
+        runCatching { BenchmarkUpload.enqueue(appContext, summary) }.getOrDefault(false)
+
+    override fun <T> trace(
+        stageName: String,
+        operation: () -> T,
+    ): T {
+        val enabled = telemetryPrefs.getBoolean(KEY_HEALTH_ENABLED, false)
+        val trace =
+            if (enabled) {
+                runCatching {
+                    FirebasePerformance.getInstance().newTrace(stageName).apply { start() }
+                }.getOrNull()
+            } else {
+                null
+            }
+        return try {
+            operation()
+        } finally {
+            runCatching { trace?.stop() }
+        }
+    }
+
+    private companion object {
+        const val PREFS_NAME = "dermascan_prefs"
+        const val KEY_ONBOARDING_DONE = "onboarding_done"
+        const val TELEMETRY_PREFS = "telemetry"
+        const val KEY_HEALTH_ENABLED = "health_enabled"
+    }
+}
+
 @Suppress("TooManyFunctions")
-class DermaScanViewModel(application: Application) : AndroidViewModel(application) {
+class DermaScanViewModel(
+    private val engine: DermaScanEngine,
+    private val modelStore: ModelStore,
+    private val environment: DermaEnvironment,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    inferenceDispatcher: CoroutineDispatcher? = null,
+) : ViewModel() {
     private var analysisGeneration = 0
-    private val engine = DermaScanEngine(application.applicationContext)
-    private val modelStore = ModelStore(application.applicationContext)
     private val downloadJobs = mutableMapOf<DermaModel, Job>()
-    private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val ownedExecutor =
+        if (inferenceDispatcher == null) Executors.newSingleThreadExecutor() else null
+    private val executionDispatcher: CoroutineDispatcher =
+        inferenceDispatcher ?: ownedExecutor!!.asCoroutineDispatcher()
 
     private val _uiState =
         MutableStateFlow(
             DermaScanUiState(
-                showOnboarding = !prefs.getBoolean(KEY_ONBOARDING_DONE, false),
+                showOnboarding = !environment.isOnboardingDone(),
             ),
         )
     val uiState: StateFlow<DermaScanUiState> = _uiState.asStateFlow()
 
     init {
-        BenchmarkUpload.schedulePending(application.applicationContext)
+        environment.schedulePendingUploads()
         loadSampleThumbnails()
         refreshInstalledModels()
     }
 
     private fun refreshInstalledModels() {
         viewModelScope.launch {
-            val installed = withContext(Dispatchers.IO) { modelStore.installedModels() }
+            val installed = withContext(ioDispatcher) { modelStore.installedModels() }
             _uiState.update { state ->
                 val selected =
                     if (state.selectedModel in installed) {
@@ -126,13 +217,14 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
         downloadJobs[model] =
             viewModelScope.launch {
                 try {
-                    withContext(Dispatchers.IO) {
-                        modelStore.download(model) { p ->
-                            _uiState.update { it.copy(downloadProgress = it.downloadProgress + (model to p)) }
+                    val installed =
+                        withContext(ioDispatcher) {
+                            modelStore.download(model) { p ->
+                                _uiState.update { it.copy(downloadProgress = it.downloadProgress + (model to p)) }
+                            }
+                            engine.release(model)
+                            modelStore.installedModels()
                         }
-                    }
-                    engine.release(model)
-                    val installed = modelStore.installedModels()
                     _uiState.update {
                         val needsSelect = it.selectedModel !in it.installedModels
                         it.copy(
@@ -140,7 +232,7 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
                             selectedModel = if (needsSelect) model else it.selectedModel,
                         )
                     }
-                } catch (e: kotlinx.coroutines.CancellationException) {
+                } catch (e: CancellationException) {
                     throw e
                 } catch (_: ModelIntegrityException) {
                     _uiState.update { it.copy(errorMessage = UiText.Resource(R.string.error_model_integrity)) }
@@ -162,7 +254,7 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
     fun removeModel(model: DermaModel) {
         viewModelScope.launch {
             val installed =
-                withContext(Dispatchers.IO) {
+                withContext(ioDispatcher) {
                     engine.release(model)
                     modelStore.remove(model)
                     modelStore.installedModels()
@@ -181,13 +273,13 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             try {
                 val installed =
-                    withContext(Dispatchers.IO) {
+                    withContext(ioDispatcher) {
                         engine.release(DermaModel.CUSTOM)
                         modelStore.importFrom(uri)
                         modelStore.installedModels()
                     }
                 _uiState.update { it.copy(installedModels = installed, selectedModel = DermaModel.CUSTOM, benchmark = null) }
-            } catch (e: kotlinx.coroutines.CancellationException) {
+            } catch (e: CancellationException) {
                 throw e
             } catch (e: ModelValidationException) {
                 _uiState.update { it.copy(errorMessage = UiText.Dynamic(e.message.orEmpty())) }
@@ -203,13 +295,10 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun loadSampleThumbnails() {
         viewModelScope.launch {
-            val appContext = getApplication<Application>().applicationContext
             val thumbs =
-                withContext(Dispatchers.IO) {
+                withContext(ioDispatcher) {
                     BUNDLED_SAMPLES.map { sample ->
-                        runCatching {
-                            appContext.assets.open(sample.assetPath).use { BitmapFactory.decodeStream(it) }
-                        }.getOrNull()
+                        environment.loadSampleBitmap(sample.assetPath)
                     }
                 }
             _uiState.update { it.copy(sampleThumbnails = thumbs) }
@@ -217,7 +306,7 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun completeOnboarding() {
-        prefs.edit().putBoolean(KEY_ONBOARDING_DONE, true).apply()
+        environment.markOnboardingDone()
         _uiState.update { it.copy(showOnboarding = false) }
     }
 
@@ -270,14 +359,7 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
             )
         }
         viewModelScope.launch {
-            val bmp =
-                cachedBmp ?: withContext(Dispatchers.IO) {
-                    runCatching {
-                        getApplication<Application>().assets.open(sample.assetPath).use {
-                            BitmapFactory.decodeStream(it)
-                        }
-                    }.getOrNull()
-                }
+            val bmp = cachedBmp ?: withContext(ioDispatcher) { environment.loadSampleBitmap(sample.assetPath) }
             if (generation != analysisGeneration) return@launch
             if (bmp == null) {
                 _uiState.update {
@@ -320,8 +402,7 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
             )
         }
         viewModelScope.launch {
-            val context = getApplication<Application>().applicationContext
-            val bmp = withContext(Dispatchers.IO) { decodeUriBitmap(context, uri) }
+            val bmp = withContext(ioDispatcher) { environment.decodeUriBitmap(uri) }
             if (generation != analysisGeneration) return@launch
             if (bmp == null) {
                 _uiState.update {
@@ -352,38 +433,25 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
         switchToAnalysis: Boolean,
     ) {
         val generation = ++analysisGeneration
-        _uiState.update { it.copy(isAnalyzing = true, result = null, errorMessage = null) }
+        _uiState.update {
+            it.copy(
+                isAnalyzing = true,
+                result = null,
+                errorMessage = null,
+                activeTab = if (switchToAnalysis) DermaTab.ANALYSIS else it.activeTab,
+            )
+        }
         viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isAnalyzing = true,
-                    result = null,
-                    errorMessage = null,
-                    activeTab = if (switchToAnalysis) DermaTab.ANALYSIS else it.activeTab,
-                )
-            }
             try {
                 val alpha = _uiState.value.overlayAlpha
                 val res =
-                    withContext(Dispatchers.Default) {
-                        val trace =
-                            if (getApplication<Application>().getSharedPreferences("telemetry", Context.MODE_PRIVATE)
-                                    .getBoolean("health_enabled", false)
-                            ) {
-                                runCatching {
-                                    FirebasePerformance.getInstance().newTrace("on_device_analysis").apply { start() }
-                                }.getOrNull()
-                            } else {
-                                null
-                            }
-                        try {
+                    withContext(executionDispatcher) {
+                        environment.trace("on_device_analysis") {
                             engine.analyze(bitmap, model, alpha)
-                        } finally {
-                            runCatching { trace?.stop() }
                         }
                     }
                 if (generation == analysisGeneration) _uiState.update { it.copy(result = res, isAnalyzing = false) }
-            } catch (e: kotlinx.coroutines.CancellationException) {
+            } catch (e: CancellationException) {
                 throw e
             } catch (_: ModelNotInstalledException) {
                 refreshInstalledModels()
@@ -413,12 +481,8 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             // A fixed bundled input makes runs comparable across devices and avoids using patient images.
             val bmp =
-                withContext(Dispatchers.IO) {
-                    runCatching {
-                        getApplication<Application>().assets.open(BUNDLED_SAMPLES[0].assetPath).use {
-                            BitmapFactory.decodeStream(it)
-                        }
-                    }.getOrNull()
+                withContext(ioDispatcher) {
+                    environment.loadSampleBitmap(BUNDLED_SAMPLES[0].assetPath)
                 }
 
             if (bmp == null) {
@@ -430,13 +494,12 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
             try {
                 val model = _uiState.value.selectedModel
                 val summary =
-                    withContext(Dispatchers.Default) {
+                    withContext(executionDispatcher) {
                         engine.runBenchmark(bmp, model, runs = runs)
                     }
-                val context = getApplication<Application>().applicationContext
                 val queueFailed =
-                    BenchmarkUpload.enabled(context) &&
-                        !withContext(Dispatchers.IO) { runCatching { BenchmarkUpload.enqueue(context, summary) }.getOrDefault(false) }
+                    environment.isBenchmarkUploadEnabled() &&
+                        !withContext(ioDispatcher) { environment.enqueueBenchmarkUpload(summary) }
                 _uiState.update {
                     it.copy(
                         benchmark = summary,
@@ -449,7 +512,7 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
                             },
                     )
                 }
-            } catch (e: kotlinx.coroutines.CancellationException) {
+            } catch (e: CancellationException) {
                 throw e
             } catch (
                 @Suppress("TooGenericExceptionCaught") e: Exception,
@@ -466,31 +529,32 @@ class DermaScanViewModel(application: Application) : AndroidViewModel(applicatio
 
     override fun onCleared() {
         engine.close()
+        ownedExecutor?.shutdown()
         super.onCleared()
     }
 
-    @Suppress("SwallowedException")
-    private fun decodeUriBitmap(
-        context: Context,
-        uri: Uri,
-    ): Bitmap? {
-        return try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                val source = ImageDecoder.createSource(context.contentResolver, uri)
-                ImageDecoder.decodeBitmap(source) { decoder, _, _ ->
-                    decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                    decoder.isMutableRequired = false
-                }
-            } else {
-                context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
-            }
-        } catch (_: Exception) {
-            null
-        }
-    }
-
     companion object {
-        private const val PREFS_NAME = "dermascan_prefs"
-        private const val KEY_ONBOARDING_DONE = "onboarding_done"
+        fun factory(context: Context): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    val appContext = context.applicationContext
+                    val env = AndroidDermaEnvironment(appContext)
+                    val store = ModelStore(appContext)
+                    val tracer =
+                        object : StageTracer {
+                            override fun <R> trace(
+                                stageName: String,
+                                operation: () -> R,
+                            ): R = env.trace(stageName, operation)
+                        }
+                    val engine = DermaScanEngine(appContext, store, tracer)
+                    return DermaScanViewModel(
+                        engine = engine,
+                        modelStore = store,
+                        environment = env,
+                    ) as T
+                }
+            }
     }
 }

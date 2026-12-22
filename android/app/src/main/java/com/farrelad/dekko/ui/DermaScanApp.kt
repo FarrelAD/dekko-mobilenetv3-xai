@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -28,7 +29,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.farrelad.dekko.R
 import com.farrelad.dekko.ui.components.AbcdeGuideSheet
@@ -64,9 +65,9 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 @Composable
-fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
+fun DermaScanApp(viewModel: DermaScanViewModel = viewModel(factory = DermaScanViewModel.factory(LocalContext.current))) {
     val context = LocalContext.current
-    val state by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -87,7 +88,7 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
 
     val galleryLauncher =
         rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.GetContent(),
+            contract = ActivityResultContracts.PickVisualMedia(),
         ) { uri: Uri? ->
             if (uri != null) {
                 viewModel.analyzeUri(uri, UiText.Resource(R.string.source_gallery_photo))
@@ -288,7 +289,13 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel()) {
                     Button(onClick = {
                         val action = pendingImageAction
                         pendingImageAction = null
-                        if (action == "camera") launchCamera() else galleryLauncher.launch("image/*")
+                        if (action == "camera") {
+                            launchCamera()
+                        } else {
+                            galleryLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                            )
+                        }
                     }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_continue)) }
                     OutlinedButton(onClick = { pendingImageAction = null }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.action_cancel))

@@ -1,6 +1,7 @@
 package com.farrelad.dekko.ml
 
 import android.graphics.Bitmap
+import java.nio.FloatBuffer
 import kotlin.math.exp
 import kotlin.math.min
 
@@ -11,6 +12,7 @@ object CamRenderer {
     const val INPUT_SIZE = 224
     const val CAM_SIZE = 7
     const val CHANNELS = 3
+    private const val INV_255 = 1.0f / 255.0f
 
     val IMAGENET_MEAN = floatArrayOf(0.485f, 0.456f, 0.406f)
     val IMAGENET_STD = floatArrayOf(0.229f, 0.224f, 0.225f)
@@ -32,7 +34,7 @@ object CamRenderer {
         require(pixels.size == planeSize) {
             "Expected $planeSize pixels, got ${pixels.size}"
         }
-        val output = FloatArray(3 * planeSize)
+        val output = FloatArray(CHANNELS * planeSize)
         val meanR = IMAGENET_MEAN[0]
         val meanG = IMAGENET_MEAN[1]
         val meanB = IMAGENET_MEAN[2]
@@ -42,15 +44,53 @@ object CamRenderer {
 
         for (i in 0 until planeSize) {
             val argb = pixels[i]
-            val r = ((argb shr 16) and 0xFF) / 255.0f
-            val g = ((argb shr 8) and 0xFF) / 255.0f
-            val b = (argb and 0xFF) / 255.0f
+            val r = ((argb ushr 16) and 0xFF) * INV_255
+            val g = ((argb ushr 8) and 0xFF) * INV_255
+            val b = (argb and 0xFF) * INV_255
 
             output[i] = (r - meanR) / stdR
             output[planeSize + i] = (g - meanG) / stdG
             output[2 * planeSize + i] = (b - meanB) / stdB
         }
         return output
+    }
+
+    /**
+     * Writes ImageNet-normalized NCHW float32 values directly into a pre-allocated [target] buffer
+     * to avoid per-inference heap array allocations.
+     */
+    fun fillNchwBuffer(
+        pixels: IntArray,
+        target: FloatBuffer,
+        width: Int = INPUT_SIZE,
+        height: Int = INPUT_SIZE,
+    ) {
+        val planeSize = width * height
+        require(pixels.size == planeSize) {
+            "Expected $planeSize pixels, got ${pixels.size}"
+        }
+        require(target.capacity() >= CHANNELS * planeSize) {
+            "Target buffer capacity ${target.capacity()} is smaller than ${CHANNELS * planeSize}"
+        }
+        val meanR = IMAGENET_MEAN[0]
+        val meanG = IMAGENET_MEAN[1]
+        val meanB = IMAGENET_MEAN[2]
+        val stdR = IMAGENET_STD[0]
+        val stdG = IMAGENET_STD[1]
+        val stdB = IMAGENET_STD[2]
+
+        target.clear()
+        for (i in 0 until planeSize) {
+            val argb = pixels[i]
+            val r = ((argb ushr 16) and 0xFF) * INV_255
+            target.put(i, (r - meanR) / stdR)
+            val g = ((argb ushr 8) and 0xFF) * INV_255
+            target.put(planeSize + i, (g - meanG) / stdG)
+            val b = (argb and 0xFF) * INV_255
+            target.put(2 * planeSize + i, (b - meanB) / stdB)
+        }
+        target.position(0)
+        target.limit(CHANNELS * planeSize)
     }
 
     /**
@@ -133,12 +173,36 @@ object CamRenderer {
         return Triple((r * 255f).toInt(), (g * 255f).toInt(), (b * 255f).toInt())
     }
 
+    /**
+     * Center-crops [source] to a square, scales to 224x224, and returns a software ARGB_8888 [Bitmap]
+     * without recycling the caller's [source].
+     */
     fun resizeTo224(source: Bitmap): Bitmap {
-        return if (source.width == INPUT_SIZE && source.height == INPUT_SIZE) {
-            source.copy(Bitmap.Config.ARGB_8888, false)
-        } else {
-            Bitmap.createScaledBitmap(source, INPUT_SIZE, INPUT_SIZE, true)
-        }
+        val softBitmap =
+            if (source.config == Bitmap.Config.ARGB_8888) {
+                source
+            } else {
+                source.copy(Bitmap.Config.ARGB_8888, false)
+            }
+        val size = min(softBitmap.width, softBitmap.height)
+        val xOffset = (softBitmap.width - size) / 2
+        val yOffset = (softBitmap.height - size) / 2
+        val cropped =
+            if (softBitmap.width == size && softBitmap.height == size) {
+                softBitmap
+            } else {
+                Bitmap.createBitmap(softBitmap, xOffset, yOffset, size, size)
+            }
+        val scaled =
+            if (cropped.width == INPUT_SIZE && cropped.height == INPUT_SIZE) {
+                if (cropped === source) cropped.copy(Bitmap.Config.ARGB_8888, false) else cropped
+            } else {
+                Bitmap.createScaledBitmap(cropped, INPUT_SIZE, INPUT_SIZE, true)
+            }
+
+        if (cropped !== softBitmap && cropped !== scaled) cropped.recycle()
+        if (softBitmap !== source && softBitmap !== scaled) softBitmap.recycle()
+        return scaled
     }
 
     fun createOverlayBitmap(
