@@ -141,6 +141,11 @@
     <string name="lab_stat_pc_baseline">Baseline CPU PC</string>
     <string name="lab_copy_benchmark_json">Salin JSON Benchmark</string>
     <string name="lab_benchmark_copied">Benchmark disalin ke papan klip</string>
+    <string name="lab_export_benchmark_json">Ekspor JSON</string>
+    <string name="lab_export_benchmark_png">Simpan Kartu PNG</string>
+    <string name="lab_benchmark_exported_json">JSON benchmark berhasil diekspor</string>
+    <string name="lab_benchmark_exported_png">Kartu PNG benchmark berhasil disimpan</string>
+    <string name="lab_benchmark_export_failed">Ekspor gagal: %1$s</string>
     <string name="lab_health_title">Pelaporan kesehatan aplikasi</string>
     <string name="lab_health_desc_1">Bagikan catatan performa dan laporan kerusakan untuk membantu meningkatkan aplikasi. Gambar, prediksi, dan heatmap tidak disertakan. Laporan kerusakan dapat berisi data perangkat dan diagnostik. Setelah menonaktifkan ini, mulai ulang aplikasi untuk menghentikan pelaporan kerusakan.</string>
     <string name="lab_health_desc_2">Unggahan benchmark mencakup sampel waktu serta detail perangkat dan aplikasi. Tidak ada gambar atau prediksi yang dikirim. Menonaktifkan akan menjeda unggahan tertunda; unggahan yang sedang berjalan mungkin tetap selesai.</string>
@@ -203,4 +208,35 @@
     <string name="model_spec_speed">Kecepatan</string>
     <string name="model_spec_size">Ukuran</string>
     <string name="model_action_use">Gunakan model</string>
+
+    <string name="legal_privacy_title">Kebijakan Privasi</string>
+    <string name="legal_privacy_subtitle">Berlaku 25 Desember 2026 · Dekko</string>
+    <string name="legal_privacy_s1_heading">Foto &amp; Inferensi di Perangkat</string>
+    <string name="legal_privacy_s1_body">Foto kamera dan galeri diproses sepenuhnya di perangkat Anda menggunakan ONNX Runtime Mobile. Dekko tidak pernah mengunggah, mengirim, atau menyimpan gambar, prediksi, maupun heatmap Grad-CAM Anda.</string>
+    <string name="legal_privacy_s2_heading">Unduhan Model &amp; Ekspor SAF</string>
+    <string name="legal_privacy_s2_body">Unduhan model ONNX resmi terhubung ke GitHub Releases. Impor model kustom dan ekspor kartu PNG atau JSON benchmark menggunakan Android Storage Access Framework agar Anda memegang kendali penuh.</string>
+    <string name="legal_privacy_s3_heading">Diagnostik &amp; Benchmark Opsional</string>
+    <string name="legal_privacy_s3_body">Pelaporan kesehatan aplikasi (Firebase Crashlytics &amp; Performance) dan unggahan benchmark anonim (Cloud Firestore) nonaktif secara default. Jika diaktifkan di Pengaturan, hanya sampel waktu, jejak kerusakan, dan metadata perangkat yang dikirim.</string>
+    <string name="legal_privacy_s4_heading">Akun &amp; Kontak</string>
+    <string name="legal_privacy_s4_body">Dekko tidak memerlukan login dan tidak mengumpulkan data profil pribadi. Pertanyaan atau masukan dapat disampaikan melalui GitHub Issues.</string>
+
+    <string name="legal_terms_title">Syarat &amp; Ketentuan</string>
+    <string name="legal_terms_subtitle">Lisensi MIT · Riset Edukasi</string>
+    <string name="legal_terms_s1_heading">Lisensi Sumber Terbuka</string>
+    <string name="legal_terms_s1_body">Dekko adalah perangkat lunak sumber terbuka di bawah Lisensi MIT. Kode sumber dan ketentuan lisensi tersedia di repositori GitHub.</string>
+    <string name="legal_terms_s2_heading">Bukan Alat Medis</string>
+    <string name="legal_terms_s2_body">Dekko adalah prototipe edukasi machine learning yang dilatih pada dataset dermoskopi. Aplikasi ini bukan alat medis atau diagnosis dan tidak dapat menyingkirkan kemungkinan kanker. Selalu konsultasikan dengan tenaga medis.</string>
+    <string name="legal_terms_s3_heading">Penafian Jaminan</string>
+    <string name="legal_terms_s3_body">Perangkat lunak ini disediakan "apa adanya", tanpa jaminan apa pun. Penulis tidak bertanggung jawab atas klaim atau kerugian akibat penggunaannya.</string>
+
+    <string name="legal_ack_title">Ucapan Terima Kasih</string>
+    <string name="legal_ack_subtitle">Runtime, pustaka, dataset &amp; alat</string>
+    <string name="legal_ack_s1_heading">Inferensi &amp; Model</string>
+    <string name="legal_ack_s1_body">Didukung oleh ONNX Runtime Mobile (Microsoft) dengan arsitektur MobileNetV2 dan MobileNetV3 yang dilatih pada dataset riset dermoskopi publik (ISIC / HAM10000).</string>
+    <string name="legal_ack_s2_heading">Tumpukan Android &amp; UI</string>
+    <string name="legal_ack_s2_body">Dibangun dengan Kotlin, Jetpack Compose, Material 3, AndroidX Lifecycle, WorkManager, Firebase SDK, dan LeakCanary untuk diagnostik debug.</string>
+
+    <string name="legal_view_online">Lihat Online</string>
+    <string name="legal_mit_license">Lisensi MIT</string>
+    <string name="legal_close">Tutup</string>
 </resources>

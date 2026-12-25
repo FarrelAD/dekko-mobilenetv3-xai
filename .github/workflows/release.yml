@@ -46,6 +46,16 @@ jobs:
             --dir shared/models \
             --clobber
 
+      - name: Decode google-services.json
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [[ -z "$GOOGLE_SERVICES_JSON_BASE64" ]]; then
+            echo "::error::Missing GOOGLE_SERVICES_JSON_BASE64 repository secret. Add GOOGLE_SERVICES_JSON_BASE64 in Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
+
       - name: Decode release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -67,9 +77,30 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleRelease --no-daemon
 
-      - name: Clean up keystore
+      - name: Clean up secrets
         if: always()
-        run: rm -f android/release.jks
+        run: rm -f android/release.jks android/app/google-services.json
+
+      - name: Extract release notes from CHANGELOG.md
+        id: notes
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          VERSION="${RELEASE_TAG#v}"
+          NOTES_FILE="/tmp/release_notes.md"
+          awk -v ver="$VERSION" '
+            $0 ~ "^## \\[" ver "\\]" { found=1; print "# Dekko " ver; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > "$NOTES_FILE"
+          if [[ -s "$NOTES_FILE" ]]; then
+            printf '\n---\n%s\n\n%s\n' \
+              "Dekko is an educational research prototype, not a medical device or a diagnosis. Its models were trained on dermoscopic images, and ordinary photos may not be suitable. A result cannot rule out cancer; consult a qualified clinician about any concern." \
+              "Models are downloaded separately. Once a model is installed, image analysis runs on the device." >> "$NOTES_FILE"
+            echo "has_notes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_notes=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Publish APKs to GitHub Release
         env:
@@ -83,11 +114,11 @@ jobs:
           fi
           if gh release view "$RELEASE_TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "${APK_PATHS[@]}" --repo "${{ github.repository }}" --clobber
-          elif [[ -f android/RELEASE_NOTES.md ]]; then
+          elif [[ "${{ steps.notes.outputs.has_notes }}" == "true" ]]; then
             gh release create "$RELEASE_TAG" "${APK_PATHS[@]}" \
               --repo "${{ github.repository }}" \
               --title "Dekko $RELEASE_TAG (Demo APK)" \
-              --notes-file android/RELEASE_NOTES.md
+              --notes-file /tmp/release_notes.md
           else
             gh release create "$RELEASE_TAG" "${APK_PATHS[@]}" \
               --repo "${{ github.repository }}" \

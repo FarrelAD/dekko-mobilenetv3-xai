@@ -1,6 +1,8 @@
 package com.farrelad.dekko.ui.screens
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,6 +35,8 @@ import com.farrelad.dekko.R
 import com.farrelad.dekko.telemetry.BenchmarkUpload
 import com.farrelad.dekko.ui.components.DermaCard
 import com.farrelad.dekko.ui.components.LanguageTogglePill
+import com.farrelad.dekko.ui.components.LegalDocumentDialog
+import com.farrelad.dekko.ui.components.LegalDocumentType
 import com.farrelad.dekko.ui.theme.DermaBackground
 import com.farrelad.dekko.ui.theme.DermaGreenDark
 import com.farrelad.dekko.ui.theme.DermaGreenSoft
@@ -50,6 +54,7 @@ fun SettingsScreen(
     var benchmarkUploadEnabled by remember(context) { mutableStateOf(BenchmarkUpload.enabled(context)) }
     var healthEnabled by remember(telemetryPrefs) { mutableStateOf(telemetryPrefs.getBoolean("health_enabled", false)) }
     var pendingBenchmarks by remember(context) { mutableStateOf(BenchmarkUpload.pendingCount(context)) }
+    var activeLegalDoc by remember { mutableStateOf<LegalDocumentType?>(null) }
     LaunchedEffect(context, benchmarkUploadEnabled) {
         while (true) {
             pendingBenchmarks = BenchmarkUpload.pendingCount(context)
@@ -113,13 +118,34 @@ fun SettingsScreen(
         }
         item {
             DermaCard(modifier = Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(stringResource(R.string.settings_about_title), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.settings_about_body), style = MaterialTheme.typography.bodyMedium)
                     TextButton(onClick = onOpenDisclaimer) { Text(stringResource(R.string.settings_about_action)) }
+                    TextButton(onClick = { activeLegalDoc = LegalDocumentType.PRIVACY_POLICY }) {
+                        Text(stringResource(R.string.legal_privacy_title))
+                    }
+                    TextButton(onClick = { activeLegalDoc = LegalDocumentType.TERMS }) {
+                        Text(stringResource(R.string.legal_terms_title))
+                    }
+                    TextButton(onClick = { activeLegalDoc = LegalDocumentType.ACKNOWLEDGEMENTS }) {
+                        Text(stringResource(R.string.legal_ack_title))
+                    }
                 }
             }
         }
+    }
+
+    activeLegalDoc?.let { docType ->
+        LegalDocumentDialog(
+            documentType = docType,
+            onOpenUrl = { url ->
+                runCatching {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                }
+            },
+            onDismiss = { activeLegalDoc = null },
+        )
     }
 }
 

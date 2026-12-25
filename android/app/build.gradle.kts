@@ -15,14 +15,33 @@ import javax.inject.Inject
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.google.services)
-    alias(libs.plugins.firebase.crashlytics)
-    alias(libs.plugins.firebase.perf)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
 }
+
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+    apply(plugin = "com.google.firebase.firebase-perf")
+}
+
+val localPropertiesFile = rootProject.file("local.properties")
+val localProperties =
+    Properties().apply {
+        if (localPropertiesFile.exists()) {
+            FileInputStream(localPropertiesFile).use { load(it) }
+        }
+    }
+
+val defaultModelBaseUrl =
+    "https://github.com/FarrelAD/dekko-mobilenetv3-xai/releases/download/models-v1"
+val configuredModelBaseUrl: String =
+    providers.gradleProperty("modelBaseUrl").orNull
+        ?: localProperties.getProperty("model.base.url")
+        ?: System.getenv("MODEL_BASE_URL")
+        ?: defaultModelBaseUrl
 
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties =
@@ -55,8 +74,8 @@ android {
         applicationId = "com.farrelad.dekko"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16
-        versionName = "1.8.0"
+        versionCode = 17
+        versionName = "1.9.0"
         resourceConfigurations += listOf("en", "in")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -78,7 +97,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "MODEL_BASE_URL", "\"$configuredModelBaseUrl\"")
+        }
         release {
+            buildConfigField("String", "MODEL_BASE_URL", "\"$configuredModelBaseUrl\"")
             isMinifyEnabled = true
             isShrinkResources = true
             if (hasReleaseSigning) {
@@ -107,6 +130,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     androidResources {
@@ -174,6 +198,8 @@ dependencies {
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockk)
+    testImplementation(libs.turbine)
+    debugImplementation(libs.leakcanary.android)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     testImplementation(platform(libs.androidx.compose.bom))
