@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-25
+
 ### Added
 - **Layered Android DI & Telemetry**: Added `AppContainer`, `ModelRepository`, `TelemetryTracker`, and `FirebaseTelemetry` (preserving opt-in `health_enabled` checks) alongside `BuildConfig.MODEL_BASE_URL` configuration.
 - **SAF Benchmark Export**: Added `BenchmarkExporter` and `BenchmarkCardRenderer` in `ResearchLabScreen` to export structured JSON reports and shareable PNG summary cards, plus `soc_model`, `total_ram_mb`, and `is_emulator` metadata in `BenchmarkSummary`.
