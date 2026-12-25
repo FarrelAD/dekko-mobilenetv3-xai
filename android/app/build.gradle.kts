@@ -24,6 +24,22 @@ plugins {
     alias(libs.plugins.detekt)
 }
 
+val localPropertiesFile = rootProject.file("local.properties")
+val localProperties =
+    Properties().apply {
+        if (localPropertiesFile.exists()) {
+            FileInputStream(localPropertiesFile).use { load(it) }
+        }
+    }
+
+val defaultModelBaseUrl =
+    "https://github.com/FarrelAD/dekko-mobilenetv3-xai/releases/download/models-v1"
+val configuredModelBaseUrl: String =
+    providers.gradleProperty("modelBaseUrl").orNull
+        ?: localProperties.getProperty("model.base.url")
+        ?: System.getenv("MODEL_BASE_URL")
+        ?: defaultModelBaseUrl
+
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties =
     Properties().apply {
@@ -78,7 +94,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "MODEL_BASE_URL", "\"$configuredModelBaseUrl\"")
+        }
         release {
+            buildConfigField("String", "MODEL_BASE_URL", "\"$configuredModelBaseUrl\"")
             isMinifyEnabled = true
             isShrinkResources = true
             if (hasReleaseSigning) {
@@ -107,6 +127,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     androidResources {
@@ -174,6 +195,8 @@ dependencies {
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockk)
+    testImplementation(libs.turbine)
+    debugImplementation(libs.leakcanary.android)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     testImplementation(platform(libs.androidx.compose.bom))

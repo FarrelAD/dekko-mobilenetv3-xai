@@ -3,6 +3,7 @@ package com.farrelad.dekko.ml
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
+import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.Build
@@ -61,6 +62,9 @@ data class BenchmarkSummary(
     val warmupRuns: Int = 3,
     val appVersion: String = "unknown",
     val timestampUtc: String = "unknown",
+    val socModel: String = "unknown",
+    val totalRamMb: Long = 0L,
+    val isEmulator: Boolean = false,
 ) {
     fun toJson(): String {
         return JSONObject().apply {
@@ -69,6 +73,9 @@ data class BenchmarkSummary(
             put("android_version", androidVersion)
             put("abi", abi)
             put("cpu_cores", cpuCores)
+            put("soc_model", socModel)
+            put("total_ram_mb", totalRamMb)
+            put("is_emulator", isEmulator)
             put("model", model.id)
             put("onnx_size_mb", model.sizeMb)
             put("onnx_runtime_version", "1.20.0")
@@ -303,6 +310,7 @@ class DermaScanEngine(
         val mean = timings.average()
         val (median, p95) = benchmarkPercentiles(timings.toList())
         val min = timings.minOrNull()!!
+        val envInfo = collectEnvironmentInfo()
 
         return BenchmarkSummary(
             model = model,
@@ -320,6 +328,36 @@ class DermaScanEngine(
             warmupRuns = warmupRuns,
             appVersion = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "unknown",
             timestampUtc = java.time.Instant.now().toString(),
+            socModel = envInfo.socModel,
+            totalRamMb = envInfo.totalRamMb,
+            isEmulator = envInfo.isEmulator,
+        )
+    }
+
+    private data class DeviceEnvInfo(
+        val socModel: String,
+        val totalRamMb: Long,
+        val isEmulator: Boolean,
+    )
+
+    private fun collectEnvironmentInfo(): DeviceEnvInfo {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        val memInfo = ActivityManager.MemoryInfo()
+        am?.getMemoryInfo(memInfo)
+        val soc = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Build.SOC_MODEL else "unknown"
+        val isEmulator =
+            Build.FINGERPRINT.startsWith("generic") ||
+                Build.FINGERPRINT.startsWith("unknown") ||
+                Build.MODEL.contains("google_sdk") ||
+                Build.MODEL.contains("Emulator") ||
+                Build.MODEL.contains("Android SDK built for x86") ||
+                Build.HARDWARE.contains("goldfish") ||
+                Build.HARDWARE.contains("ranchu") ||
+                Build.PRODUCT.contains("sdk")
+        return DeviceEnvInfo(
+            socModel = soc,
+            totalRamMb = memInfo.totalMem / BYTES_PER_MB,
+            isEmulator = isEmulator,
         )
     }
 
@@ -344,5 +382,6 @@ class DermaScanEngine(
         const val FLOAT_BYTES = 4
         const val INPUT_ELEMENTS = CamRenderer.CHANNELS * CamRenderer.INPUT_SIZE * CamRenderer.INPUT_SIZE
         const val NANOS_PER_MS = 1_000_000.0
+        const val BYTES_PER_MB = 1024L * 1024L
     }
 }

@@ -45,10 +45,13 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.farrelad.dekko.DermaScanApplication
 import com.farrelad.dekko.R
+import com.farrelad.dekko.di.AppContainer
 import com.farrelad.dekko.ui.components.AbcdeGuideSheet
 import com.farrelad.dekko.ui.components.DermaNavigation
 import com.farrelad.dekko.ui.components.ResearchDisclaimerSheet
+import com.farrelad.dekko.ui.export.BenchmarkExporter
 import com.farrelad.dekko.ui.screens.HomeScreen
 import com.farrelad.dekko.ui.screens.LearnScreen
 import com.farrelad.dekko.ui.screens.ModelsScreen
@@ -56,18 +59,86 @@ import com.farrelad.dekko.ui.screens.OnboardingScreen
 import com.farrelad.dekko.ui.screens.ResearchLabScreen
 import com.farrelad.dekko.ui.screens.ResultScreen
 import com.farrelad.dekko.ui.screens.SettingsScreen
-import com.farrelad.dekko.ui.state.DermaScanViewModel
+import com.farrelad.dekko.ui.state.AndroidDermaEnvironment
+import com.farrelad.dekko.ui.state.DermaScanUiState
 import com.farrelad.dekko.ui.state.DermaTab
+import com.farrelad.dekko.ui.state.ModelsViewModel
+import com.farrelad.dekko.ui.state.ResearchLabViewModel
+import com.farrelad.dekko.ui.state.ScanViewModel
 import com.farrelad.dekko.ui.state.UiText
 import com.farrelad.dekko.ui.theme.DermaBackground
 import com.farrelad.dekko.ui.theme.DermaTextPrimary
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 @Composable
-fun DermaScanApp(viewModel: DermaScanViewModel = viewModel(factory = DermaScanViewModel.factory(LocalContext.current))) {
+fun DermaScanApp(
+    appContainer: AppContainer =
+        (LocalContext.current.applicationContext as DermaScanApplication).container,
+) {
     val context = LocalContext.current
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val environment = remember(appContainer) { AndroidDermaEnvironment(context, appContainer.telemetry) }
+    val modelsViewModel: ModelsViewModel =
+        viewModel(
+            factory =
+                ModelsViewModel.factory(
+                    modelRepository = appContainer.modelRepository,
+                    engine = appContainer.engine,
+                    ioDispatcher = appContainer.ioDispatcher,
+                ),
+        )
+    val scanViewModel: ScanViewModel =
+        viewModel(
+            factory =
+                ScanViewModel.factory(
+                    engine = appContainer.engine,
+                    modelRepository = appContainer.modelRepository,
+                    environment = environment,
+                    ioDispatcher = appContainer.ioDispatcher,
+                    inferenceDispatcher = appContainer.inferenceDispatcher,
+                ),
+        )
+    val labViewModel: ResearchLabViewModel =
+        viewModel(
+            factory =
+                ResearchLabViewModel.factory(
+                    engine = appContainer.engine,
+                    environment = environment,
+                    ioDispatcher = appContainer.ioDispatcher,
+                    inferenceDispatcher = appContainer.inferenceDispatcher,
+                ),
+        )
+
+    val modelsState by modelsViewModel.uiState.collectAsStateWithLifecycle()
+    val scanState by scanViewModel.uiState.collectAsStateWithLifecycle()
+    val labState by labViewModel.uiState.collectAsStateWithLifecycle()
+
+    val state =
+        remember(modelsState, scanState, labState) {
+            DermaScanUiState(
+                activeTab = scanState.activeTab,
+                showOnboarding = scanState.showOnboarding,
+                selectedModel = modelsState.selectedModel,
+                installedModels = modelsState.installedModels,
+                downloadProgress = modelsState.downloadProgress,
+                isImportingModel = modelsState.isImportingModel,
+                selectedSampleIdx = scanState.selectedSampleIdx,
+                sourceTitle = scanState.sourceTitle,
+                sourceGroundTruth = scanState.sourceGroundTruth,
+                currentBitmap = scanState.currentBitmap,
+                sampleThumbnails = scanState.sampleThumbnails,
+                camViewMode = scanState.camViewMode,
+                overlayAlpha = scanState.overlayAlpha,
+                result = scanState.result,
+                benchmark = labState.benchmark,
+                isAnalyzing = scanState.isAnalyzing,
+                isBenchmarking = labState.isBenchmarking,
+                errorMessage = modelsState.errorMessage ?: scanState.errorMessage ?: labState.errorMessage,
+            )
+        }
+
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -82,7 +153,9 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel(factory = DermaScanVi
     LaunchedEffect(errorText) {
         if (errorText != null) {
             snackbarHostState.showSnackbar(errorText)
-            viewModel.dismissError()
+            modelsViewModel.dismissError()
+            scanViewModel.dismissError()
+            labViewModel.dismissError()
         }
     }
 
@@ -91,7 +164,12 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel(factory = DermaScanVi
             contract = ActivityResultContracts.PickVisualMedia(),
         ) { uri: Uri? ->
             if (uri != null) {
-                viewModel.analyzeUri(uri, UiText.Resource(R.string.source_gallery_photo))
+                scanViewModel.analyzeUri(
+                    uri = uri,
+                    sourceTitle = UiText.Resource(R.string.source_gallery_photo),
+                    model = modelsState.selectedModel,
+                    installedModels = modelsState.installedModels,
+                )
             }
         }
 
@@ -101,7 +179,64 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel(factory = DermaScanVi
         ) { success: Boolean ->
             val uri = pendingCameraUri
             if (success && uri != null) {
-                viewModel.analyzeUri(uri, UiText.Resource(R.string.source_camera_capture))
+                scanViewModel.analyzeUri(
+                    uri = uri,
+                    sourceTitle = UiText.Resource(R.string.source_camera_capture),
+                    model = modelsState.selectedModel,
+                    installedModels = modelsState.installedModels,
+                )
+            }
+        }
+
+    val exportedJsonMsg = stringResource(R.string.lab_benchmark_exported_json)
+    val exportedPngMsg = stringResource(R.string.lab_benchmark_exported_png)
+    val exportJsonLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.CreateDocument("application/json"),
+        ) { uri: Uri? ->
+            val benchmark = labState.benchmark
+            if (uri != null && benchmark != null) {
+                scope.launch {
+                    val result =
+                        withContext(Dispatchers.IO) {
+                            BenchmarkExporter.exportJson(context, uri, benchmark)
+                        }
+                    val message =
+                        if (result.isSuccess) {
+                            exportedJsonMsg
+                        } else {
+                            context.getString(
+                                R.string.lab_benchmark_export_failed,
+                                result.exceptionOrNull()?.message ?: "unknown",
+                            )
+                        }
+                    snackbarHostState.showSnackbar(message)
+                }
+            }
+        }
+
+    val exportPngLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.CreateDocument("image/png"),
+        ) { uri: Uri? ->
+            val benchmark = labState.benchmark
+            if (uri != null && benchmark != null) {
+                scope.launch {
+                    val result =
+                        withContext(Dispatchers.IO) {
+                            BenchmarkExporter.exportPng(context, uri, benchmark)
+                        }
+                    val message =
+                        if (result.isSuccess) {
+                            exportedPngMsg
+                        } else {
+                            context.getString(
+                                R.string.lab_benchmark_export_failed,
+                                result.exceptionOrNull()?.message ?: "unknown",
+                            )
+                        }
+                    snackbarHostState.showSnackbar(message)
+                }
             }
         }
 
@@ -138,7 +273,7 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel(factory = DermaScanVi
     }
 
     if (state.showOnboarding) {
-        OnboardingScreen(onFinished = viewModel::completeOnboarding)
+        OnboardingScreen(onFinished = scanViewModel::completeOnboarding)
         return
     }
 
@@ -147,9 +282,9 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel(factory = DermaScanVi
             showAdvancedResearch = false
         } else if (state.activeTab == DermaTab.LAB && modelsOpenedFromResult) {
             modelsOpenedFromResult = false
-            viewModel.selectTab(DermaTab.ANALYSIS)
+            scanViewModel.selectTab(DermaTab.ANALYSIS)
         } else {
-            viewModel.selectTab(DermaTab.HOME)
+            scanViewModel.selectTab(DermaTab.HOME)
         }
     }
 
@@ -175,7 +310,7 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel(factory = DermaScanVi
                     onSelect = {
                         showAdvancedResearch = false
                         modelsOpenedFromResult = false
-                        viewModel.selectTab(it)
+                        scanViewModel.selectTab(it)
                     },
                     onTakePhoto = { pendingImageAction = "camera" },
                 )
@@ -195,16 +330,22 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel(factory = DermaScanVi
                             contentPadding = innerPadding,
                             onTakePhoto = { pendingImageAction = "camera" },
                             onPickGallery = { pendingImageAction = "gallery" },
-                            onSelectSample = viewModel::analyzeSample,
+                            onSelectSample = { idx ->
+                                scanViewModel.analyzeSample(
+                                    index = idx,
+                                    model = modelsState.selectedModel,
+                                    installedModels = modelsState.installedModels,
+                                )
+                            },
                             onOpenModels = {
                                 showAdvancedResearch = false
                                 modelsOpenedFromResult = false
-                                viewModel.selectTab(DermaTab.LAB)
+                                scanViewModel.selectTab(DermaTab.LAB)
                             },
-                            onOpenLearn = { viewModel.selectTab(DermaTab.LEARN) },
-                            onOpenResult = { viewModel.selectTab(DermaTab.ANALYSIS) },
+                            onOpenLearn = { scanViewModel.selectTab(DermaTab.LEARN) },
+                            onOpenResult = { scanViewModel.selectTab(DermaTab.ANALYSIS) },
                             onOpenAbcdeGuide = { showAbcdeSheet = true },
-                            onOpenOnboarding = viewModel::openOnboarding,
+                            onOpenOnboarding = scanViewModel::openOnboarding,
                             onOpenDisclaimer = { showDisclaimerSheet = true },
                         )
                     }
@@ -215,16 +356,22 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel(factory = DermaScanVi
                             contentPadding = innerPadding,
                             onTakePhoto = { pendingImageAction = "camera" },
                             onPickGallery = { pendingImageAction = "gallery" },
-                            onTryFirstSample = { viewModel.analyzeSample(0) },
-                            onBack = { viewModel.selectTab(DermaTab.HOME) },
+                            onTryFirstSample = {
+                                scanViewModel.analyzeSample(
+                                    index = 0,
+                                    model = modelsState.selectedModel,
+                                    installedModels = modelsState.installedModels,
+                                )
+                            },
+                            onBack = { scanViewModel.selectTab(DermaTab.HOME) },
                             onOpenLab = {
                                 showAdvancedResearch = false
                                 modelsOpenedFromResult = true
-                                viewModel.selectTab(DermaTab.LAB)
+                                scanViewModel.selectTab(DermaTab.LAB)
                             },
                             onOpenDisclaimer = { showDisclaimerSheet = true },
-                            onViewModeChange = viewModel::setCamViewMode,
-                            onAlphaChange = viewModel::setOverlayAlpha,
+                            onViewModeChange = scanViewModel::setCamViewMode,
+                            onAlphaChange = scanViewModel::setOverlayAlpha,
                         )
                     }
 
@@ -239,32 +386,61 @@ fun DermaScanApp(viewModel: DermaScanViewModel = viewModel(factory = DermaScanVi
                         )
                     }
 
-                    DermaTab.LAB ->
+                    DermaTab.LAB -> {
+                        val onModelSelected: (com.farrelad.dekko.ml.DermaModel) -> Unit = { model ->
+                            if (modelsViewModel.selectModel(model)) {
+                                labViewModel.clearBenchmark()
+                                scanViewModel.reAnalyzeCurrent(model)
+                            }
+                        }
+                        val onModelRemoved: (com.farrelad.dekko.ml.DermaModel) -> Unit = { model ->
+                            modelsViewModel.removeModel(model)
+                            labViewModel.clearBenchmark()
+                        }
+                        val onModelImported: (Uri) -> Unit = { uri ->
+                            modelsViewModel.importModel(uri)
+                            labViewModel.clearBenchmark()
+                        }
                         if (!showAdvancedResearch) {
                             ModelsScreen(
                                 state = state,
                                 contentPadding = innerPadding,
-                                onSelectModel = viewModel::selectModel,
-                                onDownloadModel = viewModel::downloadModel,
-                                onCancelDownload = viewModel::cancelDownload,
-                                onRemoveModel = viewModel::removeModel,
-                                onImportModel = viewModel::importModel,
+                                onSelectModel = onModelSelected,
+                                onDownloadModel = modelsViewModel::downloadModel,
+                                onCancelDownload = modelsViewModel::cancelDownload,
+                                onRemoveModel = onModelRemoved,
+                                onImportModel = onModelImported,
                                 onOpenAdvanced = { showAdvancedResearch = true },
                             )
                         } else {
                             ResearchLabScreen(
                                 state = state,
                                 contentPadding = innerPadding,
-                                onSelectModel = viewModel::selectModel,
-                                onRunBenchmark = { viewModel.runBenchmark(runs = 20) },
-                                onDownloadModel = viewModel::downloadModel,
-                                onCancelDownload = viewModel::cancelDownload,
-                                onRemoveModel = viewModel::removeModel,
-                                onImportModel = viewModel::importModel,
+                                onSelectModel = onModelSelected,
+                                onRunBenchmark = {
+                                    labViewModel.runBenchmark(
+                                        model = modelsState.selectedModel,
+                                        installedModels = modelsState.installedModels,
+                                        isAnalyzing = scanState.isAnalyzing,
+                                        runs = 20,
+                                        onModelMissing = { scanViewModel.selectTab(DermaTab.LAB) },
+                                    )
+                                },
+                                onDownloadModel = modelsViewModel::downloadModel,
+                                onCancelDownload = modelsViewModel::cancelDownload,
+                                onRemoveModel = onModelRemoved,
+                                onImportModel = onModelImported,
                                 onCopied = { scope.launch { snackbarHostState.showSnackbar(benchmarkCopiedMessage) } },
+                                onExportJson = { bm ->
+                                    exportJsonLauncher.launch(BenchmarkExporter.defaultJsonFilename(bm))
+                                },
+                                onExportPng = { bm ->
+                                    exportPngLauncher.launch(BenchmarkExporter.defaultImageFilename(bm))
+                                },
                                 onBack = { showAdvancedResearch = false },
                             )
                         }
+                    }
                 }
             }
         }

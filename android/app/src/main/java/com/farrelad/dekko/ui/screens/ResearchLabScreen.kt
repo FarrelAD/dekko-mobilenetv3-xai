@@ -27,7 +27,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Eco
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.LocalFlorist
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Spa
@@ -59,6 +61,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.farrelad.dekko.R
+import com.farrelad.dekko.ml.BenchmarkSummary
 import com.farrelad.dekko.ml.DermaModel
 import com.farrelad.dekko.ui.components.DermaCard
 import com.farrelad.dekko.ui.components.PastelComparisonBar
@@ -92,6 +95,8 @@ fun ResearchLabScreen(
     onSelectModel: (DermaModel) -> Unit,
     onRunBenchmark: () -> Unit,
     onCopied: () -> Unit = {},
+    onExportJson: (BenchmarkSummary) -> Unit = {},
+    onExportPng: (BenchmarkSummary) -> Unit = {},
     onDownloadModel: (DermaModel) -> Unit = {},
     onCancelDownload: (DermaModel) -> Unit = {},
     onRemoveModel: (DermaModel) -> Unit = {},
@@ -355,6 +360,36 @@ fun ResearchLabScreen(
                             Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.lab_copy_benchmark_json))
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            OutlinedButton(
+                                onClick = { onExportJson(bm) },
+                                shape = RoundedCornerShape(14.dp),
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp),
+                            ) {
+                                Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(R.string.lab_export_benchmark_json))
+                            }
+                            OutlinedButton(
+                                onClick = { onExportPng(bm) },
+                                shape = RoundedCornerShape(14.dp),
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp),
+                            ) {
+                                Icon(Icons.Rounded.Image, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(R.string.lab_export_benchmark_png))
+                            }
                         }
                     }
                 }

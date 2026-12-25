@@ -141,6 +141,11 @@
     <string name="lab_stat_pc_baseline">Baseline CPU PC</string>
     <string name="lab_copy_benchmark_json">Salin JSON Benchmark</string>
     <string name="lab_benchmark_copied">Benchmark disalin ke papan klip</string>
+    <string name="lab_export_benchmark_json">Ekspor JSON</string>
+    <string name="lab_export_benchmark_png">Simpan Kartu PNG</string>
+    <string name="lab_benchmark_exported_json">JSON benchmark berhasil diekspor</string>
+    <string name="lab_benchmark_exported_png">Kartu PNG benchmark berhasil disimpan</string>
+    <string name="lab_benchmark_export_failed">Ekspor gagal: %1$s</string>
     <string name="lab_health_title">Pelaporan kesehatan aplikasi</string>
     <string name="lab_health_desc_1">Bagikan catatan performa dan laporan kerusakan untuk membantu meningkatkan aplikasi. Gambar, prediksi, dan heatmap tidak disertakan. Laporan kerusakan dapat berisi data perangkat dan diagnostik. Setelah menonaktifkan ini, mulai ulang aplikasi untuk menghentikan pelaporan kerusakan.</string>
     <string name="lab_health_desc_2">Unggahan benchmark mencakup sampel waktu serta detail perangkat dan aplikasi. Tidak ada gambar atau prediksi yang dikirim. Menonaktifkan akan menjeda unggahan tertunda; unggahan yang sedang berjalan mungkin tetap selesai.</string>

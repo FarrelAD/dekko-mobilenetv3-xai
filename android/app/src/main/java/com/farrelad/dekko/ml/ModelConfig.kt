@@ -1,6 +1,7 @@
 package com.farrelad.dekko.ml
 
 import androidx.annotation.StringRes
+import com.farrelad.dekko.BuildConfig
 import com.farrelad.dekko.R
 
 enum class DermaModel(
@@ -68,8 +69,8 @@ enum class DermaModel(
     val downloadUrl: String? get() = if (isCustom) null else "$MODEL_RELEASE_BASE_URL/$fileName"
 
     companion object {
-        const val MODEL_RELEASE_BASE_URL =
-            "https://github.com/FarrelAD/dekko-mobilenetv3-xai/releases/download/models-v1"
+        val MODEL_RELEASE_BASE_URL: String
+            get() = BuildConfig.MODEL_BASE_URL
 
         val official: List<DermaModel> = entries.filter { !it.isCustom }
     }

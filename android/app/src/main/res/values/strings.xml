@@ -141,6 +141,11 @@
     <string name="lab_stat_pc_baseline">PC CPU Baseline</string>
     <string name="lab_copy_benchmark_json">Copy Benchmark JSON</string>
     <string name="lab_benchmark_copied">Benchmark copied to clipboard</string>
+    <string name="lab_export_benchmark_json">Export JSON</string>
+    <string name="lab_export_benchmark_png">Save Card PNG</string>
+    <string name="lab_benchmark_exported_json">Benchmark JSON exported</string>
+    <string name="lab_benchmark_exported_png">Benchmark card PNG saved</string>
+    <string name="lab_benchmark_export_failed">Export failed: %1$s</string>
     <string name="lab_health_title">App health reporting</string>
     <string name="lab_health_desc_1">Share performance timings and crash reports to help improve the app. Images, predictions and heatmaps are not included. Crash reports may contain device and diagnostic data. After turning this off, restart the app to stop crash reporting.</string>
     <string name="lab_health_desc_2">Benchmark uploads include timing samples, device and app details. No images or predictions are sent. Disabling pauses pending uploads; an upload already in progress may complete.</string>
