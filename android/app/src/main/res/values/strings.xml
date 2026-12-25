@@ -208,4 +208,35 @@
     <string name="model_spec_speed">Speed</string>
     <string name="model_spec_size">Size</string>
     <string name="model_action_use">Use model</string>
+
+    <string name="legal_privacy_title">Privacy Policy</string>
+    <string name="legal_privacy_subtitle">Effective December 25, 2026 · Dekko</string>
+    <string name="legal_privacy_s1_heading">On-Device Photos &amp; Inference</string>
+    <string name="legal_privacy_s1_body">Camera captures and gallery photos are processed strictly on your device using ONNX Runtime Mobile. Dekko never uploads, transmits, or stores your images, predictions, or Grad-CAM heatmaps.</string>
+    <string name="legal_privacy_s2_heading">Model Downloads &amp; SAF Exports</string>
+    <string name="legal_privacy_s2_body">Downloading official ONNX models connects to GitHub Releases. Importing custom models and exporting benchmark JSON or PNG cards use Android Storage Access Framework so you control every file.</string>
+    <string name="legal_privacy_s3_heading">Opt-In Diagnostics &amp; Benchmarks</string>
+    <string name="legal_privacy_s3_body">App health reporting (Firebase Crashlytics &amp; Performance) and anonymous benchmark uploads (Cloud Firestore) are disabled by default. When enabled in Settings, only timing samples, crash traces, and device metadata are shared.</string>
+    <string name="legal_privacy_s4_heading">Accounts &amp; Contact</string>
+    <string name="legal_privacy_s4_body">Dekko requires no login and collects no personal profile data. Questions or concerns can be reported via GitHub Issues.</string>
+
+    <string name="legal_terms_title">Terms &amp; Conditions</string>
+    <string name="legal_terms_subtitle">MIT License · Educational Research</string>
+    <string name="legal_terms_s1_heading">Open-Source License</string>
+    <string name="legal_terms_s1_body">Dekko is open-source software released under the MIT License. Source code and license terms are available in the GitHub repository.</string>
+    <string name="legal_terms_s2_heading">Not a Medical Device</string>
+    <string name="legal_terms_s2_body">Dekko is an educational machine-learning prototype trained on dermoscopic datasets. It is not a medical device or diagnosis and cannot rule out cancer. Always consult a qualified clinician.</string>
+    <string name="legal_terms_s3_heading">Warranty Disclaimer</string>
+    <string name="legal_terms_s3_body">The software is provided "as is", without warranty of any kind. The authors are not liable for any claim or damages arising from its use.</string>
+
+    <string name="legal_ack_title">Acknowledgements</string>
+    <string name="legal_ack_subtitle">Runtimes, libraries, datasets &amp; tools</string>
+    <string name="legal_ack_s1_heading">Inference &amp; Models</string>
+    <string name="legal_ack_s1_body">Powered by ONNX Runtime Mobile (Microsoft) with MobileNetV2 and MobileNetV3 architectures trained on public dermoscopy research datasets (ISIC / HAM10000).</string>
+    <string name="legal_ack_s2_heading">Android &amp; UI Stack</string>
+    <string name="legal_ack_s2_body">Built with Kotlin, Jetpack Compose, Material 3, AndroidX Lifecycle, WorkManager, Firebase SDKs, and LeakCanary for debug diagnostics.</string>
+
+    <string name="legal_view_online">View Online</string>
+    <string name="legal_mit_license">MIT License</string>
+    <string name="legal_close">Close</string>
 </resources>
