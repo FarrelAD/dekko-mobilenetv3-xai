@@ -10,8 +10,10 @@ class DermaScanApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        FirebaseApp.initializeApp(this)
-        FirebaseAppCheck.getInstance().installAppCheckProviderFactory(appCheckProvider())
+        val firebaseApp = FirebaseApp.initializeApp(this)
+        if (firebaseApp != null) {
+            FirebaseAppCheck.getInstance().installAppCheckProviderFactory(appCheckProvider())
+        }
         container.telemetry.init(this)
     }
 }

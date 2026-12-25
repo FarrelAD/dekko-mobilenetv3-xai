@@ -26,6 +26,7 @@ android/build/
 android/app/build/
 android/local.properties
 android/keystore.properties
+android/app/google-services.json
 android/**/*.jks
 android/**/*.keystore
 android/app/src/main/assets/models/*.onnx
